@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Yamuna Atlas</title>
+<meta name="description" content="An open map of what public data says about the Yamuna: monitoring stations, industrial clusters, drains and satellite imagery, each with its source and date.">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true"></span><h1>Yamuna Atlas</h1></div>
+  <p id="fresh" class="fresh" role="status">Loading data…</p>
+</header>
+
+<main>
+  <section class="mapwrap" aria-label="Map">
+    <div id="map"></div>
+    <div class="maptools">
+      <button id="zoom-delhi" type="button">Delhi stretch</button>
+      <button id="zoom-all" type="button">Whole upper river</button>
+    </div>
+    <div class="legend" aria-label="Legend">
+      <b>BOD, mg/l</b>
+      <span><i class="sw c1"></i>3 or less</span>
+      <span><i class="sw c2"></i>3 to 10</span>
+      <span><i class="sw c3"></i>10 to 30</span>
+      <span><i class="sw c4"></i>over 30</span>
+      <span><i class="sw c0"></i>no value</span>
+      <small>River line is schematic</small>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="stations">Stations</button>
+    <button role="tab" aria-selected="false" data-tab="river">River</button>
+    <button role="tab" aria-selected="false" data-tab="satellite">Satellite</button>
+    <button role="tab" aria-selected="false" data-tab="sources">Sources</button>
+  </nav>
+
+  <section id="tab-stations" class="panel" role="tabpanel"></section>
+  <section id="tab-river" class="panel" role="tabpanel" hidden></section>
+  <section id="tab-satellite" class="panel" role="tabpanel" hidden></section>
+  <section id="tab-sources" class="panel" role="tabpanel" hidden></section>
+</main>
+
+<footer>
+  <p>Open source, MIT for code. Data stays with its publishers. See <code>DATA_LICENSES.md</code>. Inspired by Bilawal Sidhu's open-source globe project. Not affiliated.</p>
+</footer>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

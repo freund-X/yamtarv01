@@ -1,0 +1,38 @@
+{
+  "cpcb_automatic_wqm": {
+    "name": "CPCB automatic (real-time) water quality monitoring data",
+    "publisher": "Central Pollution Control Board",
+    "notes": "The CPCB site links an 'Automatic Water Quality Monitoring Data' section. Stations, format and cadence are unconfirmed.",
+    "state": "not connected",
+    "last_checked": null,
+    "candidates": [],
+    "pages_reached": []
+  },
+  "dpcc_olms": {
+    "name": "DPCC online monitoring stations on the Yamuna and drains",
+    "publisher": "Delhi Pollution Control Committee",
+    "notes": "Delhi tendered 41 online stations in Aug 2025. Whether any publish data is unconfirmed.",
+    "state": "not connected",
+    "last_checked": null,
+    "candidates": [],
+    "pages_reached": []
+  },
+  "djb_ocems_stps": {
+    "name": "Delhi Jal Board continuous effluent monitoring at sewage treatment plants",
+    "publisher": "Delhi Jal Board",
+    "notes": "DPCC asked in 2024 for this data to be made public. Unconfirmed whether it is.",
+    "state": "not connected",
+    "last_checked": null,
+    "candidates": [],
+    "pages_reached": []
+  },
+  "india_wris": {
+    "name": "India-WRIS river gauges and water quality",
+    "publisher": "Ministry of Jal Shakti, CWC and ISRO",
+    "notes": "Candidate for upstream flow at Hathnikund and quality at Agra and Mathura.",
+    "state": "not connected",
+    "last_checked": null,
+    "candidates": [],
+    "pages_reached": []
+  }
+}

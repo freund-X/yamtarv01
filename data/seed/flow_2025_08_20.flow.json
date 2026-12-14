@@ -1,0 +1,4 @@
+[{"date":"2025-08-20","hathnikund_cusecs":29698,"orb_gauge_m":204.59,
+  "source_id":"delhi_ifc_bulletin","verification":"excerpt",
+  "source_url":"https://ifc.delhi.gov.in/sites/default/files/ifc/universal/20082025.pdf",
+  "note":"Read from the bulletin text as returned by search. Hathnikund at 16:00, Old Railway Bridge at 16:00. The fetcher will replace this with the parsed PDF."}]

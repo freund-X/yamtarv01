@@ -1,0 +1,402 @@
+[
+ {
+  "station_id": "asgarpur",
+  "month": "2025-01",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "single-read",
+  "method": "grab-sample",
+  "do": 0.3,
+  "ph": 7.74,
+  "bod": 64.0,
+  "cod": null,
+  "cond": null,
+  "fc": 7900000.0,
+  "tc": null,
+  "flags": {
+   "do": "BDL"
+  },
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "asgarpur",
+  "month": "2025-02",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "single-read",
+  "method": "grab-sample",
+  "do": 0.3,
+  "ph": 7.3,
+  "bod": 72.0,
+  "cod": null,
+  "cond": null,
+  "fc": 16000000.0,
+  "tc": null,
+  "flags": {
+   "do": "BDL"
+  },
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "asgarpur",
+  "month": "2025-03",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "single-read",
+  "method": "grab-sample",
+  "do": 0.3,
+  "ph": 7.4,
+  "bod": 70.0,
+  "cod": null,
+  "cond": null,
+  "fc": 1300000.0,
+  "tc": null,
+  "flags": {
+   "do": "BDL"
+  },
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "asgarpur",
+  "month": "2025-04",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "single-read",
+  "method": "grab-sample",
+  "do": 0.3,
+  "ph": 7.1,
+  "bod": 56.0,
+  "cod": null,
+  "cond": null,
+  "fc": 1500000.0,
+  "tc": null,
+  "flags": {
+   "do": "BDL"
+  },
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "asgarpur",
+  "month": "2025-05",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "single-read",
+  "method": "grab-sample",
+  "do": 0.3,
+  "ph": 7.1,
+  "bod": 38.0,
+  "cod": null,
+  "cond": null,
+  "fc": 2300000.0,
+  "tc": null,
+  "flags": {
+   "do": "BDL"
+  },
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "asgarpur",
+  "month": "2025-06",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "single-read",
+  "method": "grab-sample",
+  "do": 0.3,
+  "ph": 7.57,
+  "bod": 44.0,
+  "cod": null,
+  "cond": null,
+  "fc": 2400000.0,
+  "tc": null,
+  "flags": {
+   "do": "BDL"
+  },
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "nizamuddin",
+  "month": "2025-01",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "two-reads",
+  "method": "grab-sample",
+  "do": 0.3,
+  "ph": 7.46,
+  "bod": 39.0,
+  "cod": null,
+  "cond": null,
+  "fc": 460000.0,
+  "tc": null,
+  "flags": {
+   "do": "BDL"
+  },
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "nizamuddin",
+  "month": "2025-02",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "two-reads",
+  "method": "grab-sample",
+  "do": 0.3,
+  "ph": 7.28,
+  "bod": 52.0,
+  "cod": null,
+  "cond": null,
+  "fc": 540000.0,
+  "tc": null,
+  "flags": {
+   "do": "BDL"
+  },
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "nizamuddin",
+  "month": "2025-03",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "two-reads",
+  "method": "grab-sample",
+  "do": null,
+  "ph": 7.8,
+  "bod": 48.0,
+  "cod": null,
+  "cond": null,
+  "fc": null,
+  "tc": null,
+  "flags": {},
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "nizamuddin",
+  "month": "2025-04",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "two-reads",
+  "method": "grab-sample",
+  "do": 0.3,
+  "ph": 7.2,
+  "bod": 38.0,
+  "cod": null,
+  "cond": null,
+  "fc": 79000.0,
+  "tc": null,
+  "flags": {
+   "do": "BDL"
+  },
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "nizamuddin",
+  "month": "2025-05",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "two-reads",
+  "method": "grab-sample",
+  "do": 0.3,
+  "ph": 6.9,
+  "bod": 37.0,
+  "cod": null,
+  "cond": null,
+  "fc": 240000.0,
+  "tc": null,
+  "flags": {
+   "do": "BDL"
+  },
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "nizamuddin",
+  "month": "2025-06",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "two-reads",
+  "method": "grab-sample",
+  "do": 0.3,
+  "ph": 7.53,
+  "bod": 40.0,
+  "cod": null,
+  "cond": null,
+  "fc": 790000.0,
+  "tc": null,
+  "flags": {
+   "do": "BDL"
+  },
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "okhla_barrage",
+  "month": "2025-01",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "two-reads",
+  "method": "grab-sample",
+  "do": 0.3,
+  "ph": 7.11,
+  "bod": 50.0,
+  "cod": null,
+  "cond": null,
+  "fc": 410000.0,
+  "tc": null,
+  "flags": {
+   "do": "BDL"
+  },
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "okhla_barrage",
+  "month": "2025-02",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "two-reads",
+  "method": "grab-sample",
+  "do": 0.3,
+  "ph": 7.49,
+  "bod": 39.0,
+  "cod": null,
+  "cond": null,
+  "fc": 920000.0,
+  "tc": null,
+  "flags": {
+   "do": "BDL"
+  },
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "okhla_barrage",
+  "month": "2025-03",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "two-reads",
+  "method": "grab-sample",
+  "do": null,
+  "ph": 7.4,
+  "bod": 50.0,
+  "cod": null,
+  "cond": null,
+  "fc": 140000.0,
+  "tc": null,
+  "flags": {},
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "okhla_barrage",
+  "month": "2025-04",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "two-reads",
+  "method": "grab-sample",
+  "do": 0.3,
+  "ph": 7.4,
+  "bod": 46.0,
+  "cod": null,
+  "cond": null,
+  "fc": 130000.0,
+  "tc": null,
+  "flags": {
+   "do": "BDL"
+  },
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "okhla_barrage",
+  "month": "2025-05",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "two-reads",
+  "method": "grab-sample",
+  "do": 0.3,
+  "ph": 7.0,
+  "bod": 23.0,
+  "cod": null,
+  "cond": null,
+  "fc": 330000.0,
+  "tc": null,
+  "flags": {
+   "do": "BDL"
+  },
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "okhla_barrage",
+  "month": "2025-06",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "two-reads",
+  "method": "grab-sample",
+  "do": 0.3,
+  "ph": 7.52,
+  "bod": 30.0,
+  "cod": null,
+  "cond": null,
+  "fc": 110000.0,
+  "tc": null,
+  "flags": {
+   "do": "BDL"
+  },
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "palla",
+  "month": "2025-01",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "two-reads",
+  "method": "grab-sample",
+  "do": 6.0,
+  "ph": 7.23,
+  "bod": 3.0,
+  "cod": null,
+  "cond": null,
+  "fc": 950.0,
+  "tc": null,
+  "flags": {},
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "palla",
+  "month": "2025-02",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "two-reads",
+  "method": "grab-sample",
+  "do": 6.0,
+  "ph": 7.42,
+  "bod": 6.0,
+  "cod": null,
+  "cond": null,
+  "fc": 1300.0,
+  "tc": null,
+  "flags": {},
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "palla",
+  "month": "2025-04",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "two-reads",
+  "method": "grab-sample",
+  "do": 5.4,
+  "ph": 7.9,
+  "bod": 4.0,
+  "cod": null,
+  "cond": null,
+  "fc": 2200.0,
+  "tc": null,
+  "flags": {},
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "palla",
+  "month": "2025-05",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "two-reads",
+  "method": "grab-sample",
+  "do": 9.8,
+  "ph": 8.4,
+  "bod": 4.0,
+  "cod": null,
+  "cond": null,
+  "fc": 1700.0,
+  "tc": null,
+  "flags": {},
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "palla",
+  "month": "2025-06",
+  "source_id": "lok_sabha_2025_nwmp",
+  "verification": "single-read",
+  "method": "grab-sample",
+  "do": 9.2,
+  "ph": 8.42,
+  "bod": 5.0,
+  "cod": null,
+  "cond": null,
+  "fc": 2100.0,
+  "tc": null,
+  "flags": {},
+  "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ }
+]

@@ -1,0 +1,101 @@
+# Registry of every data source the project knows about.
+# status: active      parser exists and is tested on real excerpts
+#         seeded      values were transcribed once, no live fetcher yet
+#         placeholder nothing is connected; `yamuna discover` and `yamuna probe` look for a feed
+#         browser     fetched directly by the viewer, not by the pipeline
+sources:
+  - id: lok_sabha_2025_nwmp
+    name: CPCB NWMP readings, Palla / Nizamuddin / Okhla / Asgarpur, Jan-Jun 2025
+    publisher: Ministry of Jal Shakti (Lok Sabha written reply, 31 Jul 2025), via PIB
+    url: https://pib.gov.in/PressReleasePage.aspx?PRID=2150744
+    kind: seed_csv
+    seed: data/seed/lok_sabha_2025_nwmp.csv
+    cadence: one-off
+    status: seeded
+    notes: Clean HTML table. Values were read twice; Palla Jun and all Asgarpur rows were read once.
+
+  - id: cpcb_nwmp_monthly
+    name: CPCB monthly Yamuna tables for Delhi (NGT Monitoring Committee)
+    publisher: Central Pollution Control Board
+    kind: index_pdfs
+    index_urls:
+      - https://cpcb.nic.in/yamuna-monitoring-committee/
+    link_pattern: 'NGTMC/WQD_[^"\s]*\.pdf'
+    parser: cpcb_nwmp
+    cadence: monthly (published in batches)
+    status: active
+    notes: Parser tested on 2020 excerpts. File names after 2021 are unknown; discovery covers them.
+
+  - id: dpcc_river_monthly
+    name: DPCC monthly water quality status of the Yamuna (8 points)
+    publisher: Delhi Pollution Control Committee
+    kind: known_urls
+    urls:
+      - https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_march-26%29_1%29.pdf
+      - https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_analysis_results_june-2026%29_0001.pdf
+    parser: dpcc_river
+    cadence: monthly, often late
+    status: active
+    notes: Scanned PDFs with poor OCR. Rows land in review; confirm them in data/manual/.
+
+  - id: delhi_ifc_bulletin
+    name: Delhi Irrigation and Flood Control daily bulletin
+    publisher: Government of NCT of Delhi
+    kind: dated_pdfs
+    url_template: https://ifc.delhi.gov.in/sites/default/files/ifc/universal/{dd}{mm}{yyyy}.pdf
+    parser: ifc_bulletin
+    cadence: daily in the flood season (observed Jul-Sep); 404 otherwise
+    status: active
+    notes: Some older files use other names (1309.pdf, 28.07.2020.pdf). Those are not auto-discovered.
+
+  - id: cpcb_automatic_wqm
+    name: CPCB automatic (real-time) water quality monitoring data
+    publisher: Central Pollution Control Board
+    kind: placeholder
+    discover_from:
+      - https://cpcb.nic.in/yamuna-monitoring-committee/
+    status: placeholder
+    notes: The CPCB site links an 'Automatic Water Quality Monitoring Data' section. Stations, format and cadence are unconfirmed.
+
+  - id: dpcc_olms
+    name: DPCC online monitoring stations on the Yamuna and drains
+    publisher: Delhi Pollution Control Committee
+    kind: placeholder
+    discover_from:
+      - https://dpcc.delhi.gov.in/
+    status: placeholder
+    notes: Delhi tendered 41 online stations in Aug 2025. Whether any publish data is unconfirmed.
+
+  - id: djb_ocems_stps
+    name: Delhi Jal Board continuous effluent monitoring at sewage treatment plants
+    publisher: Delhi Jal Board
+    kind: placeholder
+    discover_from:
+      - https://delhijalboard.delhi.gov.in/
+    status: placeholder
+    notes: DPCC asked in 2024 for this data to be made public. Unconfirmed whether it is.
+
+  - id: india_wris
+    name: India-WRIS river gauges and water quality
+    publisher: Ministry of Jal Shakti, CWC and ISRO
+    kind: placeholder
+    discover_from:
+      - https://indiawris.gov.in/wris/
+    status: placeholder
+    notes: Candidate for upstream flow at Hathnikund and quality at Agra and Mathura.
+
+  - id: nasa_gibs
+    name: NASA GIBS satellite imagery tiles
+    publisher: NASA
+    url: https://gibs.earthdata.nasa.gov/
+    kind: browser
+    status: browser
+    notes: Keyless, public domain. Layer ids are checked with `yamuna gibs`.
+
+  - id: stac_sentinel2
+    name: Sentinel-2 L2A scene catalogue (Earth Search STAC)
+    publisher: Element 84 / ESA Copernicus
+    url: https://earth-search.aws.element84.com/v1
+    kind: stac
+    status: active
+    notes: The `yamuna scenes` command lists recent low-cloud scenes over the Delhi stretch.

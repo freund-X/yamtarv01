@@ -1,0 +1,89 @@
+{
+  "total_km": 1376,
+  "sources": [
+    {
+      "source_title": "CWC, Yamuna basin segments",
+      "url": "https://cwc.gov.in/en/ybo/about_basin"
+    },
+    {
+      "source_title": "DDA, Journey of Yamuna (1,376 km)",
+      "url": "https://dda.gov.in/land-/Journey-Of-Yamuna"
+    },
+    {
+      "source_title": "Yamuna, a river about to die (224 km upper segment)",
+      "url": "https://www.dda.gov.in/sites/default/files/Landescape/A_River_about_to_die.pdf"
+    },
+    {
+      "source_title": "Consulting Engineers, View Point, Dec 2019 (Chambal 560 km below Okhla)",
+      "url": "https://amp.issuu.com/consultingengineersa8973/docs/view_point_-_december_2019/s/10270992"
+    }
+  ],
+  "segments": [
+    {
+      "id": "himalayan",
+      "label": "Himalayan",
+      "from": 0,
+      "to": 172,
+      "state": "clean",
+      "note": "Yamunotri glacier to Tajewala and Hathnikund."
+    },
+    {
+      "id": "upper",
+      "label": "Upper plains",
+      "from": 172,
+      "to": 396,
+      "state": "stressed",
+      "note": "Hathnikund to Wazirabad. Drains from Yamunanagar, Panipat and Sonipat carry sewage and industrial effluent in."
+    },
+    {
+      "id": "delhi",
+      "label": "Delhi",
+      "from": 396,
+      "to": 418,
+      "state": "critical",
+      "note": "22 km, under 2% of the river and over 80% of its pollution load."
+    },
+    {
+      "id": "eutrophicated",
+      "label": "Okhla to the Chambal",
+      "from": 418,
+      "to": 978,
+      "state": "critical",
+      "note": "Okhla to the Chambal confluence. No fresh water is added in this reach. The 978 km mark is derived from a 560 km figure."
+    },
+    {
+      "id": "diluted",
+      "label": "Chambal to Prayagraj",
+      "from": 978,
+      "to": 1376,
+      "state": "recovering",
+      "note": "The Chambal adds flow and quality improves before the Ganga confluence."
+    }
+  ],
+  "marks": [
+    {
+      "km": 0,
+      "label": "Yamunotri glacier"
+    },
+    {
+      "km": 172,
+      "label": "Hathnikund barrage"
+    },
+    {
+      "km": 396,
+      "label": "Wazirabad barrage"
+    },
+    {
+      "km": 418,
+      "label": "Okhla barrage"
+    },
+    {
+      "km": 978,
+      "label": "Chambal confluence (derived)"
+    },
+    {
+      "km": 1376,
+      "label": "Prayagraj (Sangam)"
+    }
+  ]
+}

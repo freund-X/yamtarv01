@@ -1,0 +1,167 @@
+{
+  "structures": [
+    {
+      "id": "hathnikund",
+      "type": "barrage",
+      "name": "Hathnikund barrage",
+      "lat": 30.31389,
+      "lon": 77.58444,
+      "approx": false,
+      "coords_source": "Wikipedia",
+      "summary": "Where the river leaves the hills and most flow is diverted into the Western and Eastern Yamuna canals.",
+      "facts": [
+        {
+          "text": "The barrage replaced the older Tajewala barrage in 1999 and feeds the Western and Eastern Yamuna canals.",
+          "source_title": "Wikipedia, Hathni Kund Barrage",
+          "url": "https://en.wikipedia.org/wiki/Hathni_Kund_Barrage"
+        }
+      ]
+    },
+    {
+      "id": "yamunanagar",
+      "type": "cluster",
+      "name": "Yamunanagar",
+      "lat": 30.133,
+      "lon": 77.288,
+      "approx": true,
+      "coords_source": "City centre (Wikipedia). The industries are spread across the district.",
+      "summary": "First industrial district on the plains. Effluent reaches the river through the Dhanaura drain.",
+      "facts": [
+        {
+          "text": "210 industries in Yamunanagar generate 24.5 MLD of effluent under their consent orders (Haryana Chief Secretary report, Apr 2022).",
+          "source_title": "NGT order on untreated effluent in Yamunanagar (Indian Kanoon)",
+          "url": "https://future.indiankanoon.org/doc/8759132"
+        },
+        {
+          "text": "CPCB ordered HSPCB to identify and shut erring units in Yamunanagar, Panipat and Kundli.",
+          "source_title": "The Tribune, Haryana told to identify, shut units polluting Yamuna",
+          "url": "https://www.tribuneindia.com/news/archive/haryana/haryana-told-to-identify-shut-units-polluting-yamuna-at-once-757043"
+        }
+      ]
+    },
+    {
+      "id": "panipat",
+      "type": "cluster",
+      "name": "Panipat",
+      "lat": 29.3909,
+      "lon": 76.9635,
+      "approx": true,
+      "coords_source": "City centre. The dyeing units sit across the city and along Drains 1 and 2.",
+      "summary": "Textile dyeing hub. Its drains reach the Yamuna above Delhi.",
+      "facts": [
+        {
+          "text": "Samples from Drain 2 at Khojkipur, where it meets the Yamuna, failed multiple laboratory tests (HSPCB report).",
+          "source_title": "The Tribune, Illegal units, untreated sewage poison Yamuna in Panipat (HSPCB report)",
+          "url": "https://www.tribuneindia.com/news/haryana/illegal-units-untreated-sewage-poison-yamuna-in-panipat-pollution-board"
+        },
+        {
+          "text": "HSPCB officials said Drain 1 remains heavily contaminated, with hundreds of industries discharging untreated effluent.",
+          "source_title": "The Tribune, Panipat under lens as pollution board unveils action plan",
+          "url": "https://www.tribuneindia.com/news/haryana/panipat-under-lens-as-pollution-board-unveils-action-plan-to-clean-yamuna"
+        },
+        {
+          "text": "CPCB classes textile dyeing as a Red-category (highly polluting) industry.",
+          "source_title": "The Tribune, Explainer: Panipat dyeing units, sewage polluting Yamuna",
+          "url": "https://www.tribuneindia.com/news/haryana/explainerpanipat-dyeing-units-sewage-polluting-yamuna-a-major-concern-for-govt"
+        },
+        {
+          "text": "A Delhi Jal Board vice-chairperson attributed the ammonia in the river mainly to Panipat's dyeing industry (2019).",
+          "source_title": "Newslaundry, Yamuna is poisoned with ammonia (2019)",
+          "url": "https://www.newslaundry.com/amp/story/2019%2F10%2F17%2Fyamuna-is-poisoned-with-ammonia-whos-responsible"
+        }
+      ]
+    },
+    {
+      "id": "sonipat",
+      "type": "cluster",
+      "name": "Sonipat and Kundli",
+      "lat": 28.9931,
+      "lon": 77.0151,
+      "approx": true,
+      "coords_source": "City centre. Kundli industrial area lies to the south-east.",
+      "summary": "Drain 6 carries Samalkha and Sonipat effluent to the Najafgarh drain, below Wazirabad.",
+      "facts": [
+        {
+          "text": "Drain 6 carries 153 MLD, of which 50 MLD is untreated, and joins the Yamuna through the Najafgarh drain downstream of the Wazirabad barrage.",
+          "source_title": "The Tribune, Yamuna cleanup still a work in progress",
+          "url": "https://www.tribuneindia.com/news/haryana/yamuna-cleanup-still-a-work-in-progress/"
+        }
+      ]
+    },
+    {
+      "id": "wazirabad_barrage",
+      "type": "barrage",
+      "name": "Wazirabad barrage",
+      "lat": 28.713131,
+      "lon": 77.2319304,
+      "approx": true,
+      "coords_source": "DPCC Wazirabad sampling point, close to the barrage",
+      "summary": "Delhi impounds the river here. Below the barrage the river is largely sewage and drain flow.",
+      "facts": [
+        {
+          "text": "CSE describes the stretch below Wazirabad as carrying very little fresh water, with the flow made up mostly of drain discharge.",
+          "source_title": "CSE, Yamuna: the agenda for cleaning the river",
+          "url": "https://www.cseindia.org/content/downloadreports/12691"
+        }
+      ]
+    },
+    {
+      "id": "okhla_barrage_struct",
+      "type": "barrage",
+      "name": "Okhla barrage",
+      "lat": 28.545414,
+      "lon": 77.311075,
+      "approx": false,
+      "coords_source": "DPCC monthly report header, May 2025",
+      "summary": "Water falls over the barrage and churns detergent-laden sewage into froth.",
+      "facts": [
+        {
+          "text": "CPCB monitored the froth at Kalindi Kunj in 2022 to 2024. The government told the Rajya Sabha that the sudden fall of water agitates foaming agents in the wastewater, mainly detergent surfactants in untreated or partly treated sewage.",
+          "source_title": "ThePrint, Untreated sewage, detergents behind recurring toxic froth (Rajya Sabha reply)",
+          "url": "https://theprint.in/india/untreated-sewage-detergents-behind-recurring-toxic-froth-in-yamuna-govt-tells-rs/2874343"
+        },
+        {
+          "text": "A Delhi government study found that water hyacinth, plankton blooms and proteins also stabilise the foam.",
+          "source_title": "Down To Earth, Why does the Yamuna froth in Delhi?",
+          "url": "https://www.downtoearth.org.in/water/why-does-the-yamuna-froth-in-delhi"
+        }
+      ]
+    }
+  ],
+  "loads": [
+    {
+      "id": "delhi_two_drains",
+      "name": "Najafgarh and Shahdara drains",
+      "summary": "Together they carry 84% of Delhi's pollution load. Outfall coordinates are not yet sourced, so they are not placed on the map.",
+      "facts": [
+        {
+          "text": "Najafgarh and Shahdara contribute 84% of the pollution load in Delhi's stretch of the river.",
+          "source_title": "CSE, Yamuna can be cleaned, it just needs a plan and action with a difference",
+          "url": "https://www.cseindia.org/yamuna-can-be-cleaned-just-needs-a-plan-and-action-with-a-difference-cse-12909"
+        },
+        {
+          "text": "The 22 km Wazirabad to Okhla stretch, under 2% of the river's length, carries over 80% of the load in the whole river.",
+          "source_title": "CSE, Yamuna: the agenda for cleaning the river",
+          "url": "https://www.cseindia.org/content/downloadreports/12691"
+        }
+      ]
+    },
+    {
+      "id": "delhi_industry",
+      "name": "Delhi's industrial areas",
+      "summary": "A small share of units hold water-polluting consents. Not placed on the map.",
+      "facts": [
+        {
+          "text": "In 28 approved industrial areas, 981 of 24,169 units are water-polluting and have effluent treatment systems.",
+          "source_title": "DPCC reply in NGT Appeal 39 of 2026",
+          "url": "https://www.greentribunal.gov.in/sites/default/files/news_updates/RESPONSE%20BY%20DPCC%20IN%20APPEAL%20NO.%2039%20of%202026%20HARJEET%20SINGH%20VS%20DPCC%20and%20ORS.pdf"
+        },
+        {
+          "text": "The Najafgarh drain basin (Wazirpur, Naraina, Anand Parbat, Okhla) is classed as a critically polluted area, CEPI score 79.54.",
+          "source_title": "CPCB, Najafgarh drain basin action plan (CEPI)",
+          "url": "https://cpcb.nic.in/industrial_pollution/New_Action_Plans/CEPI_Action%20Plan_Delhi.pdf"
+        }
+      ]
+    }
+  ]
+}

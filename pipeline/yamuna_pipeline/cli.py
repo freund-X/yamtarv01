@@ -1,0 +1,82 @@
+"""Command line: `yamuna <command>`."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import date
+
+from .config import DATA, WEB_DATA
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="yamuna", description="Yamuna Atlas data pipeline")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    f = sub.add_parser("fetch", help="download raw PDFs for active sources")
+    f.add_argument("--source")
+    f.add_argument("--from", dest="start", type=date.fromisoformat)
+    f.add_argument("--to", dest="end", type=date.fromisoformat)
+    pa = sub.add_parser("parse", help="parse cached PDFs into data/parsed/")
+    pa.add_argument("--source")
+    sub.add_parser("build", help="merge everything into web/data/")
+    sub.add_parser("review", help="list rows that need a human check")
+    d = sub.add_parser("discover", help="look for automatic-monitoring feeds and probe them")
+    d.add_argument("--source")
+    sub.add_parser("scenes", help="list recent low-cloud Sentinel-2 scenes (STAC)")
+    sub.add_parser("gibs", help="verify GIBS layer ids against the live capabilities document")
+    sub.add_parser("all", help="fetch, parse, build")
+
+    a = p.parse_args(argv)
+    if a.cmd == "fetch":
+        from .fetch import fetch_all
+        recs = fetch_all(a.source, a.start, a.end)
+        ok = sum(r.get("status") in ("ok", "cached") for r in recs)
+        print(f"{len(recs)} requests, {ok} files available")
+    elif a.cmd == "parse":
+        from .parse import parse_all
+        print(f"parsed {len(parse_all(a.source))} files")
+    elif a.cmd == "build":
+        print(json.dumps(__import__("yamuna_pipeline.build", fromlist=["build"]).build(), indent=1))
+    elif a.cmd == "review":
+        q = json.loads((DATA / "review_queue.json").read_text("utf-8")) if (DATA / "review_queue.json").exists() else []
+        for item in q:
+            print(f"- {item.get('file')} {item.get('station_id', '')} {item.get('month', '')}: {item.get('problem')}")
+        print(f"{len(q)} rows need review")
+    elif a.cmd == "discover":
+        from .sources import automatic_wqm
+        res = automatic_wqm.discover(a.source)
+        (DATA / "probe").mkdir(parents=True, exist_ok=True)
+        (DATA / "probe" / "discovered.json").write_text(json.dumps(res, indent=2), "utf-8")
+        automatic_wqm.write_status(res)
+        for sid, e in res["sources"].items():
+            print(f"{sid}: pages {[p['status'] for p in e['pages']]}, {len(e['links'])} candidate links")
+    elif a.cmd == "scenes":
+        from .sources import satellite
+        print(f"{satellite.write_scenes()} scenes written")
+    elif a.cmd == "gibs":
+        from .sources import satellite
+        found = satellite.check_gibs()
+        cfg = json.loads((WEB_DATA / "satellite_layers.json").read_text("utf-8"))
+        for layer in cfg:
+            hit = next(x for x in found if x["gibs_layer"] == layer["gibs_layer"])
+            layer["verified"] = bool(hit["formats"])
+            if hit["formats"]:
+                layer["ext"] = "png" if "image/png" in hit["formats"] else "jpg"
+                tms = [t for t in hit["tile_matrix_sets"] if t and t.startswith("GoogleMapsCompatible")]
+                layer["tile_matrix_set"] = tms[0] if tms else layer["tile_matrix_set"]
+                layer["maxzoom"] = int(layer["tile_matrix_set"].rsplit("Level", 1)[-1])
+            print(f"{layer['gibs_layer']}: {'ok' if layer['verified'] else 'NOT FOUND'}")
+        (WEB_DATA / "satellite_layers.json").write_text(json.dumps(cfg, indent=2), "utf-8")
+    elif a.cmd == "all":
+        from .fetch import fetch_all
+        from .parse import parse_all
+        from .build import build
+        fetch_all()
+        parse_all()
+        print(json.dumps(build(), indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
