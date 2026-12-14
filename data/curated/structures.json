@@ -94,8 +94,8 @@
       "name": "Wazirabad barrage",
       "lat": 28.713131,
       "lon": 77.2319304,
-      "approx": true,
-      "coords_source": "DPCC Wazirabad sampling point, close to the barrage",
+      "approx": false,
+      "coords_source": "DPCC Wazirabad sampling point, Mar & Jun 2026",
       "summary": "Delhi impounds the river here. Below the barrage the river is largely sewage and drain flow.",
       "facts": [
         {
@@ -106,13 +106,35 @@
       ]
     },
     {
+      "id": "najafgarh_outfall",
+      "type": "drain",
+      "name": "Najafgarh drain outfall",
+      "lat": 28.70689,
+      "lon": 77.23214,
+      "approx": false,
+      "coords_source": "OpenStreetMap way/1036479526 confluence with Yamuna just downstream of Wazirabad barrage",
+      "summary": "Delhi's single largest wastewater drain, entering immediately below Wazirabad barrage and driving the water-quality cliff seen at ISBT Bridge.",
+      "facts": [
+        {
+          "text": "Together with Shahdara drain, Najafgarh drain contributes 84% of the pollution load in Delhi's stretch of the Yamuna.",
+          "source_title": "CSE, Yamuna can be cleaned, it just needs a plan and action with a difference",
+          "url": "https://www.cseindia.org/yamuna-can-be-cleaned-just-needs-a-plan-and-action-with-a-difference-cse-12909"
+        },
+        {
+          "text": "The Najafgarh drain basin (Wazirpur, Naraina, Anand Parbat, Okhla) is classed as a critically polluted area, CEPI score 79.54.",
+          "source_title": "CPCB, Najafgarh drain basin action plan (CEPI)",
+          "url": "https://cpcb.nic.in/industrial_pollution/New_Action_Plans/CEPI_Action%20Plan_Delhi.pdf"
+        }
+      ]
+    },
+    {
       "id": "okhla_barrage_struct",
       "type": "barrage",
       "name": "Okhla barrage",
-      "lat": 28.545414,
-      "lon": 77.311075,
+      "lat": 28.545636,
+      "lon": 77.311072,
       "approx": false,
-      "coords_source": "DPCC monthly report header, May 2025",
+      "coords_source": "DPCC monthly report header, Mar & Jun 2026",
       "summary": "Water falls over the barrage and churns detergent-laden sewage into froth.",
       "facts": [
         {
@@ -126,13 +148,98 @@
           "url": "https://www.downtoearth.org.in/water/why-does-the-yamuna-froth-in-delhi"
         }
       ]
+    },
+    {
+      "id": "stp_okhla",
+      "type": "stp",
+      "name": "Okhla STP complex (564 MLD new)",
+      "lat": 28.54713,
+      "lon": 77.283458,
+      "approx": false,
+      "coords_source": "OpenStreetMap way/80511305 (Sewage Treatment Plant - Okhla)",
+      "summary": "Asia's largest single-location sewage treatment complex (124 MGD / ~564 MLD flagship new plant), discharging toward the Agra Canal and Yamuna near Okhla.",
+      "facts": [
+        {
+          "text": "The new Okhla STP adds 124 MGD (~564 MLD) of modern treatment capacity under the Yamuna Action Plan III / NMCG programme.",
+          "source_title": "NMCG / DJB Okhla STP project status",
+          "url": "https://nmcg.nic.in/"
+        }
+      ]
+    },
+    {
+      "id": "stp_coronation_pillar",
+      "type": "stp",
+      "name": "Coronation Pillar STP (318 MLD new)",
+      "lat": 28.721806,
+      "lon": 77.191758,
+      "approx": false,
+      "coords_source": "OpenStreetMap way/290626092 (Sewage Treatment Plant, Coronation Pillar)",
+      "summary": "Major North Delhi sewage treatment plant (70 MGD / 318 MLD flagship plant) draining into the Najafgarh / Supplementary drain catchment.",
+      "facts": [
+        {
+          "text": "Commissioned at 70 MGD (318 MLD) design capacity targeting 10/10 mg/L BOD/TSS standards for the Najafgarh drain basin.",
+          "source_title": "DPCC / DJB Monthly STP Monitoring Reports",
+          "url": "https://dpcc.delhi.gov.in/"
+        }
+      ]
+    },
+    {
+      "id": "stp_kondli",
+      "type": "stp",
+      "name": "Kondli STP complex (~410 MLD)",
+      "lat": 28.606883,
+      "lon": 77.325108,
+      "approx": false,
+      "coords_source": "OpenStreetMap way/170984172 (Sewage Treatment Plant, Kondli)",
+      "summary": "East Delhi multi-phase treatment complex (Phases I–IV totalling ~90 MGD / ~410 MLD) serving the Shahdara drain catchment.",
+      "facts": [
+        {
+          "text": "Rehabilitated across Phases I–IV under NMCG / DJB to reduce untreated BOD entering the Shahdara drain below Okhla.",
+          "source_title": "NMCG / DPCC Monthly Progress Reports",
+          "url": "https://nmcg.nic.in/"
+        }
+      ]
+    },
+    {
+      "id": "stp_rithala",
+      "type": "stp",
+      "name": "Rithala STP complex (~364 MLD)",
+      "lat": 28.683844,
+      "lon": 77.07841,
+      "approx": false,
+      "coords_source": "OpenStreetMap way/261665827 (Delhi Jal Board Rithala STP)",
+      "summary": "North-West Delhi treatment complex (Phases I & II, 80 MGD / ~364 MLD combined) discharging into the Supplementary / Najafgarh drain system.",
+      "facts": [
+        {
+          "text": "Operates two 40 MGD (~182 MLD each) phases undergoing rehabilitation to meet stricter DPCC effluent norms.",
+          "source_title": "DPCC / DJB STP Monitoring Portal",
+          "url": "https://dpcc.delhi.gov.in/"
+        }
+      ]
+    },
+    {
+      "id": "stp_yamuna_vihar",
+      "type": "stp",
+      "name": "Yamuna Vihar STP",
+      "lat": 28.705232,
+      "lon": 77.277732,
+      "approx": false,
+      "coords_source": "OpenStreetMap way/81056428 (Sewage Treatment Plant, Yamuna Vihar)",
+      "summary": "North-East Delhi treatment plant serving trans-Yamuna catchments draining toward the Shahdara outfall.",
+      "facts": [
+        {
+          "text": "Monitored monthly by DPCC alongside Delhi's other centralized STPs for BOD, TSS, and faecal coliform compliance.",
+          "source_title": "DPCC Analysis Reports",
+          "url": "https://dpcc.delhi.gov.in/"
+        }
+      ]
     }
   ],
   "loads": [
     {
       "id": "delhi_two_drains",
       "name": "Najafgarh and Shahdara drains",
-      "summary": "Together they carry 84% of Delhi's pollution load. Outfall coordinates are not yet sourced, so they are not placed on the map.",
+      "summary": "Together they carry 84% of Delhi's pollution load. Najafgarh outfall is now plotted below Wazirabad; Shahdara enters downstream of Okhla toward Asgarpur.",
       "facts": [
         {
           "text": "Najafgarh and Shahdara contribute 84% of the pollution load in Delhi's stretch of the river.",
@@ -149,7 +256,7 @@
     {
       "id": "delhi_industry",
       "name": "Delhi's industrial areas",
-      "summary": "A small share of units hold water-polluting consents. Not placed on the map.",
+      "summary": "A small share of units hold water-polluting consents. Not placed individually on the map.",
       "facts": [
         {
           "text": "In 28 approved industrial areas, 981 of 24,169 units are water-polluting and have effluent treatment systems.",

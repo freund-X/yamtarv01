@@ -1,0 +1,95 @@
+{
+  "source_id": "dpcc_river_monthly",
+  "file": "river_yamuna_march-26)_1).pdf",
+  "sha256": "7334d524e358b2fd6ec6803a575827a3d0e9c00a42ab4692ce8e901fd6e2c0fe",
+  "text_method": "text-layer",
+  "parsed_at": "2026-12-14T12:07:29.048485+00:00",
+  "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_march-26%29_1%29.pdf",
+  "date": "2026-03-09",
+  "column_order": [
+    "bod",
+    "cod",
+    "fc",
+    "ph",
+    "do"
+  ],
+  "rows": [
+    {
+      "station_id": "isbt",
+      "raw": "(Governnent of N.C.T. of Delhi) 4th & Sth Floor, ISBT Building",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 0"
+      ],
+      "month": "2026-03"
+    },
+    {
+      "station_id": "palla",
+      "raw": "Palla",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 0"
+      ],
+      "month": "2026-03"
+    },
+    {
+      "station_id": "wazirabad",
+      "raw": "Wazirabad 28.7131310, 4.0 18 4300 7.6 1.37  0.07  3.1",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 8"
+      ],
+      "month": "2026-03"
+    },
+    {
+      "station_id": "ito",
+      "raw": "ITO Bridge",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 0"
+      ],
+      "month": "2026-03"
+    },
+    {
+      "station_id": "nizamuddin",
+      "raw": "Nizamudin 28.5915608, 36.0 118 120000 7.5 0.91 1.18 NIL",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 8"
+      ],
+      "month": "2026-03"
+    },
+    {
+      "station_id": "okhla_barrage",
+      "raw": "7 Okhla Barrage 77.311072",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 1"
+      ],
+      "month": "2026-03"
+    },
+    {
+      "station_id": "asgarpur",
+      "raw": "at Asgarpur 28.4665895, 60.0 226 400000 7.7 5.06 0.91 NIL",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 8"
+      ],
+      "month": "2026-03"
+    }
+  ]
+}

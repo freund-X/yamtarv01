@@ -1,0 +1,29 @@
+{
+  "source_id": "dpcc_river_monthly",
+  "file": "river_yamuna_analysis_results_june-2026)_0001.pdf",
+  "sha256": "894f1c27f5f37baacec2b9efab4f664007e9bbd71c655d799da89c5b109b868a",
+  "text_method": "text-layer",
+  "parsed_at": "2026-12-14T12:07:28.881185+00:00",
+  "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_analysis_results_june-2026%29_0001.pdf",
+  "date": "2026-06-03",
+  "column_order": [
+    "ph",
+    "bod",
+    "cod",
+    "do",
+    "fc"
+  ],
+  "rows": [
+    {
+      "station_id": "isbt",
+      "raw": "DPCC     (Government of N.C.T. of Delhi) 4th & 5th Floor, ISBT Building",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 0"
+      ],
+      "month": "2026-06"
+    }
+  ]
+}

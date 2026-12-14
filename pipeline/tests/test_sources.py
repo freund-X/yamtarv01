@@ -59,3 +59,17 @@ def test_stac_scene_mapping():
                                     "red": {"href": "r.tif"}, "nir": {"href": "n.tif"}}}]}
     s = S.scenes_from_stac(doc)[0]
     assert s["cloud"] == 3.2 and s["bands"] == {"red": "r.tif", "nir": "n.tif"}
+
+
+def test_cpcb_rtwqms_adapter_parses_real_excerpt():
+    import json
+    from pathlib import Path
+    raw = json.loads((Path(__file__).parent / "fixtures" / "cpcb_rtwqms_excerpt.json").read_text("utf-8"))
+    rows = A.CpcbRtwqmsAdapter.parse_payload(raw)
+    stns = {r["station_id"] for r in rows}
+    # Yamuna-basin stations kept; Ganga/Bihar station BH72 excluded
+    assert "mohana_sonipat" in stns
+    assert all(r["station_no"] != "BH72" for r in rows)
+    assert all(r["method"] == "online-sensor" and r["source_id"] == "cpcb_automatic_wqm" for r in rows)
+    mohana_bod = next(r for r in rows if r["station_id"] == "mohana_sonipat" and r["param"] == "bod")
+    assert mohana_bod["value"] == 2.92 and mohana_bod["unit"] == "mg/L"

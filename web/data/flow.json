@@ -1,11 +1,436 @@
 [
  {
-  "date": "2025-08-20",
-  "hathnikund_cusecs": 29698,
-  "orb_gauge_m": 204.59,
   "source_id": "delhi_ifc_bulletin",
-  "verification": "excerpt",
-  "source_url": "https://ifc.delhi.gov.in/sites/default/files/ifc/universal/20082025.pdf",
-  "note": "Read from the bulletin text as returned by search. Hathnikund at 16:00, Old Railway Bridge at 16:00. The fetcher will replace this with the parsed PDF."
+  "file": "2025-08-13.pdf",
+  "verification": "parsed-ok",
+  "date": "2025-08-13",
+  "orb_gauge_m": 204.53,
+  "okhla_us_m": 200.5,
+  "okhla_ds_m": 197.2,
+  "okhla_cusecs": 34188,
+  "dhansa": [
+   {
+    "regulator": "Old",
+    "us_m": 210.8,
+    "ds_m": 210.775,
+    "cusecs": 704
+   },
+   {
+    "regulator": "Old",
+    "us_m": 210.725,
+    "ds_m": 210.6,
+    "cusecs": 634
+   },
+   {
+    "regulator": "New",
+    "us_m": 210.8,
+    "ds_m": 210.7,
+    "cusecs": 2709
+   }
+  ],
+  "source_url": "https://ifc.delhi.gov.in/sites/default/files/ifc/universal/13082025.pdf"
+ },
+ {
+  "source_id": "delhi_ifc_bulletin",
+  "file": "2025-08-14.pdf",
+  "verification": "parsed-ok",
+  "date": "2025-08-14",
+  "orb_gauge_m": 204.29,
+  "okhla_us_m": 200.0,
+  "okhla_ds_m": 197.8,
+  "okhla_cusecs": 39980,
+  "dhansa": [
+   {
+    "regulator": "Old",
+    "us_m": 210.75,
+    "ds_m": 210.7,
+    "cusecs": 657
+   },
+   {
+    "regulator": "Old",
+    "us_m": 210.725,
+    "ds_m": 210.6,
+    "cusecs": 634
+   },
+   {
+    "regulator": "New",
+    "us_m": 210.8,
+    "ds_m": 210.7,
+    "cusecs": 2709
+   }
+  ],
+  "source_url": "https://ifc.delhi.gov.in/sites/default/files/ifc/universal/14082025.pdf"
+ },
+ {
+  "source_id": "delhi_ifc_bulletin",
+  "file": "2025-08-15.pdf",
+  "verification": "parsed-ok",
+  "date": "2025-08-15",
+  "orb_gauge_m": 205.02,
+  "okhla_us_m": 199.5,
+  "okhla_ds_m": 197.8,
+  "okhla_cusecs": 39375,
+  "dhansa": [
+   {
+    "regulator": "Old",
+    "us_m": 210.95,
+    "ds_m": 210.95,
+    "cusecs": 853
+   },
+   {
+    "regulator": "Old",
+    "us_m": 210.85,
+    "ds_m": 210.75,
+    "cusecs": 753
+   },
+   {
+    "regulator": "New",
+    "us_m": 210.925,
+    "ds_m": 210.85,
+    "cusecs": 3112
+   }
+  ],
+  "source_url": "https://ifc.delhi.gov.in/sites/default/files/ifc/universal/15082025.pdf"
+ },
+ {
+  "source_id": "delhi_ifc_bulletin",
+  "file": "2025-08-16.pdf",
+  "verification": "parsed-ok",
+  "date": "2025-08-16",
+  "orb_gauge_m": 205.13,
+  "okhla_us_m": 199.5,
+  "okhla_ds_m": 198.1,
+  "okhla_cusecs": 50273,
+  "dhansa": [
+   {
+    "regulator": "Old",
+    "us_m": 210.85,
+    "ds_m": 210.825,
+    "cusecs": 753
+   },
+   {
+    "regulator": "Old",
+    "us_m": 210.8,
+    "ds_m": 210.7,
+    "cusecs": 704
+   },
+   {
+    "regulator": "New",
+    "us_m": 210.85,
+    "ds_m": 210.8,
+    "cusecs": 2869
+   }
+  ],
+  "source_url": "https://ifc.delhi.gov.in/sites/default/files/ifc/universal/16082025.pdf"
+ },
+ {
+  "source_id": "delhi_ifc_bulletin",
+  "file": "2025-08-17.pdf",
+  "verification": "parsed-ok",
+  "date": "2025-08-17",
+  "orb_gauge_m": 204.6,
+  "okhla_us_m": 199.5,
+  "okhla_ds_m": 198.1,
+  "okhla_cusecs": 51371,
+  "dhansa": [
+   {
+    "regulator": "Old",
+    "us_m": 210.825,
+    "ds_m": 210.8,
+    "cusecs": 729
+   },
+   {
+    "regulator": "Old",
+    "us_m": 210.775,
+    "ds_m": 210.675,
+    "cusecs": 680
+   },
+   {
+    "regulator": "New",
+    "us_m": 210.825,
+    "ds_m": 210.75,
+    "cusecs": 2789
+   }
+  ],
+  "source_url": "https://ifc.delhi.gov.in/sites/default/files/ifc/universal/17082025.pdf"
+ },
+ {
+  "source_id": "delhi_ifc_bulletin",
+  "file": "2025-08-18.pdf",
+  "verification": "parsed-ok",
+  "date": "2025-08-18",
+  "orb_gauge_m": 205.48,
+  "okhla_us_m": 199.0,
+  "okhla_ds_m": 198.4,
+  "okhla_cusecs": 68025,
+  "dhansa": [
+   {
+    "regulator": "Old",
+    "us_m": 210.8,
+    "ds_m": 210.775,
+    "cusecs": 704
+   },
+   {
+    "regulator": "Old",
+    "us_m": 210.75,
+    "ds_m": 210.65,
+    "cusecs": 657
+   },
+   {
+    "regulator": "New",
+    "us_m": 210.8,
+    "ds_m": 210.725,
+    "cusecs": 2709
+   }
+  ],
+  "source_url": "https://ifc.delhi.gov.in/sites/default/files/ifc/universal/18082025.pdf"
+ },
+ {
+  "source_id": "delhi_ifc_bulletin",
+  "file": "2025-08-19.pdf",
+  "verification": "parsed-ok",
+  "date": "2025-08-19",
+  "orb_gauge_m": 205.7,
+  "okhla_us_m": 199.0,
+  "okhla_ds_m": 198.65,
+  "okhla_cusecs": 91212,
+  "dhansa": [
+   {
+    "regulator": "Old",
+    "us_m": 210.775,
+    "ds_m": 210.75,
+    "cusecs": 680
+   },
+   {
+    "regulator": "Old",
+    "us_m": 210.7,
+    "ds_m": 210.6,
+    "cusecs": 611
+   },
+   {
+    "regulator": "New",
+    "us_m": 210.775,
+    "ds_m": 210.7,
+    "cusecs": 2631
+   }
+  ],
+  "source_url": "https://ifc.delhi.gov.in/sites/default/files/ifc/universal/19082025.pdf"
+ },
+ {
+  "source_id": "delhi_ifc_bulletin",
+  "file": "2025-08-20.pdf",
+  "verification": "parsed-ok",
+  "date": "2025-08-20",
+  "orb_gauge_m": 204.59,
+  "okhla_us_m": 198.8,
+  "okhla_ds_m": 198.45,
+  "okhla_cusecs": 79840,
+  "dhansa": [
+   {
+    "regulator": "Old",
+    "us_m": 210.725,
+    "ds_m": 210.7,
+    "cusecs": 634
+   },
+   {
+    "regulator": "Old",
+    "us_m": 210.675,
+    "ds_m": 210.575,
+    "cusecs": 588
+   },
+   {
+    "regulator": "New",
+    "us_m": 210.75,
+    "ds_m": 210.675,
+    "cusecs": 2553
+   }
+  ],
+  "source_url": "https://ifc.delhi.gov.in/sites/default/files/ifc/universal/20082025.pdf"
+ },
+ {
+  "source_id": "delhi_ifc_bulletin",
+  "file": "2025-08-21.pdf",
+  "verification": "parsed-ok",
+  "date": "2025-08-21",
+  "orb_gauge_m": 204.36,
+  "okhla_us_m": 198.05,
+  "okhla_ds_m": 197.95,
+  "okhla_cusecs": 38070,
+  "dhansa": [
+   {
+    "regulator": "Old",
+    "us_m": 210.675,
+    "ds_m": 210.65,
+    "cusecs": 588
+   },
+   {
+    "regulator": "Old",
+    "us_m": 210.65,
+    "ds_m": 210.525,
+    "cusecs": 565
+   },
+   {
+    "regulator": "New",
+    "us_m": 210.7,
+    "ds_m": 210.6,
+    "cusecs": 2400
+   }
+  ],
+  "source_url": "https://ifc.delhi.gov.in/sites/default/files/ifc/universal/21082025.pdf"
+ },
+ {
+  "source_id": "delhi_ifc_bulletin",
+  "file": "2025-08-22.pdf",
+  "verification": "parsed-ok",
+  "date": "2025-08-22",
+  "orb_gauge_m": 204.27,
+  "okhla_us_m": 197.8,
+  "okhla_ds_m": 197.7,
+  "okhla_cusecs": 27480,
+  "dhansa": [
+   {
+    "regulator": "Old",
+    "us_m": 210.65,
+    "ds_m": 210.6,
+    "cusecs": 565
+   },
+   {
+    "regulator": "Old",
+    "us_m": 210.6,
+    "ds_m": 210.5,
+    "cusecs": 521
+   },
+   {
+    "regulator": "New",
+    "us_m": 210.65,
+    "ds_m": 210.6,
+    "cusecs": 2251
+   }
+  ],
+  "source_url": "https://ifc.delhi.gov.in/sites/default/files/ifc/universal/22082025.pdf"
+ },
+ {
+  "source_id": "delhi_ifc_bulletin",
+  "file": "2025-08-23.pdf",
+  "verification": "parsed-ok",
+  "date": "2025-08-23",
+  "orb_gauge_m": 203.95,
+  "okhla_us_m": 197.75,
+  "okhla_ds_m": 197.65,
+  "okhla_cusecs": 25135,
+  "dhansa": [
+   {
+    "regulator": "Old",
+    "us_m": 210.6,
+    "ds_m": 210.55,
+    "cusecs": 521
+   },
+   {
+    "regulator": "Old",
+    "us_m": 210.55,
+    "ds_m": 210.45,
+    "cusecs": 478
+   },
+   {
+    "regulator": "New",
+    "us_m": 210.6,
+    "ds_m": 210.5,
+    "cusecs": 2104
+   }
+  ],
+  "source_url": "https://ifc.delhi.gov.in/sites/default/files/ifc/universal/23082025.pdf"
+ },
+ {
+  "source_id": "delhi_ifc_bulletin",
+  "file": "2025-08-24.pdf",
+  "verification": "parsed-ok",
+  "date": "2025-08-24",
+  "orb_gauge_m": 204.09,
+  "okhla_us_m": 197.75,
+  "okhla_ds_m": 197.65,
+  "okhla_cusecs": 25135,
+  "dhansa": [
+   {
+    "regulator": "Old",
+    "us_m": 210.6,
+    "ds_m": 210.55,
+    "cusecs": 521
+   },
+   {
+    "regulator": "Old",
+    "us_m": 210.55,
+    "ds_m": 210.45,
+    "cusecs": 478
+   },
+   {
+    "regulator": "New",
+    "us_m": 210.6,
+    "ds_m": 210.525,
+    "cusecs": 2104
+   }
+  ],
+  "source_url": "https://ifc.delhi.gov.in/sites/default/files/ifc/universal/24082025.pdf"
+ },
+ {
+  "source_id": "delhi_ifc_bulletin",
+  "file": "2025-08-25.pdf",
+  "verification": "parsed-ok",
+  "date": "2025-08-25",
+  "orb_gauge_m": 204.34,
+  "okhla_us_m": 197.75,
+  "okhla_ds_m": 197.65,
+  "okhla_cusecs": 26236,
+  "dhansa": [
+   {
+    "regulator": "Old",
+    "us_m": 210.6,
+    "ds_m": 210.55,
+    "cusecs": 521
+   },
+   {
+    "regulator": "Old",
+    "us_m": 210.55,
+    "ds_m": 210.45,
+    "cusecs": 478
+   },
+   {
+    "regulator": "New",
+    "us_m": 210.6,
+    "ds_m": 210.55,
+    "cusecs": 2104
+   }
+  ],
+  "source_url": "https://ifc.delhi.gov.in/sites/default/files/ifc/universal/25082025.pdf"
+ },
+ {
+  "source_id": "delhi_ifc_bulletin",
+  "file": "2025-08-26.pdf",
+  "verification": "parsed-ok",
+  "date": "2025-08-26",
+  "orb_gauge_m": 204.56,
+  "okhla_us_m": 197.8,
+  "okhla_ds_m": 197.7,
+  "okhla_cusecs": 27480,
+  "dhansa": [
+   {
+    "regulator": "Old",
+    "us_m": 210.7,
+    "ds_m": 210.675,
+    "cusecs": 611
+   },
+   {
+    "regulator": "Old",
+    "us_m": 210.65,
+    "ds_m": 210.525,
+    "cusecs": 565
+   },
+   {
+    "regulator": "New",
+    "us_m": 210.7,
+    "ds_m": 210.6,
+    "cusecs": 2400
+   }
+  ],
+  "source_url": "https://ifc.delhi.gov.in/sites/default/files/ifc/universal/26082025.pdf"
  }
 ]

@@ -103,25 +103,137 @@ def discover(only: str | None = None) -> dict:
 class Adapter:
     """Implement one subclass per confirmed feed, then register it in ADAPTERS."""
     source_id = ""
+    feed_url = ""
 
     def fetch_latest(self) -> list[dict]:  # pragma: no cover - interface only
         raise NotImplementedError("No automatic feed is connected yet; see docs/SECOND_SWEEP.md")
 
 
-ADAPTERS: list[Adapter] = []
+# Real CPCB / Namami Gange RTWQMS stations along the Yamuna & its Hindon tributary
+# verified against https://rtwqmsdb1.cpcb.gov.in/data/internet/layers/10/index.json (2026-12-14).
+CPCB_YAMUNA_STATIONS = {
+    "HR56": ("mohana_sonipat", "D/s of Mohana, Sonipat (Yamuna, 19 km u/s of Delhi)"),
+    "UT57": ("hindon_rajnagar", "River Hindon, Rajnagar Extension (Ghaziabad)"),
+    "UT60": ("mathura_gokul", "Yamuna u/s of Gokul Barrage, Mathura"),
+    "UT69": ("auraiya_marhapur", "Yamuna at Marhapur, Auraiya"),
+    "UT70": ("fatehpur_mawai", "Yamuna at Mawai Dham, Fatehpur"),
+    "UT68": ("fatehpur_asothar", "Yamuna at Korra Kanak, Fatehpur"),
+    "UT63": ("prayagraj_sangam", "River Yamuna u/s of Sangam, Prayagraj"),
+}
+
+CPCB_PARAM_MAP = {
+    "Biochemical Oxygen Demand": ("bod", "mg/L"),
+    "Chemical Oxygen Demand": ("cod", "mg/L"),
+    "Oxygen, dissolved": ("do", "mg/L"),
+    "pH": ("ph", ""),
+    "Conductivity": ("cond", "uS/cm"),
+    "Water Temperature": ("temp", "degC"),
+    "Water Turbidity": ("turbidity", "NTU"),
+    "Nitrate": ("no3", "mg/L"),
+    "Chloride": ("cl", "mg/L"),
+    "Total Organic Carbon": ("toc", "mg/L"),
+    "River Stage": ("stage", "m"),
+    "Depth": ("depth", "m"),
+}
 
 
-def status_summary(discovered: dict | None) -> dict:
-    """Small JSON for the viewer: what we know about each placeholder source."""
+class CpcbRtwqmsAdapter(Adapter):
+    """Live hourly sensor telemetry from CPCB's public RTWQMS JSON layer."""
+    source_id = "cpcb_automatic_wqm"
+    feed_url = "https://rtwqmsdb1.cpcb.gov.in/data/internet/layers/10/index.json"
+    portal_url = "https://rtwqmsdb1.cpcb.gov.in/"
+
+    @classmethod
+    def parse_payload(cls, rows: list[dict]) -> list[dict]:
+        out: list[dict] = []
+        for r in rows:
+            sno = r.get("station_no")
+            if sno not in CPCB_YAMUNA_STATIONS:
+                continue
+            pname = r.get("stationparameter_longname")
+            if pname not in CPCB_PARAM_MAP:
+                continue
+            val = r.get("ts_value")
+            ts = r.get("timestamp")
+            if val is None or not ts:
+                continue
+            try:
+                fval = float(val)
+            except (TypeError, ValueError):
+                continue
+            sid, label = CPCB_YAMUNA_STATIONS[sno]
+            param, unit = CPCB_PARAM_MAP[pname]
+            out.append({
+                "station_id": sid,
+                "station_no": sno,
+                "station_name": label,
+                "raw_station_name": (r.get("station_name") or "").strip(),
+                "lat": r.get("station_latitude"),
+                "lon": r.get("station_longitude"),
+                "ts": ts,
+                "param": param,
+                "value": round(fval, 3),
+                "unit": unit or (r.get("ts_unitsymbol") or "").replace("---", ""),
+                "method": "online-sensor",
+                "source_id": cls.source_id,
+                "source_url": cls.portal_url,
+            })
+        return sorted(out, key=lambda x: (x["station_id"], x["param"], x["ts"]))
+
+    def fetch_latest(self) -> list[dict]:
+        r = http.get(self.feed_url, timeout=45, headers={"User-Agent": http.UA, "Accept": "application/json"})
+        if r is None or r.status_code != 200:
+            return []
+        try:
+            payload = r.json()
+        except ValueError:
+            return []
+        return self.parse_payload(payload) if isinstance(payload, list) else []
+
+
+ADAPTERS: list[Adapter] = [CpcbRtwqmsAdapter()]
+
+
+def fetch_automatic() -> list[dict]:
+    """Fetch latest continuous readings from every registered live Adapter."""
+    out: list[dict] = []
+    for ad in ADAPTERS:
+        try:
+            out.extend(ad.fetch_latest())
+        except Exception:
+            continue
+    return out
+
+
+def status_summary(discovered: dict | None, auto_readings: list[dict] | None = None) -> dict:
+    """Small JSON for the viewer: status of every placeholder or automatic source."""
     out = {}
+    counts: dict[str, set[str]] = {}
+    latest_ts: dict[str, str] = {}
+    for r in auto_readings or []:
+        sid = r.get("source_id")
+        if not sid:
+            continue
+        counts.setdefault(sid, set()).add(r.get("station_id", ""))
+        ts = r.get("ts", "")
+        if ts > latest_ts.get(sid, ""):
+            latest_ts[sid] = ts
+
     for s in load_sources():
-        if s.get("kind") != "placeholder":
+        if s.get("kind") not in ("placeholder", "automatic"):
             continue
         d = (discovered or {}).get("sources", {}).get(s["id"])
+        connected = s.get("kind") == "automatic"
+        stn_count = len(counts.get(s["id"], set()))
+        state = (f"connected ({stn_count} basin stations)" if stn_count else "connected") if connected else "not connected"
         out[s["id"]] = {
             "name": s["name"], "publisher": s.get("publisher"), "notes": s.get("notes"),
-            "state": "not connected",
-            "last_checked": (discovered or {}).get("generated_at"),
+            "url": s.get("url"),
+            "state": state,
+            "connected": connected,
+            "stations_connected": stn_count,
+            "latest_ts": latest_ts.get(s["id"]),
+            "last_checked": latest_ts.get(s["id"]) or (discovered or {}).get("generated_at"),
             "candidates": [
                 {"text": l["text"], "url": l["url"], "format": l["probe"].get("format"),
                  "status": l["probe"].get("status")} for l in (d or {}).get("links", [])
@@ -131,9 +243,18 @@ def status_summary(discovered: dict | None) -> dict:
     return out
 
 
-def write_status(discovered: dict | None) -> None:
+def write_status(discovered: dict | None, auto_readings: list[dict] | None = None) -> None:
     import json
     WEB_DATA.mkdir(parents=True, exist_ok=True)
+    if auto_readings is None and (WEB_DATA / "automatic_readings.json").exists():
+        try:
+            auto_readings = json.loads((WEB_DATA / "automatic_readings.json").read_text("utf-8"))
+        except Exception:
+            auto_readings = []
     (WEB_DATA / "automatic_wqm_status.json").write_text(
-        json.dumps(status_summary(discovered), indent=2, ensure_ascii=False), "utf-8")
-    (WEB_DATA / "automatic_readings.json").write_text("[]\n", "utf-8")
+        json.dumps(status_summary(discovered, auto_readings), indent=2, ensure_ascii=False), "utf-8")
+    if auto_readings is not None:
+        (WEB_DATA / "automatic_readings.json").write_text(
+            json.dumps(auto_readings, indent=1, ensure_ascii=False) + "\n", "utf-8")
+    elif not (WEB_DATA / "automatic_readings.json").exists():
+        (WEB_DATA / "automatic_readings.json").write_text("[]\n", "utf-8")

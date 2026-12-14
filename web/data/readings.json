@@ -12,6 +12,8 @@
   "cond": null,
   "fc": 7900000.0,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {
    "do": "BDL"
   },
@@ -30,6 +32,8 @@
   "cond": null,
   "fc": 16000000.0,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {
    "do": "BDL"
   },
@@ -48,6 +52,8 @@
   "cond": null,
   "fc": 1300000.0,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {
    "do": "BDL"
   },
@@ -66,6 +72,8 @@
   "cond": null,
   "fc": 1500000.0,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {
    "do": "BDL"
   },
@@ -84,6 +92,8 @@
   "cond": null,
   "fc": 2300000.0,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {
    "do": "BDL"
   },
@@ -102,10 +112,159 @@
   "cond": null,
   "fc": 2400000.0,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {
    "do": "BDL"
   },
   "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "asgarpur",
+  "month": "2026-03",
+  "source_id": "dpcc_river_monthly",
+  "verification": "human",
+  "method": "grab-sample",
+  "do": null,
+  "ph": 7.7,
+  "bod": 60.0,
+  "cod": 226.0,
+  "cond": null,
+  "fc": 400000.0,
+  "tc": null,
+  "nh4n": 5.06,
+  "po4": 0.91,
+  "flags": {
+   "do": "NIL"
+  },
+  "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_march-26%29_1%29.pdf",
+  "note": "DPCC Report DPCC/W/Y/2026/17-24/2694, sampled 2026-03-09"
+ },
+ {
+  "station_id": "asgarpur",
+  "month": "2026-06",
+  "source_id": "dpcc_river_monthly",
+  "verification": "human",
+  "method": "grab-sample",
+  "do": null,
+  "ph": 7.6,
+  "bod": 64.0,
+  "cod": 168.0,
+  "cond": null,
+  "fc": 390000.0,
+  "tc": null,
+  "nh4n": 4.61,
+  "po4": 1.6,
+  "flags": {
+   "do": "NIL"
+  },
+  "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_analysis_results_june-2026%29_0001.pdf",
+  "note": "DPCC Report DPCC/W/Y/2026/42-48/2948, sampled 2026-06-03"
+ },
+ {
+  "station_id": "hindon_cut",
+  "month": "2026-03",
+  "source_id": "dpcc_river_monthly",
+  "verification": "human",
+  "method": "grab-sample",
+  "do": null,
+  "ph": 7.1,
+  "bod": 25.0,
+  "cod": 74.0,
+  "cond": null,
+  "fc": 80000.0,
+  "tc": null,
+  "nh4n": 0.73,
+  "po4": 0.03,
+  "flags": {
+   "do": "NIL"
+  },
+  "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_march-26%29_1%29.pdf",
+  "note": "DPCC Report DPCC/W/Y/2026/17-24/2694, sampled 2026-03-09"
+ },
+ {
+  "station_id": "isbt",
+  "month": "2026-03",
+  "source_id": "dpcc_river_monthly",
+  "verification": "human",
+  "method": "grab-sample",
+  "do": null,
+  "ph": 7.2,
+  "bod": 44.0,
+  "cod": 134.0,
+  "cond": null,
+  "fc": 160000.0,
+  "tc": null,
+  "nh4n": 4.5,
+  "po4": 0.48,
+  "flags": {
+   "do": "NIL"
+  },
+  "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_march-26%29_1%29.pdf",
+  "note": "DPCC Report DPCC/W/Y/2026/17-24/2694, sampled 2026-03-09"
+ },
+ {
+  "station_id": "isbt",
+  "month": "2026-06",
+  "source_id": "dpcc_river_monthly",
+  "verification": "human",
+  "method": "grab-sample",
+  "do": null,
+  "ph": 7.3,
+  "bod": 54.0,
+  "cod": 140.0,
+  "cond": null,
+  "fc": 170000.0,
+  "tc": null,
+  "nh4n": 4.38,
+  "po4": 1.53,
+  "flags": {
+   "do": "NIL"
+  },
+  "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_analysis_results_june-2026%29_0001.pdf",
+  "note": "DPCC Report DPCC/W/Y/2026/42-48/2948, sampled 2026-06-03"
+ },
+ {
+  "station_id": "ito",
+  "month": "2026-03",
+  "source_id": "dpcc_river_monthly",
+  "verification": "human",
+  "method": "grab-sample",
+  "do": null,
+  "ph": 6.9,
+  "bod": 38.0,
+  "cod": 122.0,
+  "cond": null,
+  "fc": 130000.0,
+  "tc": null,
+  "nh4n": 4.12,
+  "po4": 0.39,
+  "flags": {
+   "do": "NIL"
+  },
+  "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_march-26%29_1%29.pdf",
+  "note": "DPCC Report DPCC/W/Y/2026/17-24/2694, sampled 2026-03-09"
+ },
+ {
+  "station_id": "ito",
+  "month": "2026-06",
+  "source_id": "dpcc_river_monthly",
+  "verification": "human",
+  "method": "grab-sample",
+  "do": null,
+  "ph": 6.9,
+  "bod": 46.0,
+  "cod": 128.0,
+  "cond": null,
+  "fc": 140000.0,
+  "tc": null,
+  "nh4n": 3.76,
+  "po4": 1.16,
+  "flags": {
+   "do": "NIL"
+  },
+  "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_analysis_results_june-2026%29_0001.pdf",
+  "note": "DPCC Report DPCC/W/Y/2026/42-48/2948, sampled 2026-06-03"
  },
  {
   "station_id": "nizamuddin",
@@ -120,6 +279,8 @@
   "cond": null,
   "fc": 460000.0,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {
    "do": "BDL"
   },
@@ -138,6 +299,8 @@
   "cond": null,
   "fc": 540000.0,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {
    "do": "BDL"
   },
@@ -156,6 +319,8 @@
   "cond": null,
   "fc": null,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {},
   "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
  },
@@ -172,6 +337,8 @@
   "cond": null,
   "fc": 79000.0,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {
    "do": "BDL"
   },
@@ -190,6 +357,8 @@
   "cond": null,
   "fc": 240000.0,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {
    "do": "BDL"
   },
@@ -208,10 +377,54 @@
   "cond": null,
   "fc": 790000.0,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {
    "do": "BDL"
   },
   "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "nizamuddin",
+  "month": "2026-03",
+  "source_id": "dpcc_river_monthly",
+  "verification": "human",
+  "method": "grab-sample",
+  "do": null,
+  "ph": 7.5,
+  "bod": 36.0,
+  "cod": 118.0,
+  "cond": null,
+  "fc": 120000.0,
+  "tc": null,
+  "nh4n": 0.91,
+  "po4": 1.18,
+  "flags": {
+   "do": "NIL"
+  },
+  "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_march-26%29_1%29.pdf",
+  "note": "DPCC Report DPCC/W/Y/2026/17-24/2694, sampled 2026-03-09"
+ },
+ {
+  "station_id": "nizamuddin",
+  "month": "2026-06",
+  "source_id": "dpcc_river_monthly",
+  "verification": "human",
+  "method": "grab-sample",
+  "do": null,
+  "ph": 7.3,
+  "bod": 44.0,
+  "cod": 120.0,
+  "cond": null,
+  "fc": 120000.0,
+  "tc": null,
+  "nh4n": 3.28,
+  "po4": 1.14,
+  "flags": {
+   "do": "NIL"
+  },
+  "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_analysis_results_june-2026%29_0001.pdf",
+  "note": "DPCC Report DPCC/W/Y/2026/42-48/2948, sampled 2026-06-03"
  },
  {
   "station_id": "okhla_barrage",
@@ -226,6 +439,8 @@
   "cond": null,
   "fc": 410000.0,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {
    "do": "BDL"
   },
@@ -244,6 +459,8 @@
   "cond": null,
   "fc": 920000.0,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {
    "do": "BDL"
   },
@@ -262,6 +479,8 @@
   "cond": null,
   "fc": 140000.0,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {},
   "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
  },
@@ -278,6 +497,8 @@
   "cond": null,
   "fc": 130000.0,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {
    "do": "BDL"
   },
@@ -296,6 +517,8 @@
   "cond": null,
   "fc": 330000.0,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {
    "do": "BDL"
   },
@@ -314,10 +537,54 @@
   "cond": null,
   "fc": 110000.0,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {
    "do": "BDL"
   },
   "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "okhla_barrage",
+  "month": "2026-03",
+  "source_id": "dpcc_river_monthly",
+  "verification": "human",
+  "method": "grab-sample",
+  "do": null,
+  "ph": 7.8,
+  "bod": 42.0,
+  "cod": 138.0,
+  "cond": null,
+  "fc": 200000.0,
+  "tc": null,
+  "nh4n": 4.25,
+  "po4": 0.18,
+  "flags": {
+   "do": "NIL"
+  },
+  "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_march-26%29_1%29.pdf",
+  "note": "DPCC Report DPCC/W/Y/2026/17-24/2694, sampled 2026-03-09"
+ },
+ {
+  "station_id": "okhla_barrage",
+  "month": "2026-06",
+  "source_id": "dpcc_river_monthly",
+  "verification": "human",
+  "method": "grab-sample",
+  "do": null,
+  "ph": 7.4,
+  "bod": 48.0,
+  "cod": 140.0,
+  "cond": null,
+  "fc": 110000.0,
+  "tc": null,
+  "nh4n": 2.72,
+  "po4": 0.41,
+  "flags": {
+   "do": "NIL"
+  },
+  "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_analysis_results_june-2026%29_0001.pdf",
+  "note": "DPCC Report DPCC/W/Y/2026/42-48/2948, sampled 2026-06-03"
  },
  {
   "station_id": "palla",
@@ -332,6 +599,8 @@
   "cond": null,
   "fc": 950.0,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {},
   "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
  },
@@ -348,6 +617,8 @@
   "cond": null,
   "fc": 1300.0,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {},
   "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
  },
@@ -364,6 +635,8 @@
   "cond": null,
   "fc": 2200.0,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {},
   "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
  },
@@ -380,6 +653,8 @@
   "cond": null,
   "fc": 1700.0,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {},
   "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
  },
@@ -396,7 +671,85 @@
   "cond": null,
   "fc": 2100.0,
   "tc": null,
+  "nh4n": null,
+  "po4": null,
   "flags": {},
   "source_url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744"
+ },
+ {
+  "station_id": "palla",
+  "month": "2026-03",
+  "source_id": "dpcc_river_monthly",
+  "verification": "human",
+  "method": "grab-sample",
+  "do": 4.0,
+  "ph": 7.4,
+  "bod": 2.0,
+  "cod": 10.0,
+  "cond": null,
+  "fc": 3200.0,
+  "tc": null,
+  "nh4n": 1.03,
+  "po4": 0.07,
+  "flags": {},
+  "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_march-26%29_1%29.pdf",
+  "note": "DPCC Report DPCC/W/Y/2026/17-24/2694, sampled 2026-03-09"
+ },
+ {
+  "station_id": "palla",
+  "month": "2026-06",
+  "source_id": "dpcc_river_monthly",
+  "verification": "human",
+  "method": "grab-sample",
+  "do": 4.8,
+  "ph": 7.3,
+  "bod": 3.0,
+  "cod": 16.0,
+  "cond": null,
+  "fc": 2800.0,
+  "tc": null,
+  "nh4n": 0.26,
+  "po4": 0.17,
+  "flags": {},
+  "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_analysis_results_june-2026%29_0001.pdf",
+  "note": "DPCC Report DPCC/W/Y/2026/42-48/2948, sampled 2026-06-03"
+ },
+ {
+  "station_id": "wazirabad",
+  "month": "2026-03",
+  "source_id": "dpcc_river_monthly",
+  "verification": "human",
+  "method": "grab-sample",
+  "do": 3.1,
+  "ph": 7.6,
+  "bod": 4.0,
+  "cod": 18.0,
+  "cond": null,
+  "fc": 4300.0,
+  "tc": null,
+  "nh4n": 1.37,
+  "po4": 0.07,
+  "flags": {},
+  "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_march-26%29_1%29.pdf",
+  "note": "DPCC Report DPCC/W/Y/2026/17-24/2694, sampled 2026-03-09"
+ },
+ {
+  "station_id": "wazirabad",
+  "month": "2026-06",
+  "source_id": "dpcc_river_monthly",
+  "verification": "human",
+  "method": "grab-sample",
+  "do": 3.9,
+  "ph": 7.2,
+  "bod": 6.0,
+  "cod": 28.0,
+  "cond": null,
+  "fc": 4300.0,
+  "tc": null,
+  "nh4n": 1.12,
+  "po4": 0.09,
+  "flags": {},
+  "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_analysis_results_june-2026%29_0001.pdf",
+  "note": "DPCC Report DPCC/W/Y/2026/42-48/2948, sampled 2026-06-03"
  }
 ]

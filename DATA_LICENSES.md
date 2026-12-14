@@ -6,7 +6,8 @@ The code is MIT. The data is not ours. Each source keeps its own terms.
 |---|---|---|
 | Station readings (seed) | Ministry of Jal Shakti Lok Sabha reply, 31 Jul 2025, via PIB | Government of India publication. Check reuse terms before redistributing at scale. |
 | CPCB monthly tables, DPCC reports, Delhi flood bulletins | CPCB, DPCC, Delhi Irrigation and Flood Control | Public documents. Raw PDFs are cached locally and not committed. Parsed values keep a source link. |
-| Satellite imagery | NASA GIBS / ESDIS, Sentinel-2 via Earth Search STAC | NASA imagery is free to use with attribution. Sentinel data is free and open under Copernicus terms. |
+| Satellite imagery | NASA GIBS / ESDIS, Sentinel-2 via Earth Search STAC, EOX Sentinel-2 Cloudless 2024 | NASA imagery is free to use with attribution. Sentinel-2 & EOX Cloudless are free and open under Copernicus / CC BY 4.0 terms. |
+| Basemap & river geometry | OpenStreetMap contributors via OpenFreeMap / CARTO & Overpass API | Open Database License (ODbL). River, drain, and STP geometries are extracted as lightweight static GeoJSON with OSM feature IDs. |
 | Map library | MapLibre GL JS 5.24.1 (BSD-3-Clause), `web/vendor/MAPLIBRE-LICENSE.txt` | Bundled unchanged. |
 | Facts in `data/curated/structures.json` | News reports, NGT orders and agency documents | Each fact carries its URL. These are summaries, not quotations. |
 

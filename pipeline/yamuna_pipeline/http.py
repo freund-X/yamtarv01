@@ -24,12 +24,13 @@ def _wait() -> None:
 
 
 def get(url: str, *, timeout: int = 30, retries: int = 2, stream: bool = False,
-        **kw) -> requests.Response | None:
+        headers: dict | None = None, **kw) -> requests.Response | None:
     """GET with retries. Returns None on network failure; callers decide what that means."""
+    hdrs = {"User-Agent": UA, **(headers or {})}
     for attempt in range(retries + 1):
         _wait()
         try:
-            return requests.get(url, headers={"User-Agent": UA}, timeout=timeout,
+            return requests.get(url, headers=hdrs, timeout=timeout,
                                 stream=stream, **kw)
         except requests.RequestException:
             time.sleep(2 ** attempt)

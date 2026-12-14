@@ -112,3 +112,18 @@ def test_source_url_and_extra_manual_fields_preserved(tmp_repo):
     assert readings["nizamuddin"]["cond"] == 1100.0
     assert readings["nizamuddin"]["tc"] == 1600000.0
     assert readings["nizamuddin"]["flags"] == {"do": "BDL", "tc": "gt"}
+
+
+def test_manual_confirmation_clears_review_queue(tmp_repo):
+    (tmp_repo / "data/parsed/dpcc_river_monthly").mkdir()
+    (tmp_repo / "data/parsed/dpcc_river_monthly/m.json").write_text(json.dumps({
+        "source_id": "dpcc_river_monthly", "file": "m.pdf",
+        "rows": [{"station_id": "palla", "month": "2026-03", "values": {}, "flags": {},
+                  "needs_review": True, "problems": ["ocr bad"], "raw": "Palla"}]}))
+    write_csv(tmp_repo / "data/manual/m.csv", [dict(
+        station_id="palla", month="2026-03", do="4", do_flag="", ph="7.4", bod="2.0",
+        cod="10", fc="3200", source_id="dpcc_river_monthly", source_url="https://dpcc.delhi.gov.in/m.pdf",
+        verified_by="me", note="verified")])
+    meta = B.build()
+    assert meta["needs_review"] == 0
+    assert meta["latest_usable_month"] == "2026-03"

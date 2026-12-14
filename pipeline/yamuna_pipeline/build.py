@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from .config import DATA, WEB_DATA, load_sources
 from .stations import REPO
 
-FIELDS = ["do", "ph", "bod", "cod", "cond", "fc", "tc"]
+FIELDS = ["do", "ph", "bod", "cod", "cond", "fc", "tc", "nh4n", "po4"]
 
 
 def _num(v):
@@ -85,8 +85,8 @@ def load_parsed() -> tuple[list[dict], list[dict], list[dict]]:
                                      r.get("values", {}), r.get("flags"), source_url=src_url,
                                      problems=r.get("problems")))
             if r.get("needs_review"):
-                review.append({"file": f"{doc['source_id']}/{doc['file']}", "station_id": r["station_id"],
-                               "month": r["month"], "raw": r.get("raw"),
+                review.append({"file": f"{doc['source_id']}/{doc['file']}", "source_id": doc["source_id"],
+                               "station_id": r["station_id"], "month": r["month"], "raw": r.get("raw"),
                                "problem": "; ".join(r.get("problems") or [])})
     return readings, review, flows
 
@@ -131,7 +131,11 @@ def merge_flows(seed_flows: list[dict], parsed_flows: list[dict]) -> list[dict]:
 def build() -> dict:
     WEB_DATA.mkdir(parents=True, exist_ok=True)
     parsed, review, parsed_flows = load_parsed()
-    readings = merge(load_seed(), parsed, load_manual())
+    manual = load_manual()
+    resolved = {(r["station_id"], r["month"], r["source_id"]) for r in manual}
+    review = [item for item in review
+              if (item.get("station_id"), item.get("month"), item.get("source_id")) not in resolved]
+    readings = merge(load_seed(), parsed, manual)
     seed_flows = []
     for path in sorted((DATA / "seed").glob("*.flow.json")):
         seed_flows += json.loads(path.read_text("utf-8"))

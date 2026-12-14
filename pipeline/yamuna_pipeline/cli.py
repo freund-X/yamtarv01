@@ -23,6 +23,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("review", help="list rows that need a human check")
     d = sub.add_parser("discover", help="look for automatic-monitoring feeds and probe them")
     d.add_argument("--source")
+    sub.add_parser("auto", help="fetch latest readings from connected automatic-monitoring adapters")
     sub.add_parser("scenes", help="list recent low-cloud Sentinel-2 scenes (STAC)")
     sub.add_parser("gibs", help="verify GIBS layer ids against the live capabilities document")
     sub.add_parser("all", help="fetch, parse, build")
@@ -51,6 +52,13 @@ def main(argv: list[str] | None = None) -> int:
         automatic_wqm.write_status(res)
         for sid, e in res["sources"].items():
             print(f"{sid}: pages {[p['status'] for p in e['pages']]}, {len(e['links'])} candidate links")
+    elif a.cmd == "auto":
+        from .sources import automatic_wqm
+        rows = automatic_wqm.fetch_automatic()
+        disc = json.loads((DATA / "probe" / "discovered.json").read_text("utf-8")) if (DATA / "probe" / "discovered.json").exists() else None
+        automatic_wqm.write_status(disc, rows)
+        stns = len({r["station_id"] for r in rows})
+        print(f"{len(rows)} automatic readings written across {stns} Yamuna-basin stations")
     elif a.cmd == "scenes":
         from .sources import satellite
         print(f"{satellite.write_scenes()} scenes written")

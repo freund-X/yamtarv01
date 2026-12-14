@@ -1,8 +1,8 @@
 {
- "generated_at": "2026-12-12T16:53:53.795778+00:00",
- "latest_usable_month": "2025-06",
- "latest_any_month": "2025-06",
- "readings": 23,
+ "generated_at": "2026-12-14T12:21:38.855715+00:00",
+ "latest_usable_month": "2026-06",
+ "latest_any_month": "2026-06",
+ "readings": 38,
  "needs_review": 0,
- "flow_bulletins": 1
+ "flow_bulletins": 14
 }

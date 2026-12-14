@@ -23,11 +23,11 @@
   "id": "dpcc_river_monthly",
   "name": "DPCC monthly water quality status of the Yamuna (8 points)",
   "publisher": "Delhi Pollution Control Committee",
-  "url": null,
+  "url": "https://dpcc.delhi.gov.in/dpcc/analysis-reports?field_months_value=All&field_years_value=All&field_analysis_name_target_id=481&page=0",
   "status": "active",
   "cadence": "monthly, often late",
-  "notes": "Scanned PDFs with poor OCR. Rows land in review; confirm them in data/manual/.",
-  "readings": 0
+  "notes": "Crawls the live DPCC River Yamuna analysis reports index (discovered 2026-12-14). Scanned PDFs with poor OCR; visually verified rows live in data/manual/.",
+  "readings": 15
  },
  {
   "id": "delhi_ifc_bulletin",
@@ -41,12 +41,12 @@
  },
  {
   "id": "cpcb_automatic_wqm",
-  "name": "CPCB automatic (real-time) water quality monitoring data",
-  "publisher": "Central Pollution Control Board",
-  "url": null,
-  "status": "placeholder",
-  "cadence": null,
-  "notes": "The CPCB site links an 'Automatic Water Quality Monitoring Data' section. Stations, format and cadence are unconfirmed.",
+  "name": "CPCB automatic (real-time) water quality monitoring data (RTWQMS)",
+  "publisher": "Central Pollution Control Board / Namami Gange",
+  "url": "https://rtwqmsdb1.cpcb.gov.in/",
+  "status": "active",
+  "cadence": "hourly sensor telemetry",
+  "notes": "Second Sweep confirmed live public JSON feed on 2026-12-14 covering 7 Yamuna-basin stations (HR56 Mohana/Sonipat upstream of Delhi, UT57 Hindon, Mathura, Auraiya, Fatehpur x2, Prayagraj). No Delhi-stretch stations are in this feed yet.",
   "readings": 0
  },
  {
@@ -56,7 +56,7 @@
   "url": null,
   "status": "placeholder",
   "cadence": null,
-  "notes": "Delhi tendered 41 online stations in Aug 2025. Whether any publish data is unconfirmed.",
+  "notes": "Checked 2026-12-14: DPCC public real-time dashboard covers air quality only; effluent/emission telemetry (dpcccems.nic.in/login) is login-gated.",
   "readings": 0
  },
  {
@@ -66,7 +66,7 @@
   "url": null,
   "status": "placeholder",
   "cadence": null,
-  "notes": "DPCC asked in 2024 for this data to be made public. Unconfirmed whether it is.",
+  "notes": "Checked 2026-12-14: DJB portal links emonitoringdelhi.in (civil works tracker only); no public STP OCEMS telemetry feed found.",
   "readings": 0
  },
  {
@@ -76,7 +76,7 @@
   "url": null,
   "status": "placeholder",
   "cadence": null,
-  "notes": "Candidate for upstream flow at Hathnikund and quality at Agra and Mathura.",
+  "notes": "Checked 2026-12-14: host returned network-error from probe; candidate for upstream Hathnikund flow and UP quality.",
   "readings": 0
  },
  {

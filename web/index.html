@@ -4,37 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Yamuna Atlas</title>
-<meta name="description" content="An open map of what public data says about the Yamuna: monitoring stations, industrial clusters, drains and satellite imagery, each with its source and date.">
+<meta name="description" content="An open, evidence-first map of what public data says about the Yamuna: monitoring stations, drains, sewage plants, industrial clusters, flood flow, and open satellite imagery.">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="mark" aria-hidden="true"></span><h1>Yamuna Atlas</h1></div>
-  <p id="fresh" class="fresh" role="status">Loading data…</p>
+  <div class="toprow">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <div>
+        <h1>Yamuna Atlas</h1>
+        <span class="sub">Evidence-first open river intelligence · Hathnikund to Asgarpur</span>
+      </div>
+    </div>
+    <div id="kpis" class="kpis" aria-label="Dataset summary"></div>
+  </div>
+  <p id="fresh" class="fresh" role="status">Loading public monitoring data…</p>
 </header>
 
 <main>
-  <section class="mapwrap" aria-label="Map">
+  <section class="mapwrap" aria-label="Interactive river map">
     <div id="map"></div>
+
     <div class="maptools">
-      <button id="zoom-delhi" type="button">Delhi stretch</button>
-      <button id="zoom-all" type="button">Whole upper river</button>
+      <div class="pillgrp" role="group" aria-label="Camera views">
+        <button id="zoom-delhi" type="button" class="active">Delhi 22 km</button>
+        <button id="zoom-all" type="button">Upper basin</button>
+      </div>
+      <div class="pillgrp" role="group" aria-label="Basemap style">
+        <button type="button" data-base="carto" class="active">Dark map</button>
+        <button type="button" data-base="s2">Sentinel-2 10m</button>
+        <button type="button" data-base="void">Minimal</button>
+      </div>
     </div>
-    <div class="legend" aria-label="Legend">
-      <b>BOD, mg/l</b>
-      <span><i class="sw c1"></i>3 or less</span>
-      <span><i class="sw c2"></i>3 to 10</span>
-      <span><i class="sw c3"></i>10 to 30</span>
-      <span><i class="sw c4"></i>over 30</span>
-      <span><i class="sw c0"></i>no value</span>
-      <small>River line is schematic</small>
+
+    <div class="maphud" aria-label="Metric and period controls">
+      <div class="pillgrp" id="metric-pills" role="group" aria-label="Water quality metric">
+        <button type="button" data-metric="bod" class="active">BOD</button>
+        <button type="button" data-metric="do">DO</button>
+        <button type="button" data-metric="fc">Faecal Coliform</button>
+        <button type="button" data-metric="nh4n">Ammonia</button>
+      </div>
+      <select id="month-sel" aria-label="Sampling month">
+        <option value="latest">Latest verified</option>
+      </select>
     </div>
+
+    <div class="layerbar" role="group" aria-label="Map overlay toggles">
+      <button type="button" data-layer="live" aria-pressed="true">Live CPCB sensors</button>
+      <button type="button" data-layer="drains" aria-pressed="true">Drains</button>
+      <button type="button" data-layer="stps" aria-pressed="true">STPs</button>
+      <button type="button" data-layer="structures" aria-pressed="true">Barrages &amp; clusters</button>
+    </div>
+
+    <div id="legend" class="legend" aria-label="Legend"></div>
   </section>
 
   <nav class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-tab="stations">Stations</button>
-    <button role="tab" aria-selected="false" data-tab="river">River</button>
+    <button role="tab" aria-selected="false" data-tab="river">River &amp; Flow</button>
     <button role="tab" aria-selected="false" data-tab="satellite">Satellite</button>
     <button role="tab" aria-selected="false" data-tab="sources">Sources</button>
   </nav>
@@ -46,7 +75,7 @@
 </main>
 
 <footer>
-  <p>Open source, MIT for code. Data stays with its publishers. See <code>DATA_LICENSES.md</code>. Inspired by Bilawal Sidhu's open-source globe project. Not affiliated.</p>
+  <p>Open source (MIT code; MapLibre BSD-3-Clause). Data stays with its public publishers (CPCB, DPCC, Delhi IFC, PIB, OpenStreetMap ODbL, NASA GIBS, Copernicus Sentinel-2 / EOX). See <code>DATA_LICENSES.md</code>.</p>
 </footer>
 
 <script src="vendor/maplibre-gl.js"></script>

@@ -1,36 +1,42 @@
 # Yamuna Atlas
 
-An open map of what public data says about the Yamuna: monitoring stations, industrial clusters, drains, flow and satellite imagery. Each number links to its source and shows its check level.
+An open, evidence-first map of what public data says about the Yamuna: monitoring stations, drains, sewage treatment plants, industrial clusters, flood flow, live CPCB basin sensors, and open satellite imagery. Every reading links to its dated public source and shows its verification tier.
 
-**Nothing here is live.** Published station data is monthly lab results, often months late. The newest verified reading in this release is June 2025. A placeholder is wired in for automatic monitoring feeds, to be filled when a real one is found (`docs/SECOND_SWEEP.md`).
+**Honest freshness:** Monthly Delhi-stretch lab readings are **not live** (newest verified reading: **June 2026**, from signed DPCC laboratory reports). Through the Second Sweep (`docs/SECOND_SWEEP.md`), **7 Yamuna-basin CPCB RTWQMS continuous sensors** (including `HR56 Mohana, Sonipat` 19 km upstream of Delhi and `UT57 River Hindon`) are connected via CPCB's public hourly JSON feed; Delhi-stretch online stations (`DPCC OLMS`, `DJB OCEMS STPs`) remain unconnected/login-gated and are never simulated.
 
-Inspired by Bilawal Sidhu's open-source globe project. Separate work, different name, no shared branding.
+Inspired by Bilawal Sidhu's open-source geospatial work. Separate project, independent name, zero proprietary tile lock-in.
 
 ## Run the viewer
 
-```
-cd web && python3 -m http.server 8000   # open http://localhost:8000
+```bash
+cd web && python -m http.server 8000   # open http://localhost:8000
 ```
 
 ## Run the pipeline
 
-```
+```bash
 cd pipeline && pip install -e ".[dev,ocr,sat]"
 yamuna all          # fetch, parse, build
-yamuna review       # rows needing a human check
-yamuna discover     # probe for automatic-monitoring feeds
-yamuna gibs         # confirm satellite layer ids
+yamuna auto         # fetch live hourly readings from CPCB RTWQMS (7 Yamuna-basin stations)
+yamuna review       # list remaining unverified rows
+yamuna discover     # probe placeholder portals for automatic-monitoring feeds
+yamuna gibs         # verify NASA GIBS layer ids against live WMTS capabilities
+yamuna scenes       # list recent low-cloud Sentinel-2 L2A passes (Earth Search STAC)
 pytest
 ```
 
-## What is tested
+## What is verified & included
 
-Parsers for CPCB tables, DPCC scanned reports and Delhi flood bulletins run against real excerpts. The merge step, the probe helpers and the satellite index code have unit tests. The live downloads were not tested in the build environment, which could not reach the publishers' hosts. Run `yamuna all` once on an open network and read the review queue.
+- **30 unit tests passing** across CPCB NWMP, DPCC scanned reports, Delhi IFC flood bulletins, merge/deduplication/provenance logic, NASA GIBS WMTS XML parsing, Sentinel-2 STAC mapping, and the live CPCB RTWQMS adapter.
+- **38 verified Delhi-stretch readings** (Jan–Jun 2025 Lok Sabha / CPCB NWMP + visually verified Mar & Jun 2026 signed DPCC lab reports including BOD, DO, pH, COD, Faecal Coliform, Ammonical Nitrogen, and Phosphate).
+- **14 consecutive August 2025 Delhi IFC flood bulletins** (`2025-08-13` to `2025-08-26`, capturing the Old Railway Bridge peak above the 205.33 m danger mark).
+- **84 live CPCB RTWQMS sensor readings** across 7 Yamuna-basin stations (`HR56`, `UT57`, `UT60`, `UT63`, `UT68`, `UT69`, `UT70`).
+- **Real OpenStreetMap geometry** (ODbL) for the Yamuna centerline (Hathnikund → Asgarpur), Najafgarh & Barapulla drains, Agra Canal, and 5 major Delhi STP complexes, paired with OpenFreeMap Dark vector tiles, EOX Sentinel-2 Cloudless 2024 (10 m), and capabilities-verified NASA GIBS layers.
 
 ## Limits
 
-- River line is schematic. Cluster markers are city centres.
-- DPCC reports are scans. Expect gaps until rows are confirmed.
-- Froth and water hyacinth detection are not shown. Methods exist but are not validated here.
+- Industrial cluster markers represent district/city centres, not individual factories.
+- DPCC monthly PDFs are scanned tables; rows are visually verified into `data/manual/` rather than trusting noisy OCR.
+- Froth and water hyacinth classification are not displayed in the viewer until validated against ground truth.
 
-See `docs/`, `DATA_LICENSES.md`, `LICENSE` (MIT).
+See `docs/`, `DATA_LICENSES.md`, `GEMINI.md`, and `LICENSE` (MIT).

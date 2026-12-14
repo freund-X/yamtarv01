@@ -1,0 +1,35 @@
+{
+  "source_id": "delhi_ifc_bulletin",
+  "file": "2025-08-26.pdf",
+  "sha256": "76d5e18975c579c520711ab0e0ab72fdffa1e12fdd324e767aaed73aae27c016",
+  "text_method": "text-layer",
+  "parsed_at": "2026-12-14T12:08:59.148213+00:00",
+  "source_url": "https://ifc.delhi.gov.in/sites/default/files/ifc/universal/26082025.pdf",
+  "bulletin": {
+    "date": "2025-08-26",
+    "orb_gauge_m": 204.56,
+    "okhla_us_m": 197.8,
+    "okhla_ds_m": 197.7,
+    "okhla_cusecs": 27480,
+    "dhansa": [
+      {
+        "regulator": "Old",
+        "us_m": 210.7,
+        "ds_m": 210.675,
+        "cusecs": 611
+      },
+      {
+        "regulator": "Old",
+        "us_m": 210.65,
+        "ds_m": 210.525,
+        "cusecs": 565
+      },
+      {
+        "regulator": "New",
+        "us_m": 210.7,
+        "ds_m": 210.6,
+        "cusecs": 2400
+      }
+    ]
+  }
+}

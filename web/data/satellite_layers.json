@@ -6,7 +6,7 @@
     "tile_matrix_set": "GoogleMapsCompatible_Level9",
     "ext": "jpg",
     "maxzoom": 9,
-    "verified": false,
+    "verified": true,
     "latency_days": 1
   },
   {
@@ -16,7 +16,7 @@
     "tile_matrix_set": "GoogleMapsCompatible_Level9",
     "ext": "jpg",
     "maxzoom": 9,
-    "verified": false,
+    "verified": true,
     "latency_days": 1
   },
   {
@@ -26,8 +26,7 @@
     "tile_matrix_set": "GoogleMapsCompatible_Level12",
     "ext": "png",
     "maxzoom": 12,
-    "verified": false,
-    "latency_days": 4,
-    "note": "Layer id, format and matrix set not yet confirmed. Run `yamuna gibs`."
+    "verified": true,
+    "latency_days": 4
   }
 ]
