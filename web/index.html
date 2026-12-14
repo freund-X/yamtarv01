@@ -3,80 +3,136 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Yamuna Atlas</title>
-<meta name="description" content="An open, evidence-first map of what public data says about the Yamuna: monitoring stations, drains, sewage plants, industrial clusters, flood flow, and open satellite imagery.">
+<title>YAMTAR // Yamuna Basin Intelligence</title>
+<meta name="description" content="YAMTAR — An open, evidence-first hydrological intelligence console for the Yamuna River: monitoring stations, live CPCB basin sensors, drains, sewage plants, flood flow, and open satellite imagery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <div class="toprow">
-    <div class="brand">
-      <span class="mark" aria-hidden="true"></span>
-      <div>
-        <h1>Yamuna Atlas</h1>
-        <span class="sub">Evidence-first open river intelligence · Hathnikund to Asgarpur</span>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="top-left">
+    <button id="brand-reset" class="brand" type="button" title="Reset camera to Delhi 22 km stretch">
+      <svg class="emblem" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+        <circle cx="16" cy="16" r="13.5" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+        <circle cx="16" cy="16" r="9" fill="none" stroke="#00f6ff" stroke-width="1" stroke-dasharray="2 2" opacity="0.8"/>
+        <path d="M16 4 C13 10, 20 13, 15 19 C12 22, 17 25, 16 28" fill="none" stroke="#00f6ff" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="16" cy="16" r="2.2" fill="#00f6ff"/>
+      </svg>
+      <div class="brand-txt">
+        <span class="wordmark">YAMTAR</span>
+        <span class="submark">YAMUNA BASIN INTELLIGENCE</span>
       </div>
+    </button>
+
+    <div class="searchwrap">
+      <input id="quick-search" type="search" placeholder="JUMP TO STATION, STP, SENSOR…" autocomplete="off" aria-label="Search stations, STPs, drains, and sensors">
+      <div id="search-results" class="search-drop" hidden></div>
     </div>
-    <div id="kpis" class="kpis" aria-label="Dataset summary"></div>
   </div>
-  <p id="fresh" class="fresh" role="status">Loading public monitoring data…</p>
+
+  <div class="top-center">
+    <div class="seggrp" role="group" aria-label="Camera views">
+      <button id="zoom-delhi" type="button" class="active">DELHI 22K</button>
+      <button id="zoom-upper" type="button">UPPER</button>
+      <button id="zoom-basin" type="button">FULL BASIN</button>
+    </div>
+    <div class="seggrp" role="group" aria-label="Basemap style">
+      <button type="button" data-base="carto" class="active">DARK</button>
+      <button type="button" data-base="s2">S2 10M</button>
+      <button type="button" data-base="void">VOID</button>
+    </div>
+  </div>
+
+  <div class="top-right">
+    <div id="live-pill" class="live-pill" role="status">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span id="live-pill-txt">SYNCING…</span>
+    </div>
+    <span id="utc-clock" class="clock" aria-label="UTC clock">UTC --:--:--</span>
+    <button id="toggle-drawer" class="hud-btn" type="button" aria-expanded="true" aria-controls="context-drawer">CONTEXT ▸</button>
+  </div>
 </header>
 
-<main>
-  <section class="mapwrap" aria-label="Interactive river map">
+<main class="stage">
+  <section class="mapwrap" aria-label="Interactive Yamuna basin map">
     <div id="map"></div>
+    <div class="vignette" aria-hidden="true"></div>
 
-    <div class="maptools">
-      <div class="pillgrp" role="group" aria-label="Camera views">
-        <button id="zoom-delhi" type="button" class="active">Delhi 22 km</button>
-        <button id="zoom-all" type="button">Upper basin</button>
+    <aside id="left-rail" class="rail reticle" aria-label="Metrics and map layers">
+      <div class="rail-head">
+        <span class="micro">HYDROLOGICAL LAYERS</span>
+        <button id="toggle-rail" class="icon-btn" type="button" title="Collapse left rail" aria-expanded="true">◂</button>
       </div>
-      <div class="pillgrp" role="group" aria-label="Basemap style">
-        <button type="button" data-base="carto" class="active">Dark map</button>
-        <button type="button" data-base="s2">Sentinel-2 10m</button>
-        <button type="button" data-base="void">Minimal</button>
+
+      <div class="rail-body">
+        <div class="rail-sec">
+          <div class="micro">ACTIVE METRIC</div>
+          <div id="metric-pills" class="metric-stack" role="group" aria-label="Water quality metric">
+            <button type="button" data-metric="bod" class="active"><span>BOD</span><small>≤ 3 MG/L</small></button>
+            <button type="button" data-metric="do"><span>DISSOLVED O₂</span><small>≥ 5 MG/L</small></button>
+            <button type="button" data-metric="fc"><span>FAECAL COLIFORM</span><small>≤ 2.5K MPN</small></button>
+            <button type="button" data-metric="nh4n"><span>AMMONIA NH₄-N</span><small>≤ 1.0 MG/L</small></button>
+          </div>
+        </div>
+
+        <div class="rail-sec">
+          <label class="micro" for="month-sel">LAB SAMPLING PERIOD</label>
+          <select id="month-sel" class="mono-sel">
+            <option value="latest">LATEST VERIFIED</option>
+          </select>
+        </div>
+
+        <div class="rail-sec">
+          <div class="micro">OVERLAY CHANNELS</div>
+          <div class="layer-stack" role="group" aria-label="Map overlays">
+            <button type="button" class="lchip" data-layer="live" aria-pressed="true"><i class="sq-sw sw-live"></i><span>LIVE CPCB SENSORS</span><b id="cnt-live">0</b></button>
+            <button type="button" class="lchip" data-layer="drains" aria-pressed="true"><i class="sq-sw sw-drain"></i><span>MAJOR DRAINS</span><b>OSM</b></button>
+            <button type="button" class="lchip" data-layer="stps" aria-pressed="true"><i class="sq-sw sw-stp"></i><span>SEWAGE PLANTS</span><b id="cnt-stp">5</b></button>
+            <button type="button" class="lchip" data-layer="structures" aria-pressed="true"><i class="sq-sw sw-struct"></i><span>BARRAGES &amp; CLUSTERS</span><b id="cnt-struct">6</b></button>
+          </div>
+        </div>
+
+        <div id="legend" class="rail-sec legend-box" aria-label="Scale legend"></div>
+      </div>
+    </aside>
+
+    <button id="rail-reopen" class="rail-reopen hud-btn" type="button" hidden>LAYERS ▸</button>
+
+    <div class="bottom-hud" aria-label="Coordinates and freshness status">
+      <div class="coord-strip">
+        <span id="cursor-coords" class="mono">LAT 28.6200° N · LON 77.2700° E · Z 11.2</span>
+        <span class="sep">//</span>
+        <span id="fresh" class="fresh-inline">Loading public telemetry…</span>
+      </div>
+      <div class="attr-strip">
+        YAMTAR // MIT CODE · OSM ODBL · CPCB · DPCC · DELHI IFC · NASA GIBS · EOX SENTINEL-2 · <a href="../DATA_LICENSES.md" target="_blank" rel="noopener">LICENSES</a>
       </div>
     </div>
-
-    <div class="maphud" aria-label="Metric and period controls">
-      <div class="pillgrp" id="metric-pills" role="group" aria-label="Water quality metric">
-        <button type="button" data-metric="bod" class="active">BOD</button>
-        <button type="button" data-metric="do">DO</button>
-        <button type="button" data-metric="fc">Faecal Coliform</button>
-        <button type="button" data-metric="nh4n">Ammonia</button>
-      </div>
-      <select id="month-sel" aria-label="Sampling month">
-        <option value="latest">Latest verified</option>
-      </select>
-    </div>
-
-    <div class="layerbar" role="group" aria-label="Map overlay toggles">
-      <button type="button" data-layer="live" aria-pressed="true">Live CPCB sensors</button>
-      <button type="button" data-layer="drains" aria-pressed="true">Drains</button>
-      <button type="button" data-layer="stps" aria-pressed="true">STPs</button>
-      <button type="button" data-layer="structures" aria-pressed="true">Barrages &amp; clusters</button>
-    </div>
-
-    <div id="legend" class="legend" aria-label="Legend"></div>
   </section>
 
-  <nav class="tabs" role="tablist">
-    <button role="tab" aria-selected="true" data-tab="stations">Stations</button>
-    <button role="tab" aria-selected="false" data-tab="river">River &amp; Flow</button>
-    <button role="tab" aria-selected="false" data-tab="satellite">Satellite</button>
-    <button role="tab" aria-selected="false" data-tab="sources">Sources</button>
-  </nav>
+  <aside id="context-drawer" class="drawer reticle" aria-label="Telemetry context inspector">
+    <nav class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="stations">STATIONS</button>
+      <button role="tab" aria-selected="false" data-tab="river">RIVER</button>
+      <button role="tab" aria-selected="false" data-tab="satellite">SATELLITE</button>
+      <button role="tab" aria-selected="false" data-tab="sources">SOURCES</button>
+    </nav>
 
-  <section id="tab-stations" class="panel" role="tabpanel"></section>
-  <section id="tab-river" class="panel" role="tabpanel" hidden></section>
-  <section id="tab-satellite" class="panel" role="tabpanel" hidden></section>
-  <section id="tab-sources" class="panel" role="tabpanel" hidden></section>
+    <div id="telemetry-strip" class="tstrip" aria-label="Basin telemetry summary"></div>
+
+    <div class="drawer-scroll">
+      <section id="tab-stations" class="panel" role="tabpanel"></section>
+      <section id="tab-river" class="panel" role="tabpanel" hidden></section>
+      <section id="tab-satellite" class="panel" role="tabpanel" hidden></section>
+      <section id="tab-sources" class="panel" role="tabpanel" hidden></section>
+    </div>
+  </aside>
 </main>
-
-<footer>
-  <p>Open source (MIT code; MapLibre BSD-3-Clause). Data stays with its public publishers (CPCB, DPCC, Delhi IFC, PIB, OpenStreetMap ODbL, NASA GIBS, Copernicus Sentinel-2 / EOX). See <code>DATA_LICENSES.md</code>.</p>
-</footer>
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="app.js"></script>

@@ -1,4 +1,4 @@
-/* Yamuna Atlas viewer. Zero-build static page. Reads ./data/*.json & ./data/*.geojson written by the pipeline. */
+/* YAMTAR // Yamuna Basin Intelligence Console. Zero-build static viewer reading ./data/*.json & *.geojson. */
 (function () {
   "use strict";
 
@@ -34,43 +34,43 @@
   const STD = { bod: 3, do: 5, fc: 2500, nh4n: 1.0, orbWarn: 204.5, orbDanger: 205.33 };
   const RANK = { human: 4, "two-reads": 3, "parsed-ok": 2, "single-read": 1, "needs-review": 0 };
   const VERIF = {
-    human: ["Checked", "ok"], "two-reads": ["Read twice", "ok"],
-    "parsed-ok": ["Parsed", "ok"], "single-read": ["Read once", "rev"],
-    "needs-review": ["Review", "rev"],
+    human: ["CHECKED", "ok"], "two-reads": ["2-READ", "ok"],
+    "parsed-ok": ["PARSED", "ok"], "single-read": ["1-READ", "rev"],
+    "needs-review": ["REVIEW", "rev"],
   };
   const STATION_STRUCT = { wazirabad: "wazirabad_barrage", okhla_barrage: "okhla_barrage_struct" };
   const MARKER_SKIP = new Set(["wazirabad_barrage", "okhla_barrage_struct"]);
   const RIVER_ORDER = ["palla", "wazirabad", "isbt", "ito", "nizamuddin", "okhla_barrage", "asgarpur"];
-  const COLORS = ["#56666a", "#5eb6dc", "#e4be5c", "#e48248", "#d1463e"];
+  const COLORS = ["#5a6970", "#4fd8ff", "#ffb547", "#ff7a3d", "#ff3b3b"];
 
   const METRICS = {
     bod: {
-      label: "BOD", unit: "mg/l", limit: 3, limitText: "≤ 3 mg/l (CPCB bathing class)",
+      label: "BOD", unit: "MG/L", limit: 3, limitText: "≤ 3 MG/L BATHING NORM",
       cls: (v) => (v == null ? 0 : v <= 3 ? 1 : v <= 10 ? 2 : v <= 30 ? 3 : 4),
       short: (v) => (v == null ? "–" : String(Math.round(v))),
-      legend: [["c1", "≤ 3 (bathing norm)"], ["c2", "3 to 10"], ["c3", "10 to 30"], ["c4", "> 30 (severe)"], ["c0", "no value"]],
+      legend: [["c1", "≤ 3 · BATHING NORM"], ["c2", "3 – 10 · STRESSED"], ["c3", "10 – 30 · SEVERE"], ["c4", "> 30 · CRITICAL"], ["c0", "NO VALUE"]],
     },
     do: {
-      label: "Dissolved Oxygen", unit: "mg/l", limit: 5, limitText: "≥ 5 mg/l (CPCB bathing class)",
+      label: "DISSOLVED O₂", unit: "MG/L", limit: 5, limitText: "≥ 5 MG/L BATHING NORM",
       cls: (v, flag) => {
         if (flag === "NIL" || flag === "BDL") return 4;
         if (v == null) return 0;
         return v >= 5 ? 1 : v >= 3 ? 2 : v >= 1 ? 3 : 4;
       },
       short: (v, flag) => (flag === "NIL" ? "0" : flag === "BDL" ? "<.3" : v == null ? "–" : String(v)),
-      legend: [["c1", "≥ 5 (healthy)"], ["c2", "3 to 5"], ["c3", "1 to 3 (hypoxic)"], ["c4", "< 1 / NIL (dead)"], ["c0", "no value"]],
+      legend: [["c1", "≥ 5 · HEALTHY"], ["c2", "3 – 5 · LOW"], ["c3", "1 – 3 · HYPOXIC"], ["c4", "< 1 / NIL · ANOXIC"], ["c0", "NO VALUE"]],
     },
     fc: {
-      label: "Faecal Coliform", unit: "MPN/100ml", limit: 2500, limitText: "≤ 2,500 MPN/100ml (max permissible)",
+      label: "FAECAL COLIFORM", unit: "MPN/100ML", limit: 2500, limitText: "≤ 2,500 MAX PERMISSIBLE",
       cls: (v) => (v == null ? 0 : v <= 2500 ? 1 : v <= 25000 ? 2 : v <= 200000 ? 3 : 4),
-      short: (v) => (v == null ? "–" : v >= 1e6 ? (v / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : v >= 1000 ? Math.round(v / 1000) + "k" : String(Math.round(v))),
-      legend: [["c1", "≤ 2.5k (permissible)"], ["c2", "2.5k – 25k"], ["c3", "25k – 200k"], ["c4", "> 200k (extreme)"], ["c0", "no value"]],
+      short: (v) => (v == null ? "–" : v >= 1e6 ? (v / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : v >= 1000 ? Math.round(v / 1000) + "K" : String(Math.round(v))),
+      legend: [["c1", "≤ 2.5K · PERMISSIBLE"], ["c2", "2.5K – 25K"], ["c3", "25K – 200K"], ["c4", "> 200K · EXTREME"], ["c0", "NO VALUE"]],
     },
     nh4n: {
-      label: "Ammonical Nitrogen", unit: "mg/l", limit: 1.0, limitText: "1.0 mg/l (WTP chlorination stress)",
+      label: "AMMONIA NH₄-N", unit: "MG/L", limit: 1.0, limitText: "1.0 MG/L WTP STRESS",
       cls: (v) => (v == null ? 0 : v <= 0.5 ? 1 : v <= 1.2 ? 2 : v <= 3.0 ? 3 : 4),
       short: (v) => (v == null ? "–" : v.toFixed(1)),
-      legend: [["c1", "≤ 0.5"], ["c2", "0.5 – 1.2"], ["c3", "1.2 – 3.0"], ["c4", "> 3.0 (high NH4-N)"], ["c0", "no value"]],
+      legend: [["c1", "≤ 0.5 · LOW"], ["c2", "0.5 – 1.2 · WATCH"], ["c3", "1.2 – 3.0 · HIGH"], ["c4", "> 3.0 · WTP RISK"], ["c0", "NO VALUE"]],
     },
   };
 
@@ -90,7 +90,7 @@
   };
 
   const monthLabel = (m) => {
-    if (!m) return "no date";
+    if (!m) return "NO DATE";
     const [y, mo] = m.split("-").map(Number);
     return new Date(Date.UTC(y, mo - 1, 1)).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
   };
@@ -108,23 +108,16 @@
       .filter((r) => r.station_id === id)
       .sort((a, b) => (a.month < b.month ? 1 : a.month > b.month ? -1 : (RANK[b.verification] || 0) - (RANK[a.verification] || 0)));
   }
-
   function activeReading(id) {
     const usable = readingsFor(id).filter((r) => r.verification !== "needs-review");
     if (!usable.length) return null;
-    if (st.month === "latest") {
-      // If metric is nh4n, prefer newest reading that actually has nh4n when latest is chosen? No—keep newest overall so date stays honest!
-      return usable[0];
-    }
-    return usable.find((r) => r.month === st.month) || null;
+    return st.month === "latest" ? usable[0] : (usable.find((r) => r.month === st.month) || null);
   }
-
   function allMonths() {
     const set = new Set();
     for (const r of st.readings) if (r.verification !== "needs-review" && r.month) set.add(r.month);
     return [...set].sort().reverse();
   }
-
   function liveSensorGroups() {
     const map = {};
     for (const r of st.autoReadings || []) {
@@ -138,33 +131,53 @@
     return Object.values(map);
   }
 
-  /* ---------- header KPIs & freshness ---------- */
-  function renderFresh() {
+  /* ---------- live UTC clock, freshness & dotted-leader telemetry strip ---------- */
+  function startClock() {
+    const el = $("#utc-clock");
+    if (!el) return;
+    const tick = () => {
+      const now = new Date();
+      el.textContent = "UTC " + now.toISOString().slice(11, 19);
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  function renderTelemetry() {
     const m = st.meta.latest_usable_month;
-    const el = $("#fresh");
     const liveGroups = liveSensorGroups();
     const liveTs = liveGroups.map((g) => g.ts).filter(Boolean).sort().pop();
-    const liveSuffix = liveGroups.length
-      ? " " + liveGroups.length + " Yamuna-basin CPCB RTWQMS sensors (incl. Mohana/Sonipat u/s of Delhi) are live-connected (" + (liveTs ? dayLabel(liveTs.slice(0, 10)) : "hourly") + ")."
-      : " Published lab reports, never simulated sensors.";
-    if (!m) {
-      el.textContent = "Delhi stretch data is not live, and no verified lab readings are loaded yet." + liveSuffix;
-    } else {
-      const [y, mo] = m.split("-").map(Number);
-      const now = new Date();
-      const months = Math.max(0, (now.getUTCFullYear() - y) * 12 + (now.getUTCMonth() + 1 - mo));
-      el.textContent = "Delhi stretch lab readings are not live (newest: " + monthLabel(m) + ", " + months +
-        " month" + (months === 1 ? "" : "s") + " old)." + liveSuffix;
+    const pill = $("#live-pill-txt");
+    if (pill) {
+      pill.textContent = liveGroups.length
+        ? liveGroups.length + " LIVE · LAB " + (m ? monthLabel(m).toUpperCase() : "N/A")
+        : "LAB " + (m ? monthLabel(m).toUpperCase() : "NO DATA");
     }
-    const kpis = $("#kpis");
-    if (kpis) {
+    const fresh = $("#fresh");
+    if (fresh) {
+      if (!m) {
+        fresh.textContent = "DELHI LAB NOT LIVE · NO VERIFIED READINGS";
+      } else {
+        const [y, mo] = m.split("-").map(Number);
+        const now = new Date();
+        const months = Math.max(0, (now.getUTCFullYear() - y) * 12 + (now.getUTCMonth() + 1 - mo));
+        fresh.textContent = "DELHI LAB: " + monthLabel(m).toUpperCase() + " (" + months + "M LAG, NOT LIVE) · CPCB BASIN TELEMETRY: " +
+          (liveTs ? dayLabel(liveTs.slice(0, 10)).toUpperCase() : "OFFLINE");
+      }
+    }
+    const cl = $("#cnt-live"); if (cl) cl.textContent = String(liveGroups.length);
+    const cs = $("#cnt-stp"); if (cs) cs.textContent = String(st.structures.structures.filter((x) => x.type === "stp").length);
+    const ct = $("#cnt-struct"); if (ct) ct.textContent = String(st.structures.structures.filter((x) => x.type === "barrage" || x.type === "cluster").length);
+
+    const tstrip = $("#telemetry-strip");
+    if (tstrip) {
       const scCount = (st.scenesDoc && st.scenesDoc.scenes && st.scenesDoc.scenes.length) || 0;
-      fill(kpis,
-        h("span", { class: "kpi" }, h("b", { text: String(st.stations.length) }), " lab stations"),
-        h("span", { class: "kpi" }, h("b", { text: String(st.meta.readings || 0) }), " readings"),
-        liveGroups.length ? h("span", { class: "kpi", style: "border-color:#265f56;color:#7ef2de" }, h("b", { text: String(liveGroups.length) }), " live CPCB sensors") : null,
-        h("span", { class: "kpi" }, h("b", { text: String(st.meta.flow_bulletins || 0) }), " flood bulletins"),
-        scCount ? h("span", { class: "kpi" }, h("b", { text: String(scCount) }), " S2 passes") : null);
+      const row = (k, v, cls) => h("div", { class: "trow" }, h("span", { text: k }), h("i"), h("b", { class: cls || "", text: v }));
+      fill(tstrip,
+        row("LAB READINGS", (st.meta.readings || 0) + " (" + (m ? monthLabel(m).toUpperCase() : "–") + ")", "warn-t"),
+        row("CPCB LIVE", liveGroups.length + " SENSORS", "sig"),
+        row("FLOOD BULLETINS", (st.meta.flow_bulletins || 0) + " DAYS", ""),
+        row("S2 LOW-CLOUD", scCount + " PASSES", ""));
     }
   }
 
@@ -173,11 +186,11 @@
     const el = $("#legend");
     if (!el) return;
     fill(el,
-      h("b", { text: M.label + ", " + M.unit }),
+      h("b", { text: M.label + " · " + M.unit }),
       M.legend.map(([cls, txt]) => h("span", null, h("i", { class: "sw " + cls }), txt)),
-      h("span", { style: "margin-top:4px;border-top:1px solid var(--line);padding-top:4px" }, h("i", { class: "sw ln", style: "background:#e0584d" }), "Delhi 22 km stretch"),
-      h("span", null, h("i", { class: "sw ln", style: "background:var(--drain)" }), "Major drains (OSM)"),
-      h("small", { text: st.riverGeo ? "River & drains: OSM ODbL" : "River line is schematic" }));
+      h("span", { style: "margin-top:4px;padding-top:4px;border-top:1px solid var(--line-dim)" }, h("i", { class: "sw ln", style: "background:#ff3b3b" }), "DELHI 22 KM CRITICAL"),
+      h("span", null, h("i", { class: "sw ln", style: "background:var(--drain)" }), "MAJOR DRAINS (OSM)"),
+      h("small", { text: st.riverGeo ? "GEOMETRY: OSM ODBL" : "SCHEMATIC RIVER LINE" }));
   }
 
   /* ---------- map ---------- */
@@ -206,12 +219,27 @@
   function applyBasemap() {
     const map = st.map;
     if (!map) return;
-    if (map.getLayer("void-base")) {
-      map.setLayoutProperty("void-base", "visibility", st.basemap === "void" ? "visible" : "none");
+    if (map.getLayer("void-base")) map.setLayoutProperty("void-base", "visibility", st.basemap === "void" ? "visible" : "none");
+    if (map.getLayer("s2-base")) map.setLayoutProperty("s2-base", "visibility", st.basemap === "s2" ? "visible" : "none");
+  }
+
+  function mapPadding() {
+    const box = $("#map");
+    const w = (box && box.clientWidth) || window.innerWidth;
+    const hgt = (box && box.clientHeight) || window.innerHeight;
+    const desk = window.innerWidth >= 960;
+    const drawerOpen = desk && !document.body.classList.contains("drawer-closed");
+    const railOpen = desk && !$("#left-rail").classList.contains("collapsed");
+    let left = railOpen ? 236 : 36;
+    let right = drawerOpen ? 436 : 44;
+    // Never let horizontal padding exceed 68% of canvas width so fitBounds always animates cleanly
+    const maxHoriz = Math.floor(w * 0.68);
+    if (left + right > maxHoriz) {
+      const scale = maxHoriz / (left + right);
+      left = Math.floor(left * scale);
+      right = Math.floor(right * scale);
     }
-    if (map.getLayer("s2-base")) {
-      map.setLayoutProperty("s2-base", "visibility", st.basemap === "s2" ? "visible" : "none");
-    }
+    return { top: Math.min(28, Math.floor(hgt * 0.08)), left, right, bottom: Math.min(62, Math.floor(hgt * 0.14)) };
   }
 
   function initMap() {
@@ -220,48 +248,58 @@
       st.map = new maplibregl.Map({
         container: box,
         style: OFM_STYLE,
-        center: [77.27, 28.62], zoom: 10.5, minZoom: 5.5, maxZoom: 16,
-        attributionControl: { compact: true, customAttribution: "Yamuna Atlas · OpenFreeMap / OSM" },
+        center: [77.27, 28.62], zoom: 10.6, minZoom: 4.8, maxZoom: 16,
+        attributionControl: false,
         cooperativeGestures: window.innerWidth < 960,
       });
     } catch (e) {
-      box.append(h("p", { class: "warn", text: "The map needs WebGL, which this browser did not provide. All data tabs still work." }));
+      box.append(h("p", { class: "warn", text: "WebGL unavailable in this browser. Context telemetry panels remain active." }));
       return;
     }
     st.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+
+    const coordEl = $("#cursor-coords");
+    const fmtCoord = (lat, lon, z) =>
+      "LAT " + Math.abs(lat).toFixed(4) + "° " + (lat >= 0 ? "N" : "S") + " · LON " +
+      Math.abs(lon).toFixed(4) + "° " + (lon >= 0 ? "E" : "W") + " · Z " + z.toFixed(1);
+    st.map.on("mousemove", (e) => { if (coordEl) coordEl.textContent = fmtCoord(e.lngLat.lat, e.lngLat.lng, st.map.getZoom()); });
+    st.map.on("move", () => {
+      const c = st.map.getCenter();
+      if (coordEl) coordEl.textContent = fmtCoord(c.lat, c.lng, st.map.getZoom());
+    });
+
     st.map.on("load", () => {
-      // Optional Sentinel-2 cloudless 10m & Minimal dark-void cover layers underneath our river overlays
-      st.map.addLayer({ id: "void-base", type: "background", paint: { "background-color": "#091014" }, layout: { visibility: "none" } });
-      st.map.addSource("s2-base", { type: "raster", tiles: S2_TILES, tileSize: 256, maxzoom: 14, attribution: "Sentinel-2 cloudless 2024 by EOX (CC BY 4.0)" });
+      st.map.addLayer({ id: "void-base", type: "background", paint: { "background-color": "#020406" }, layout: { visibility: "none" } });
+      st.map.addSource("s2-base", { type: "raster", tiles: S2_TILES, tileSize: 256, maxzoom: 14 });
       st.map.addLayer({ id: "s2-base", type: "raster", source: "s2-base", paint: { "raster-opacity": 0.92 }, layout: { visibility: "none" } });
 
       const geo = st.riverGeo || fallbackRiverLines();
       st.map.addSource("river", { type: "geojson", data: geo });
       st.map.addLayer({ id: "river-upper", type: "line", source: "river",
         filter: ["all", ["==", ["get", "kind"], "river"], ["==", ["get", "part"], "upper"]],
-        paint: { "line-color": "#5eb6dc", "line-width": ["interpolate", ["linear"], ["zoom"], 7, 2, 12, 4], "line-opacity": 0.9 } });
+        paint: { "line-color": "#4fd8ff", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 1.8, 12, 3.8], "line-opacity": 0.9 } });
       st.map.addLayer({ id: "river-delhi-glow", type: "line", source: "river",
         filter: ["all", ["==", ["get", "kind"], "river"], ["==", ["get", "part"], "delhi"]],
-        paint: { "line-color": "#e0584d", "line-width": ["interpolate", ["linear"], ["zoom"], 7, 6, 12, 12], "line-blur": 4, "line-opacity": 0.45 } });
+        paint: { "line-color": "#ff3b3b", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 6, 12, 14], "line-blur": 5, "line-opacity": 0.45 } });
       st.map.addLayer({ id: "river-delhi", type: "line", source: "river",
         filter: ["all", ["==", ["get", "kind"], "river"], ["==", ["get", "part"], "delhi"]],
-        paint: { "line-color": "#f06559", "line-width": ["interpolate", ["linear"], ["zoom"], 7, 2.5, 12, 4.5] } });
+        paint: { "line-color": "#ff4b4b", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 2.4, 12, 4.2] } });
       st.map.addLayer({ id: "river-downstream", type: "line", source: "river",
         filter: ["all", ["==", ["get", "kind"], "river"], ["==", ["get", "part"], "downstream"]],
-        paint: { "line-color": "#c9453d", "line-width": ["interpolate", ["linear"], ["zoom"], 7, 2, 12, 3.8], "line-opacity": 0.9 } });
+        paint: { "line-color": "#d9433d", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 1.8, 12, 3.6], "line-opacity": 0.9 } });
       st.map.addLayer({ id: "canals", type: "line", source: "river",
         filter: ["==", ["get", "kind"], "canal"],
-        paint: { "line-color": "#4b9aa0", "line-width": 2, "line-dasharray": [4, 2], "line-opacity": 0.8 } });
+        paint: { "line-color": "#4fa0a8", "line-width": 1.8, "line-dasharray": [4, 2], "line-opacity": 0.78 } });
       st.map.addLayer({ id: "drains", type: "line", source: "river",
         filter: ["==", ["get", "kind"], "drain"],
-        paint: { "line-color": "#d977c8", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.8, 13, 3.2], "line-dasharray": [3, 2], "line-opacity": 0.9 } });
+        paint: { "line-color": "#d96bff", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.8, 13, 3.2], "line-dasharray": [3, 2], "line-opacity": 0.92 } });
 
       applyBasemap();
       rebuildMarkers();
       syncOverlayVisibility();
       const zoomClass = () => {
         const z = st.map.getZoom();
-        box.classList.toggle("far", z < 9.3);
+        box.classList.toggle("far", z < 9.2);
         box.classList.toggle("close", z >= 12.6);
       };
       st.map.on("zoom", zoomClass); zoomClass();
@@ -269,7 +307,7 @@
       if (st.sat.pending) applySatellite();
     });
     st.map.on("error", (e) => {
-      if (e && e.sourceId === "sat") satStatus("NASA GIBS tiles did not load for this date. Try an earlier date or another layer.", true);
+      if (e && e.sourceId === "sat") satStatus("NASA GIBS tiles unavailable for this date. Try an earlier pass.", true);
     });
   }
 
@@ -288,7 +326,7 @@
       const flag = r && r.flags ? r.flags[st.metric] : null;
       const clsIdx = M.cls(val, flag);
       const cls = (stn.approx ? "approx " : "") + (SECONDARY_STATIONS.has(stn.id) ? "secondary " : "") + (st.selected === stn.id ? "selmk" : "");
-      const ttl = stn.name + ": " + M.label + " " + (r ? fmt(val, flag) + " " + M.unit + " (" + monthLabel(r.month) + ")" : "no reading");
+      const ttl = stn.name + " · " + M.label + " " + (r ? fmt(val, flag) + " " + M.unit + " (" + monthLabel(r.month) + ")" : "no reading");
       const mk = makeMarker(cls, [stn.lon, stn.lat], M.short(val, flag), stn.name, ttl, () => select(stn.id, true), COLORS[clsIdx], LEFT_LABEL_STATIONS.has(stn.id));
       st.stationMarkers[stn.id] = mk;
     }
@@ -300,7 +338,7 @@
       else if (x.type === "drain") { cls = "dr"; txt = "D"; group = "drains"; }
       else if (x.type === "stp") { cls = "stp"; txt = "S"; group = "stps"; }
       const mk = makeMarker(cls, [x.lon, x.lat], txt, x.name.replace(/\s*\([^)]*\)/, ""),
-        x.name + (x.approx ? " (approximate position)" : ""), () => showStructure(x.id), null, false);
+        x.name + (x.approx ? " (approx)" : ""), () => showStructure(x.id), null, false);
       st.structMarkers.push({ group, marker: mk });
     }
 
@@ -308,8 +346,10 @@
       if (g.lat == null || g.lon == null) continue;
       const bod = g.params.bod ? g.params.bod.value : null;
       const doVal = g.params.do ? g.params.do.value : null;
-      const ttl = "LIVE CPCB RTWQMS (" + g.station_no + "): " + g.station_name + " · BOD " + (bod ?? "–") + " mg/L, DO " + (doVal ?? "–") + " mg/L (" + (g.ts || "").slice(0, 16).replace("T", " ") + " UTC)";
-      const mk = makeMarker("live", [g.lon, g.lat], bod != null ? String(Math.round(bod)) : "●", g.station_no + " (live)", ttl, () => {
+      const badge = g.station_no + (bod != null ? " · " + bod.toFixed(1) : " LIVE");
+      const ttl = "LIVE CPCB RTWQMS (" + g.station_no + "): " + g.station_name + " · BOD " + (bod ?? "–") + " mg/L, DO " + (doVal ?? "–") + " mg/L";
+      const mk = makeMarker("live", [g.lon, g.lat], bod != null ? String(Math.round(bod)) : "●", badge, ttl, () => {
+        openDrawer();
         setTab("sources");
         const el = document.getElementById("live-sensors");
         if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -328,18 +368,36 @@
     }
   }
 
-  function fitAll(animate) {
-    if (!st.map) return;
-    $("#zoom-all").classList.add("active"); $("#zoom-delhi").classList.remove("active");
-    st.map.fitBounds([[76.85, 28.40], [77.72, 30.38]], { padding: { top: 105, left: 36, right: 120, bottom: 52 }, animate: !!animate, maxZoom: 9.2 });
+  function setCamActive(id) {
+    ["zoom-delhi", "zoom-upper", "zoom-basin"].forEach((k) => {
+      const b = $("#" + k);
+      if (b) b.classList.toggle("active", k === id);
+    });
   }
   function fitDelhi(animate = true) {
     if (!st.map) return;
-    $("#zoom-delhi").classList.add("active"); $("#zoom-all").classList.remove("active");
-    st.map.fitBounds([[77.08, 28.45], [77.42, 28.83]], { padding: { top: 108, left: 36, right: 145, bottom: 58 }, animate: !!animate, maxZoom: 11.2 });
+    setCamActive("zoom-delhi");
+    st.map.fitBounds([[77.12, 28.45], [77.42, 28.83]], { padding: mapPadding(), animate: !!animate, maxZoom: 11.4 });
+  }
+  function fitUpper(animate = true) {
+    if (!st.map) return;
+    setCamActive("zoom-upper");
+    st.map.fitBounds([[76.90, 28.42], [77.65, 30.36]], { padding: mapPadding(), animate: !!animate, maxZoom: 9.2 });
+  }
+  function fitFullBasin(animate = true) {
+    if (!st.map) return;
+    setCamActive("zoom-basin");
+    st.map.fitBounds([[76.90, 25.30], [82.00, 30.38]], { padding: mapPadding(), animate: !!animate, maxZoom: 7.4 });
   }
 
-  /* ---------- stations tab + longitudinal river cliff SVG ---------- */
+  function openDrawer() {
+    $("#context-drawer").classList.remove("collapsed");
+    document.body.classList.remove("drawer-closed");
+    const btn = $("#toggle-drawer");
+    if (btn) { btn.setAttribute("aria-expanded", "true"); btn.textContent = "CONTEXT ▸"; }
+  }
+
+  /* ---------- stations tab + longitudinal cliff SVG ---------- */
   function cliffChart() {
     const M = METRICS[st.metric];
     const pts = RIVER_ORDER.map((id) => {
@@ -348,15 +406,14 @@
       const v = r ? r[st.metric] : null;
       const fl = r && r.flags ? r.flags[st.metric] : null;
       const numVal = fl === "NIL" ? 0 : (v == null ? null : v);
-      return { id, name: stn ? stn.name.replace(" Bridge", "").replace(" Barrage", "") : id, v, fl, numVal, month: r && r.month };
+      return { id, name: stn ? stn.name.replace(" Bridge", "").replace(" Barrage", "") : id, v, fl, numVal };
     });
-    const hasAny = pts.some((p) => p.numVal != null);
-    if (!hasAny) return h("p", { class: "note", text: "No " + M.label + " data for this period." });
+    if (!pts.some((p) => p.numVal != null)) return h("p", { class: "note", text: "No " + M.label + " data for this period." });
 
-    const W = 580, H = 165, X0 = 36, X1 = W - 40, Y0 = 22, Y1 = 128;
+    const W = 540, H = 156, X0 = 34, X1 = W - 40, Y0 = 22, Y1 = 122;
     const isLog = st.metric === "fc";
     const vals = pts.map((p) => p.numVal).filter((v) => v != null);
-    const maxV = isLog ? Math.max(1e6, ...vals) : Math.max(M.limit * 2, ...vals) * 1.12;
+    const maxV = isLog ? Math.max(1e6, ...vals) : Math.max(M.limit * 2, ...vals) * 1.14;
     const sy = (val) => {
       if (isLog) {
         const lv = Math.log10(Math.max(100, val));
@@ -368,42 +425,39 @@
     const sx = (i) => X0 + (i / (pts.length - 1)) * (X1 - X0);
 
     const svg = s("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", role: "img", "aria-label": M.label + " from Palla to Asgarpur" });
-    // Grid & limit line
-    svg.append(s("line", { x1: X0, x2: X1, y1: Y1, y2: Y1, stroke: "#293b44", "stroke-width": 1 }));
+    svg.append(s("line", { x1: X0, x2: X1, y1: Y1, y2: Y1, stroke: "rgba(255,255,255,0.16)", "stroke-width": 1 }));
     const limY = sy(M.limit);
-    svg.append(s("line", { x1: X0, x2: X1, y1: limY, y2: limY, stroke: "#5eb6dc", "stroke-dasharray": "4 3", "stroke-width": 1 }));
-    svg.append(s("text", { x: X1, y: Math.max(12, limY - 4), "text-anchor": "end", style: "fill:#7cc8e8;font-size:9.5px" }, M.limitText));
+    svg.append(s("line", { x1: X0, x2: X1, y1: limY, y2: limY, stroke: "#00f6ff", "stroke-dasharray": "4 3", "stroke-width": 1, opacity: "0.75" }));
+    svg.append(s("text", { x: X1, y: Math.max(11, limY - 4), "text-anchor": "end", style: "fill:#00f6ff;font-size:8.5px" }, M.limitText));
 
-    // Najafgarh drain vertical marker between Wazirabad (1) and ISBT (2)
     const njX = (sx(1) + sx(2)) / 2;
-    svg.append(s("line", { x1: njX, x2: njX, y1: Y0, y2: Y1, stroke: "#d977c8", "stroke-dasharray": "3 3", "stroke-width": 1.2, opacity: "0.85" }));
-    svg.append(s("text", { x: njX - 5, y: Y0 + 6, "text-anchor": "end", style: "fill:#e59ad7;font-size:9px" }, "Najafgarh drain"));
+    svg.append(s("line", { x1: njX, x2: njX, y1: Y0, y2: Y1, stroke: "#d96bff", "stroke-dasharray": "3 3", "stroke-width": 1.1 }));
+    svg.append(s("text", { x: njX - 5, y: Y0 + 6, "text-anchor": "end", style: "fill:#d96bff;font-size:8.5px" }, "NAJAFGARH DRAIN"));
 
-    // Connect valid points
     let d = "";
     pts.forEach((p, i) => {
       if (p.numVal == null) return;
       d += (d ? " L" : "M") + sx(i).toFixed(1) + " " + sy(p.numVal).toFixed(1);
     });
-    if (d) svg.append(s("path", { d, fill: "none", stroke: "#92a6a2", "stroke-width": 2 }));
+    if (d) svg.append(s("path", { d, fill: "none", stroke: "rgba(255,255,255,0.55)", "stroke-width": 1.8 }));
 
     pts.forEach((p, i) => {
       const cx = sx(i);
-      svg.append(s("text", { x: cx, y: H - 14, "text-anchor": "middle", class: st.selected === p.id ? "strong" : "" }, p.name));
+      svg.append(s("text", { x: cx, y: H - 12, "text-anchor": "middle", class: st.selected === p.id ? "strong" : "", style: "font-size:8.5px" }, p.name.toUpperCase()));
       if (p.numVal == null) {
-        svg.append(s("circle", { cx, cy: Y1 - 3, r: 3.5, fill: "#384850" }));
+        svg.append(s("rect", { x: cx - 2.5, y: Y1 - 5, width: 5, height: 5, fill: "#38464c" }));
         return;
       }
       const cy = sy(p.numVal);
       const col = COLORS[M.cls(p.v, p.fl)];
-      svg.append(s("circle", { cx, cy, r: st.selected === p.id ? 6 : 4.8, fill: col, stroke: "#091014", "stroke-width": 1.5 }));
-      svg.append(s("text", { x: cx, y: Math.max(11, cy - 8), "text-anchor": "middle", class: "mono strong", style: "font-size:10px" }, M.short(p.v, p.fl)));
+      svg.append(s("circle", { cx, cy, r: st.selected === p.id ? 5.5 : 4.2, fill: col, stroke: "#000", "stroke-width": 1.5 }));
+      svg.append(s("text", { x: cx, y: Math.max(10, cy - 8), "text-anchor": "middle", class: "mono strong", style: "font-size:9.5px" }, M.short(p.v, p.fl)));
     });
 
     return h("div", { class: "chartbox" },
       h("div", { class: "chhead" },
-        h("b", { text: "Upstream → downstream profile: " + M.label + (isLog ? " (log scale)" : "") }),
-        h("span", { class: "note", text: st.month === "latest" ? "Latest verified per station" : monthLabel(st.month) })),
+        h("b", { text: "LONGITUDINAL PROFILE // " + M.label + (isLog ? " (LOG)" : "") }),
+        h("span", { class: "note mono", text: st.month === "latest" ? "LATEST VERIFIED" : monthLabel(st.month).toUpperCase() })),
       svg);
   }
 
@@ -411,8 +465,8 @@
     const root = $("#tab-stations");
     const M = METRICS[st.metric];
     fill(root,
-      h("h2", { text: "Monitoring stations" }),
-      h("p", { class: "lede", text: "Showing " + M.label + " (" + M.unit + "). Switch metric or month on the map HUD. Tap any station for full lab history and source PDFs." }),
+      h("h2", { text: "Monitoring Stations" }),
+      h("p", { class: "lede", text: "Active metric: " + M.label + " (" + M.unit + "). Select any station to inspect historical lab records and source PDFs." }),
       cliffChart(),
       h("div", { class: "cards" }, st.stations.map((stn) => {
         const r = activeReading(stn.id);
@@ -427,12 +481,11 @@
           h("b", { text: stn.name }),
           h("span", { class: "big", style: "color:" + COLORS[M.cls(val, fl)], text: r ? M.short(val, fl) : "–" },
             h("span", { class: "unit", text: " " + M.unit }))),
-        h("div", { class: "note", text: r ? monthLabel(r.month) + " · " + r.source_id.replace(/_/g, " ") : "No reading for this month" }),
+        h("div", { class: "note mono", style: "margin-top:2px", text: r ? monthLabel(r.month).toUpperCase() : "NO DATA" }),
         h("div", { class: "minirow" },
           ver ? h("span", { class: "tag " + ver[1], text: ver[0] }) : null,
-          r && r.do != null || (r && r.flags && r.flags.do) ? h("span", { class: "tag", text: "DO " + fmt(r.do, r.flags && r.flags.do) }) : null,
-          r && r.nh4n != null ? h("span", { class: "tag", text: "NH4-N " + r.nh4n }) : null),
-        h("div", { class: "note", style: "margin-top:5px", text: stn.role }));
+          r && (r.do != null || (r.flags && r.flags.do)) ? h("span", { class: "tag", text: "DO " + fmt(r.do, r.flags && r.flags.do) }) : null,
+          r && r.nh4n != null ? h("span", { class: "tag", text: "NH4 " + r.nh4n }) : null));
       })),
       h("div", { id: "detail" }));
     if (st.selected) {
@@ -443,14 +496,17 @@
 
   function select(id, fly) {
     st.selected = id;
+    openDrawer();
     document.querySelectorAll("#tab-stations .card").forEach((c) => c.classList.toggle("sel", c.dataset.id === id));
     Object.entries(st.stationMarkers).forEach(([sid, m]) => m.getElement().classList.toggle("selmk", sid === id));
     setTab("stations");
     const stn = st.stations.find((x) => x.id === id);
-    if (fly && st.map && stn && stn.lat != null) st.map.flyTo({ center: [stn.lon, stn.lat], zoom: Math.max(st.map.getZoom(), 11.6), duration: 700 });
+    if (fly && st.map && stn && stn.lat != null) {
+      st.map.flyTo({ center: [stn.lon, stn.lat], zoom: Math.max(st.map.getZoom(), 11.8), padding: mapPadding(), duration: 700 });
+    }
     if (stn) renderDetail(stn);
     const d = $("#detail");
-    if (d && window.innerWidth < 960) d.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (d) d.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   function downloadCsv(stn, rs) {
@@ -462,7 +518,7 @@
     }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" }));
-    a.download = "yamuna-" + stn.id + ".csv";
+    a.download = "yamtar-" + stn.id + ".csv";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
@@ -478,101 +534,97 @@
     const best = {};
     for (const r of rs) if (r.verification !== "needs-review" && (!best[r.month] || (RANK[r.verification] || 0) > (RANK[best[r.month].verification] || 0))) best[r.month] = r;
     const months = Object.keys(best).sort();
-    const vals = months.map((m) => {
-      const r = best[m];
-      if (r.flags && r.flags[st.metric] === "NIL") return 0;
-      return r[st.metric];
-    });
+    const vals = months.map((m) => (best[m].flags && best[m].flags[st.metric] === "NIL" ? 0 : best[m][st.metric]));
     const maxV = Math.max(M.limit * 1.5, ...vals.map((v) => v || 0));
 
     const bars = months.length ? h("div", { class: "chartbox" },
-      h("div", { class: "chhead" }, h("b", { text: stn.name + " · " + M.label + " history (" + M.unit + ")" }),
-        h("span", { class: "note", text: "Dashed line: " + M.limitText })),
-      h("div", { class: "bars", role: "img", "aria-label": M.label + " by month for " + stn.name },
+      h("div", { class: "chhead" },
+        h("b", { text: stn.name + " · " + M.label + " (" + M.unit + ")" }),
+        h("span", { class: "note mono", text: M.limitText })),
+      h("div", { class: "bars", role: "img", "aria-label": M.label + " history for " + stn.name },
         months.map((m) => {
           const r = best[m], v = r[st.metric], fl = r.flags && r.flags[st.metric];
           const nv = fl === "NIL" ? 0 : v;
-          const pct = nv == null ? 3 : Math.max(4, (nv / maxV) * 100);
           return h("div", {
             class: "b",
-            title: monthLabel(m) + ": " + M.label + " " + fmt(v, fl) + " " + M.unit,
-            style: "height:" + pct + "%;background:" + COLORS[M.cls(v, fl)],
+            title: monthLabel(m) + ": " + fmt(v, fl) + " " + M.unit,
+            style: "height:" + (nv == null ? 3 : Math.max(4, (nv / maxV) * 100)) + "%;background:" + COLORS[M.cls(v, fl)],
           });
         }),
-        h("div", { class: "lim", style: "bottom:" + Math.min(96, (M.limit / maxV) * 100) + "%", title: M.limitText })),
-      h("div", { class: "barlab" }, months.map((m) => h("span", { text: monthLabel(m).replace("20", "'") })))) :
-      h("p", { class: "note", text: "No readings loaded for this station." });
+        h("div", { class: "lim", style: "bottom:" + Math.min(96, (M.limit / maxV) * 100) + "%" })),
+      h("div", { class: "barlab" }, months.map((m) => h("span", { text: monthLabel(m).replace("20", "'").toUpperCase() })))) :
+      h("p", { class: "note", text: "No lab readings loaded." });
 
     const table = rs.length ? h("div", { class: "tablewrap" }, h("table", null,
-      h("thead", null, h("tr", null, ["Month", "DO", "pH", "BOD", "COD", "NH4-N", "FC", "Check", "Source"].map((c) => h("th", { text: c })))),
+      h("thead", null, h("tr", null, ["Month", "DO", "pH", "BOD", "COD", "NH4", "FC", "Tier", "Src"].map((c) => h("th", { text: c })))),
       h("tbody", null, rs.map((r) => {
         const v = VERIF[r.verification] || [r.verification, "rev"];
         const doBad = (r.flags && (r.flags.do === "NIL" || r.flags.do === "BDL")) || (r.do != null && r.do < STD.do);
         return h("tr", null,
           h("td", { text: monthLabel(r.month) }),
-          h("td", { class: "num" + (doBad ? " crit" : ""), text: fmt(r.do, r.flags && r.flags.do) }),
-          h("td", { class: "num", text: fmt(r.ph) }),
-          h("td", { class: "num" + (r.bod != null && r.bod > STD.bod ? " over" : ""), text: fmt(r.bod) }),
-          h("td", { class: "num", text: fmt(r.cod) }),
-          h("td", { class: "num" + (r.nh4n != null && r.nh4n > STD.nh4n ? " over" : ""), text: fmt(r.nh4n) }),
-          h("td", { class: "num" + (r.fc != null && r.fc > STD.fc ? " over" : ""), text: fmt(r.fc) }),
-          h("td", null, h("span", { class: "tag " + v[1], text: v[0], title: r.source_id + ": " + r.verification + (r.note ? " — " + r.note : "") })),
-          h("td", null, r.source_url ? h("a", { href: r.source_url, target: "_blank", rel: "noopener", text: "Source" }) : h("span", { class: "note", text: "–" })));
+          h("td", { class: doBad ? "crit" : "", text: fmt(r.do, r.flags && r.flags.do) }),
+          h("td", { text: fmt(r.ph) }),
+          h("td", { class: r.bod != null && r.bod > STD.bod ? "over" : "", text: fmt(r.bod) }),
+          h("td", { text: fmt(r.cod) }),
+          h("td", { class: r.nh4n != null && r.nh4n > STD.nh4n ? "over" : "", text: fmt(r.nh4n) }),
+          h("td", { class: r.fc != null && r.fc > STD.fc ? "over" : "", text: fmt(r.fc) }),
+          h("td", null, h("span", { class: "tag " + v[1], text: v[0], title: r.source_id + (r.note ? " — " + r.note : "") })),
+          h("td", null, r.source_url ? h("a", { href: r.source_url, target: "_blank", rel: "noopener", text: "PDF" }) : "–"));
       })))) : null;
 
     fill(root,
       h("div", { class: "detailhead" },
-        h("h3", { text: stn.name + (stn.cpcb_code ? " · CPCB " + stn.cpcb_code : "") }),
-        rs.length ? h("button", { type: "button", class: "btn sm", text: "Export CSV", onclick: () => downloadCsv(stn, rs) }) : null),
-      h("p", { text: stn.role + "." }),
-      h("p", { class: "note", text: "Coords: " + (stn.lat != null ? stn.lat.toFixed(5) + ", " + stn.lon.toFixed(5) : "unverified") + " (" + stn.coords_source + "). Networks: " + stn.networks.join(", ") + "." }),
+        h("h3", { text: stn.name + (stn.cpcb_code ? " // CPCB " + stn.cpcb_code : "") }),
+        rs.length ? h("button", { type: "button", class: "hud-btn", text: "EXPORT CSV", onclick: () => downloadCsv(stn, rs) }) : null),
+      h("p", { class: "lede", text: stn.role + "." }),
+      h("p", { class: "note mono", text: "POS: " + (stn.lat != null ? stn.lat.toFixed(5) + "°N, " + stn.lon.toFixed(5) + "°E" : "UNVERIFIED") + " · " + stn.coords_source }),
       bars, table,
-      h("p", { class: "note", text: "CPCB 'C' bathing criteria: DO ≥ 5, BOD ≤ 3, Faecal coliform ≤ 2,500 MPN/100ml. NH4-N > 1.0 mg/l stresses Delhi drinking-water chlorination." }),
       struct ? factBlock(struct) : null);
   }
 
   function factBlock(x) {
-    return h("div", null, x.name ? h("h3", { text: x.name }) : null, x.summary ? h("p", { text: x.summary }) : null,
+    return h("div", null, x.name ? h("h3", { text: x.name }) : null, x.summary ? h("p", { class: "lede", text: x.summary }) : null,
       h("ul", { class: "facts" }, x.facts.map((f) => h("li", null, f.text + " ", h("a", { href: f.url, target: "_blank", rel: "noopener", text: "[" + f.source_title + "]" })))));
   }
 
   function showStructure(id) {
     st.structFilter = "all";
+    openDrawer();
     renderRiver();
     setTab("river");
     const el = document.getElementById("s-" + id);
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     const x = st.structures.structures.find((q) => q.id === id);
-    if (x && st.map && x.lat != null) st.map.flyTo({ center: [x.lon, x.lat], zoom: Math.max(st.map.getZoom(), 11.2), duration: 700 });
+    if (x && st.map && x.lat != null) st.map.flyTo({ center: [x.lon, x.lat], zoom: Math.max(st.map.getZoom(), 11.4), padding: mapPadding(), duration: 700 });
   }
 
   /* ---------- river & flow tab ---------- */
-  const SEGCOL = { clean: "#5eb6dc", stressed: "#e4be5c", critical: "#d1463e", recovering: "#7fa89a" };
+  const SEGCOL = { clean: "#4fd8ff", stressed: "#ffb547", critical: "#ff3b3b", recovering: "#52ffc8" };
   function profileSvg() {
-    const P = st.profile, W = 640, X0 = 14, X1 = W - 14, BY = 60, BH = 20;
+    const P = st.profile, W = 540, X0 = 14, X1 = W - 14, BY = 54, BH = 18;
     const sx = (km) => X0 + (km / P.total_km) * (X1 - X0);
-    const svg = s("svg", { viewBox: "0 0 " + W + " 186", role: "img", "aria-label": "River profile from source to Prayagraj", width: "100%" });
-    const ticks = [{ km: 0, t: "Yamunotri", a: "start" }, { km: 172, t: "Hathnikund", a: "middle" }, { km: 978, t: "Chambal", a: "middle" }, { km: 1376, t: "Prayagraj", a: "end" }];
+    const svg = s("svg", { viewBox: "0 0 " + W + " 172", role: "img", "aria-label": "River profile from Yamunotri to Prayagraj", width: "100%" });
+    const ticks = [{ km: 0, t: "YAMUNOTRI", a: "start" }, { km: 172, t: "HATHNIKUND", a: "middle" }, { km: 978, t: "CHAMBAL", a: "middle" }, { km: 1376, t: "PRAYAGRAJ", a: "end" }];
     ticks.forEach((t, i) => {
-      const y = i % 2 ? 20 : 36;
-      svg.append(s("line", { x1: sx(t.km), x2: sx(t.km), y1: y + 4, y2: BY, stroke: "#4a5b58", "stroke-width": 1 }));
-      svg.append(s("text", { x: sx(t.km), y, "text-anchor": t.a, class: "strong" }, t.t + " " + t.km + " km"));
+      const y = i % 2 ? 18 : 34;
+      svg.append(s("line", { x1: sx(t.km), x2: sx(t.km), y1: y + 4, y2: BY, stroke: "rgba(255,255,255,0.22)", "stroke-width": 1 }));
+      svg.append(s("text", { x: sx(t.km), y, "text-anchor": t.a, class: "strong", style: "font-size:8.5px" }, t.t + " " + t.km + "KM"));
     });
     P.segments.forEach((sg) => svg.append(s("rect", { x: sx(sg.from), y: BY, width: Math.max(2, sx(sg.to) - sx(sg.from)), height: BH, fill: SEGCOL[sg.state] })));
     const dl = P.segments.find((q) => q.id === "delhi");
     const dx = sx(dl.from);
-    svg.append(s("path", { d: "M" + dx + " " + (BY + BH) + " L120 116 M" + (dx + 3) + " " + (BY + BH) + " L" + (W - 120) + " 116", stroke: "#d1463e", fill: "none", "stroke-width": 1 }));
-    svg.append(s("rect", { x: 120, y: 116, width: W - 240, height: 26, rx: 3, fill: "#d1463e" }));
-    svg.append(s("text", { x: W / 2, y: 133, "text-anchor": "middle", class: "strong", style: "fill:#091014;font-weight:700;font-size:12px" }, "Wazirabad to Okhla · 22 km"));
-    svg.append(s("text", { x: W / 2, y: 162, "text-anchor": "middle", class: "strong", style: "font-size:12.5px" }, "Under 2% of the river's length, over 80% of its pollution load"));
-    svg.append(s("text", { x: W / 2, y: 178, "text-anchor": "middle" }, "Segment lengths from CWC & DDA. Chambal mark is derived."));
+    svg.append(s("path", { d: "M" + dx + " " + (BY + BH) + " L90 106 M" + (dx + 3) + " " + (BY + BH) + " L" + (W - 90) + " 106", stroke: "#ff3b3b", fill: "none", "stroke-width": 1 }));
+    svg.append(s("rect", { x: 90, y: 106, width: W - 180, height: 24, fill: "#ff3b3b" }));
+    svg.append(s("text", { x: W / 2, y: 122, "text-anchor": "middle", style: "fill:#000;font-weight:700;font-size:10.5px" }, "WAZIRABAD → OKHLA · 22 KM"));
+    svg.append(s("text", { x: W / 2, y: 148, "text-anchor": "middle", class: "strong", style: "font-size:10.5px" }, "< 2% OF RIVER LENGTH · > 80% OF TOTAL POLLUTION LOAD"));
+    svg.append(s("text", { x: W / 2, y: 164, "text-anchor": "middle", style: "font-size:8.5px" }, "SEGMENTS: CWC & DDA · CHAMBAL MARK DERIVED"));
     return svg;
   }
 
   function flowHydrograph() {
     const pts = st.flow.filter((f) => f.orb_gauge_m != null);
     if (!pts.length) return null;
-    const W = 580, H = 160, X0 = 48, X1 = W - 16, Y0 = 18, Y1 = 124;
+    const W = 540, H = 152, X0 = 42, X1 = W - 14, Y0 = 18, Y1 = 118;
     const gauges = pts.map((p) => p.orb_gauge_m);
     const minG = Math.min(203.2, ...gauges) - 0.3;
     const maxG = Math.max(205.8, ...gauges) + 0.3;
@@ -580,82 +632,79 @@
     const sy = (g) => Y1 - ((g - minG) / (maxG - minG)) * (Y1 - Y0);
 
     const svg = s("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", role: "img", "aria-label": "Old Railway Bridge flood gauge hydrograph" });
-    // Danger & warning lines
     const dy = sy(STD.orbDanger), wy = sy(STD.orbWarn);
-    svg.append(s("line", { x1: X0, x2: X1, y1: dy, y2: dy, stroke: "#d1463e", "stroke-dasharray": "4 3", "stroke-width": 1.1 }));
-    svg.append(s("text", { x: X1, y: dy - 4, "text-anchor": "end", style: "fill:#f0756e;font-size:9.5px" }, "Danger 205.33 m"));
-    svg.append(s("line", { x1: X0, x2: X1, y1: wy, y2: wy, stroke: "#e4be5c", "stroke-dasharray": "3 3", "stroke-width": 1 }));
-    svg.append(s("text", { x: X1, y: wy - 4, "text-anchor": "end", style: "fill:#e4be5c;font-size:9.5px" }, "Warning 204.50 m"));
-    svg.append(s("line", { x1: X0, x2: X1, y1: Y1, y2: Y1, stroke: "#283942" }));
+    svg.append(s("line", { x1: X0, x2: X1, y1: dy, y2: dy, stroke: "#ff3b3b", "stroke-dasharray": "4 3", "stroke-width": 1 }));
+    svg.append(s("text", { x: X1, y: dy - 4, "text-anchor": "end", style: "fill:#ff6b6b;font-size:8.5px" }, "DANGER 205.33M"));
+    svg.append(s("line", { x1: X0, x2: X1, y1: wy, y2: wy, stroke: "#ffb547", "stroke-dasharray": "3 3", "stroke-width": 1 }));
+    svg.append(s("text", { x: X1, y: wy - 4, "text-anchor": "end", style: "fill:#ffb547;font-size:8.5px" }, "WARNING 204.50M"));
+    svg.append(s("line", { x1: X0, x2: X1, y1: Y1, y2: Y1, stroke: "rgba(255,255,255,0.16)" }));
 
     const lineD = pts.map((p, i) => (i ? "L" : "M") + sx(i).toFixed(1) + " " + sy(p.orb_gauge_m).toFixed(1)).join(" ");
     const areaD = lineD + " L" + sx(pts.length - 1).toFixed(1) + " " + Y1 + " L" + sx(0).toFixed(1) + " " + Y1 + " Z";
-    svg.append(s("path", { d: areaD, fill: "#5eb6dc", opacity: "0.14" }));
-    svg.append(s("path", { d: lineD, fill: "none", stroke: "#5eb6dc", "stroke-width": 2.2 }));
+    svg.append(s("path", { d: areaD, fill: "#00f6ff", opacity: "0.1" }));
+    svg.append(s("path", { d: lineD, fill: "none", stroke: "#00f6ff", "stroke-width": 1.8 }));
 
     const peak = pts.reduce((a, b) => (b.orb_gauge_m > a.orb_gauge_m ? b : a), pts[0]);
     pts.forEach((p, i) => {
       const cx = sx(i), cy = sy(p.orb_gauge_m);
-      const col = p.orb_gauge_m >= STD.orbDanger ? "#d1463e" : p.orb_gauge_m >= STD.orbWarn ? "#e4be5c" : "#5eb6dc";
-      svg.append(s("circle", { cx, cy, r: p === peak ? 5 : 3.4, fill: col, stroke: "#091014", "stroke-width": 1.2 }));
+      const col = p.orb_gauge_m >= STD.orbDanger ? "#ff3b3b" : p.orb_gauge_m >= STD.orbWarn ? "#ffb547" : "#00f6ff";
+      svg.append(s("circle", { cx, cy, r: p === peak ? 4.8 : 3.2, fill: col, stroke: "#000", "stroke-width": 1.2 }));
       if (i === 0 || i === pts.length - 1 || p === peak || i % 3 === 0) {
-        svg.append(s("text", { x: cx, y: H - 14, "text-anchor": "middle" }, p.date.slice(5)));
+        svg.append(s("text", { x: cx, y: H - 12, "text-anchor": "middle", style: "font-size:8.5px" }, p.date.slice(5)));
       }
       if (p === peak) {
-        svg.append(s("text", { x: cx, y: Math.max(12, cy - 8), "text-anchor": "middle", class: "mono strong", style: "font-size:10px" }, peak.orb_gauge_m.toFixed(2) + " m"));
+        svg.append(s("text", { x: cx, y: Math.max(11, cy - 8), "text-anchor": "middle", class: "mono strong", style: "font-size:9.5px" }, peak.orb_gauge_m.toFixed(2) + "M"));
       }
     });
 
     return h("div", { class: "chartbox" },
       h("div", { class: "chhead" },
-        h("b", { text: "Delhi IFC flood bulletins: Old Railway Bridge gauge (" + pts.length + " days)" }),
-        h("span", { class: "note", text: "Peak " + peak.orb_gauge_m + " m on " + dayLabel(peak.date) + (peak.okhla_cusecs ? " · Okhla " + peak.okhla_cusecs.toLocaleString("en-US") + " cusecs" : "") })),
+        h("b", { text: "IFC FLOOD HYDROGRAPH // ORB GAUGE (" + pts.length + "D)" }),
+        h("span", { class: "note mono", text: "PEAK " + peak.orb_gauge_m + "M · " + dayLabel(peak.date).toUpperCase() })),
       svg,
       h("details", { style: "margin-top:6px" },
-        h("summary", { class: "note", style: "cursor:pointer", text: "Inspect all " + st.flow.length + " parsed flood bulletins & PDF links" }),
+        h("summary", { class: "note mono", style: "cursor:pointer", text: "INSPECT ALL " + st.flow.length + " PARSED IFC BULLETINS & PDFS" }),
         h("div", { class: "tablewrap" }, h("table", null,
-          h("thead", null, h("tr", null, ["Date", "ORB gauge (m)", "Okhla (cusecs)", "PDF"].map((c) => h("th", { text: c })))),
+          h("thead", null, h("tr", null, ["Date", "ORB (m)", "Okhla (cusecs)", "PDF"].map((c) => h("th", { text: c })))),
           h("tbody", null, [...st.flow].reverse().map((f) => h("tr", null,
             h("td", { text: dayLabel(f.date) }),
-            h("td", { class: "num" + (f.orb_gauge_m >= STD.orbDanger ? " crit" : f.orb_gauge_m >= STD.orbWarn ? " over" : ""), text: f.orb_gauge_m != null ? f.orb_gauge_m.toFixed(2) : "–" }),
-            h("td", { class: "num", text: f.okhla_cusecs != null ? f.okhla_cusecs.toLocaleString("en-US") : "–" }),
-            h("td", null, f.source_url ? h("a", { href: f.source_url, target: "_blank", rel: "noopener", text: "Bulletin" }) : "–"))))))));
+            h("td", { class: f.orb_gauge_m >= STD.orbDanger ? "crit" : f.orb_gauge_m >= STD.orbWarn ? "over" : "", text: f.orb_gauge_m != null ? f.orb_gauge_m.toFixed(2) : "–" }),
+            h("td", { text: f.okhla_cusecs != null ? f.okhla_cusecs.toLocaleString("en-US") : "–" }),
+            h("td", null, f.source_url ? h("a", { href: f.source_url, target: "_blank", rel: "noopener", text: "PDF" }) : "–"))))))));
   }
 
   function renderRiver() {
     const root = $("#tab-river");
     const P = st.profile;
-    const filters = [["all", "All"], ["barrage", "Barrages"], ["drain", "Drains"], ["stp", "STPs"], ["cluster", "Industrial clusters"]];
+    const filters = [["all", "ALL"], ["barrage", "BARRAGES"], ["drain", "DRAINS"], ["stp", "STPS"], ["cluster", "CLUSTERS"]];
     const items = st.structures.structures.filter((x) => st.structFilter === "all" || x.type === st.structFilter);
 
     fill(root,
-      h("h2", { text: "From glacier to Prayagraj" }),
-      h("p", { class: "lede", text: "The pollution is concentrated: almost all fresh water is impounded at Wazirabad, and the next 22 km carry over 80% of the entire river's load." }),
+      h("h2", { text: "Basin Profile & Flow" }),
+      h("p", { class: "lede", text: "Almost all fresh flow is impounded at Wazirabad. Below it, the 22 km Delhi corridor carries over 80% of the Yamuna's pollution load." }),
       h("div", { class: "chartbox" }, profileSvg()),
       h("div", { class: "seg" }, P.segments.flatMap((sg) => [h("i", { style: "background:" + SEGCOL[sg.state] }),
-        h("div", null, h("b", { text: sg.label + ", km " + sg.from + " to " + sg.to + ". " }), h("span", { class: "note", text: sg.note }))])),
+        h("div", null, h("b", { class: "mono", style: "font-size:11px", text: sg.label.toUpperCase() + " (" + sg.from + "–" + sg.to + " KM) " }), h("span", { class: "note", text: sg.note }))])),
       flowHydrograph(),
-      h("h3", { text: "Infrastructure, drains & pressure points" }),
+      h("h3", { text: "Infrastructure, Drains & Pressure Points" }),
       h("div", { class: "filterbar" }, filters.map(([val, lbl]) => h("button", {
         type: "button", class: st.structFilter === val ? "active" : "", text: lbl,
         onclick: () => { st.structFilter = val; renderRiver(); },
       }))),
-      items.map((x) => h("div", { id: "s-" + x.id, class: "card", style: "margin-bottom:8px" },
-        h("div", { class: "nm" },
-          h("b", { text: x.name }),
-          h("span", { class: "tag " + x.type, text: x.type.toUpperCase() })),
+      items.map((x) => h("div", { id: "s-" + x.id, class: "card", style: "margin-bottom:6px" },
+        h("div", { class: "nm" }, h("b", { text: x.name }), h("span", { class: "tag " + x.type, text: x.type })),
         factBlock({ ...x, name: "", summary: x.summary }),
         h("div", { class: "cardfoot" },
-          h("span", { class: "note", text: (x.approx ? "Approx: " : "") + x.coords_source }),
-          x.lat != null ? h("button", { type: "button", class: "linkbtn", text: "Locate on map", onclick: () => {
-            if (st.map) st.map.flyTo({ center: [x.lon, x.lat], zoom: 12.2, duration: 700 });
+          h("span", { class: "note mono", text: (x.approx ? "APPROX · " : "") + x.coords_source }),
+          x.lat != null ? h("button", { type: "button", class: "linkbtn", text: "LOCATE →", onclick: () => {
+            if (st.map) st.map.flyTo({ center: [x.lon, x.lat], zoom: 12.2, padding: mapPadding(), duration: 700 });
           } }) : null))),
-      h("h3", { text: "Basin-wide loads" }),
-      st.structures.loads.map((x) => h("div", { class: "card", style: "margin-bottom:8px" }, h("b", { text: x.name }), factBlock({ ...x, name: "" }))),
-      h("p", { class: "warn", text: "Every claim cites a dated public source. This atlas never attributes a drain's load to a named company without a regulator's dated order." }));
+      h("h3", { text: "Basin-Wide Loads" }),
+      st.structures.loads.map((x) => h("div", { class: "card", style: "margin-bottom:6px" }, h("b", { class: "mono", style: "font-size:11.5px", text: x.name.toUpperCase() }), factBlock({ ...x, name: "" }))),
+      h("p", { class: "warn", text: "Every claim cites a dated public source. Yamtar never attributes a drain's pollution load to a named company without a dated regulator order." }));
   }
 
-  /* ---------- satellite tab (fixed scenes.json contract + interactive pass sync) ---------- */
+  /* ---------- satellite tab ---------- */
   function satStatus(msg, bad) {
     const el = $("#satstatus");
     if (el) { el.textContent = msg; el.className = "status" + (bad ? " bad" : ""); }
@@ -671,13 +720,12 @@
     st.sat.pending = false;
     if (map.getLayer("sat")) map.removeLayer("sat");
     if (map.getSource("sat")) map.removeSource("sat");
-    if (!st.sat.on) { satStatus("NASA GIBS time-series overlay is off. (You can also toggle Sentinel-2 10m cloudless directly in the map basemap bar.)"); return; }
+    if (!st.sat.on) { satStatus("NASA GIBS TIME-SERIES OVERLAY OFF · USE TOP BAR FOR SENTINEL-2 10M CLOUDLESS."); return; }
     const layer = st.layers.find((l) => l.id === st.sat.layerId) || st.layers[0];
     const date = st.sat.date;
-    map.addSource("sat", { type: "raster", tiles: [satUrl(layer, date)], tileSize: 256, maxzoom: layer.maxzoom,
-      attribution: "Imagery: NASA GIBS / ESDIS, public domain" });
+    map.addSource("sat", { type: "raster", tiles: [satUrl(layer, date)], tileSize: 256, maxzoom: layer.maxzoom });
     map.addLayer({ id: "sat", type: "raster", source: "sat", paint: { "raster-opacity": st.sat.opacity } }, "river-upper");
-    satStatus("Showing " + layer.label + " for " + dayLabel(date) + (layer.verified ? " (capabilities verified)." : " (unverified layer id)."));
+    satStatus("ACTIVE: " + layer.label.toUpperCase() + " // " + dayLabel(date).toUpperCase());
   }
 
   function renderSatellite() {
@@ -690,14 +738,14 @@
     st.sat.layerId = st.sat.layerId || (first && first.id);
 
     const sel = h("select", { id: "satlayer", "aria-label": "NASA GIBS layer", onchange: (e) => { st.sat.layerId = e.target.value; if (st.sat.on) applySatellite(); } },
-      st.layers.map((l) => h("option", { value: l.id, selected: l.id === st.sat.layerId, text: l.label + (l.verified ? " ✓" : " (unchecked)") })));
+      st.layers.map((l) => h("option", { value: l.id, selected: l.id === st.sat.layerId, text: l.label + (l.verified ? " ✓" : " (UNCHECKED)") })));
     const date = h("input", { type: "date", id: "satdate", value: st.sat.date, max: def, min: "2013-01-01", "aria-label": "Imagery date",
       onchange: (e) => { st.sat.date = e.target.value; if (st.sat.on) applySatellite(); } });
-    const btn = h("button", { type: "button", class: "btn", id: "satbtn", "aria-pressed": String(st.sat.on), text: st.sat.on ? "Hide GIBS overlay" : "Show GIBS overlay",
+    const btn = h("button", { type: "button", class: "hud-btn" + (st.sat.on ? " primary" : ""), id: "satbtn", "aria-pressed": String(st.sat.on),
+      text: st.sat.on ? "HIDE GIBS OVERLAY" : "ENGAGE GIBS OVERLAY",
       onclick: () => {
         st.sat.on = !st.sat.on;
-        btn.setAttribute("aria-pressed", String(st.sat.on));
-        btn.textContent = st.sat.on ? "Hide GIBS overlay" : "Show GIBS overlay";
+        renderSatellite();
         applySatellite();
       } });
     const op = h("input", { type: "range", min: "20", max: "100", value: String(Math.round(st.sat.opacity * 100)), "aria-label": "Satellite opacity",
@@ -707,7 +755,6 @@
       } });
 
     const scenes = (st.scenesDoc && Array.isArray(st.scenesDoc.scenes)) ? st.scenesDoc.scenes : (Array.isArray(st.scenesDoc) ? st.scenesDoc : []);
-    // Deduplicate by calendar date (keep lowest cloud cover per date)
     const byDate = {};
     for (const x of scenes) {
       const d = (x.datetime || x.date || "").slice(0, 10);
@@ -717,29 +764,31 @@
     const uniqScenes = Object.values(byDate).sort((a, b) => (a.day < b.day ? 1 : -1));
 
     const scenesBlock = uniqScenes.length ? h("div", null,
-      h("h3", { text: "Recent low-cloud Sentinel-2 L2A passes over Delhi (" + scenes.length + " tiles)" }),
-      h("p", { class: "note", text: "From Element 84 Earth Search STAC. Click 'Load HLS date' to view NASA's 30 m Sentinel-2 HLS layer for that cloud-free pass." }),
+      h("h3", { text: "Low-Cloud Sentinel-2 L2A Passes (" + scenes.length + " Tiles)" }),
+      h("p", { class: "note", text: "Earth Search STAC over Delhi corridor. Click LOAD HLS to align NASA's 30 m Sentinel-2 HLS layer to that exact cloud-free pass." }),
       h("div", { class: "tablewrap" }, h("table", null,
-        h("thead", null, h("tr", null, ["Pass date", "Cloud %", "Tile", "Action"].map((c) => h("th", { text: c })))),
+        h("thead", null, h("tr", null, ["Pass Date", "Cloud %", "Preview", "Action"].map((c) => h("th", { text: c })))),
         h("tbody", null, uniqScenes.slice(0, 10).map((x) => h("tr", null,
           h("td", { text: dayLabel(x.day) }),
-          h("td", { class: "num", text: x.cloud != null ? x.cloud.toFixed(1) + "%" : "–" }),
-          h("td", null, x.thumbnail ? h("a", { href: x.thumbnail, target: "_blank", rel: "noopener", text: "Preview" }) : h("span", { class: "note", text: x.id || "–" })),
-          h("td", null, h("button", { type: "button", class: "linkbtn", text: "Load HLS date", onclick: () => {
+          h("td", { text: x.cloud != null ? x.cloud.toFixed(1) + "%" : "–" }),
+          h("td", null, x.thumbnail ? h("a", { href: x.thumbnail, target: "_blank", rel: "noopener", text: "JPG" }) : "–"),
+          h("td", null, h("button", { type: "button", class: "linkbtn", text: "LOAD HLS", onclick: () => {
             st.sat.layerId = "hls"; st.sat.date = x.day; st.sat.on = true;
             renderSatellite(); applySatellite();
           } })))))))) :
-      h("p", { class: "note", text: "No Sentinel-2 scene catalogue yet. Run `yamuna scenes` to fetch recent low-cloud passes over Delhi." });
+      h("p", { class: "note", text: "No Sentinel-2 scene catalogue found. Run `yamuna scenes`." });
 
     fill(root,
-      h("h2", { text: "Open satellite imagery" }),
-      h("p", { class: "lede", text: "Switch the map basemap to Sentinel-2 10m Cloudless for crisp river & barrage detail, or overlay date-selectable NASA GIBS passes below." }),
-      h("div", { class: "field" }, sel, date, btn),
-      h("div", { class: "field" }, h("label", { class: "note", text: "Overlay opacity" }), op),
-      h("p", { id: "satstatus", class: "status", text: st.sat.on ? "Showing GIBS overlay for " + dayLabel(st.sat.date) + "." : "NASA GIBS time-series overlay is off." }),
+      h("h2", { text: "Orbital Imagery" }),
+      h("p", { class: "lede", text: "Toggle SENTINEL-2 10M in the top bar for crisp cloudless river & barrage detail, or overlay date-selectable NASA GIBS passes below." }),
+      h("div", { class: "chartbox" },
+        h("div", { class: "field", style: "margin-top:0" }, sel),
+        h("div", { class: "field" }, date, btn),
+        h("div", { class: "field", style: "margin-bottom:4px" }, h("span", { class: "micro", text: "OPACITY" }), op),
+        h("p", { id: "satstatus", class: "status", style: "margin:0", text: st.sat.on ? "ACTIVE: " + dayLabel(st.sat.date).toUpperCase() : "NASA GIBS TIME-SERIES OVERLAY OFF." })),
       scenesBlock,
-      h("h3", { text: "What this does not claim" }),
-      h("p", { class: "note", text: "No automated froth or water hyacinth classification is displayed. Published optical methods exist for floating vegetation, but nothing here is ground-truthed yet, so experimental indices remain offline in the pipeline." }));
+      h("h3", { text: "Optical Validation Discipline" }),
+      h("p", { class: "note", text: "Automated froth or water hyacinth detection is intentionally withheld from the public console until validated against ground truth. Experimental index helpers stay offline in pipeline/sources/satellite.py." }));
   }
 
   /* ---------- sources tab ---------- */
@@ -751,60 +800,92 @@
 
     const liveTable = liveGroups.length ? h("div", { id: "live-sensors", class: "chartbox" },
       h("div", { class: "chhead" },
-        h("b", { text: "Live CPCB RTWQMS Yamuna-basin sensors (" + liveGroups.length + " stations)" }),
-        h("a", { href: "https://rtwqmsdb1.cpcb.gov.in/", target: "_blank", rel: "noopener", text: "CPCB RTWQMS portal" })),
-      h("p", { class: "note", text: "Direct hourly telemetry from CPCB's public JSON feed (layer 10). Includes HR56 Mohana, Sonipat just 19 km upstream of Delhi and UT57 River Hindon. Delhi-stretch stations are not yet in this feed." }),
+        h("b", { text: "LIVE CPCB RTWQMS BASIN SENSORS (" + liveGroups.length + ")" }),
+        h("a", { href: "https://rtwqmsdb1.cpcb.gov.in/", target: "_blank", rel: "noopener", text: "CPCB PORTAL" })),
+      h("p", { class: "note", text: "Hourly telemetry from CPCB public JSON (layer 10), including HR56 Mohana/Sonipat 19 km upstream of Delhi and UT57 River Hindon. Delhi-stretch stations are not in this feed." }),
       h("div", { class: "tablewrap" }, h("table", null,
-        h("thead", null, h("tr", null, ["Station", "DO", "BOD", "COD", "pH", "NO3", "Updated (UTC)", "Map"].map((c) => h("th", { text: c })))),
+        h("thead", null, h("tr", null, ["Station", "DO", "BOD", "pH", "UTC", "Go"].map((c) => h("th", { text: c })))),
         h("tbody", null, liveGroups.map((g) => h("tr", null,
-          h("td", { text: g.station_no + " · " + g.station_name.replace(/ \(.*\)/, "") }),
-          h("td", { class: "num" + (g.params.do && g.params.do.value < STD.do ? " over" : ""), text: g.params.do ? g.params.do.value.toFixed(2) : "–" }),
-          h("td", { class: "num" + (g.params.bod && g.params.bod.value > STD.bod ? " over" : ""), text: g.params.bod ? g.params.bod.value.toFixed(2) : "–" }),
-          h("td", { class: "num", text: g.params.cod ? g.params.cod.value.toFixed(1) : "–" }),
-          h("td", { class: "num", text: g.params.ph ? g.params.ph.value.toFixed(2) : "–" }),
-          h("td", { class: "num", text: g.params.no3 ? g.params.no3.value.toFixed(2) : "–" }),
-          h("td", { class: "num", text: g.ts ? g.ts.slice(5, 16).replace("T", " ") : "–" }),
-          h("td", null, g.lat != null ? h("button", { type: "button", class: "linkbtn", text: "Fly", onclick: () => {
-            if (st.map) st.map.flyTo({ center: [g.lon, g.lat], zoom: 10.5, duration: 700 });
+          h("td", { text: g.station_no + " " + g.station_name.replace(/River Yamuna |Yamuna | \(.*\)/g, "").slice(0, 20) }),
+          h("td", { class: g.params.do && g.params.do.value < STD.do ? "over" : "", text: g.params.do ? g.params.do.value.toFixed(1) : "–" }),
+          h("td", { class: g.params.bod && g.params.bod.value > STD.bod ? "over" : "", text: g.params.bod ? g.params.bod.value.toFixed(1) : "–" }),
+          h("td", { text: g.params.ph ? g.params.ph.value.toFixed(1) : "–" }),
+          h("td", { text: g.ts ? g.ts.slice(11, 16) : "–" }),
+          h("td", null, g.lat != null ? h("button", { type: "button", class: "linkbtn", text: "FLY", onclick: () => {
+            if (st.map) st.map.flyTo({ center: [g.lon, g.lat], zoom: 10.6, padding: mapPadding(), duration: 700 });
           } }) : "–"))))))) : null;
 
     fill(root,
-      h("h2", { text: "Where every number comes from" }),
-      h("p", { class: "lede", text: "Every reading links to its public source and check level. Scanned DPCC PDFs go through visual verification into data/manual/ rather than trusting noisy OCR." }),
-      h("div", { class: "cards" }, st.sources.filter((x) => !(x.id in st.auto)).map((x) => h("div", { class: "card" },
-        h("div", { class: "nm" }, h("b", { text: x.name }), h("span", { class: "tag " + tagFor(x.status), text: x.status })),
-        h("div", { class: "note", text: x.publisher + (x.cadence ? " · " + x.cadence : "") }),
-        x.notes ? h("div", { class: "note", style: "margin-top:4px", text: x.notes }) : null,
-        h("div", { class: "cardfoot" },
-          h("span", { class: "note", text: x.readings + " reading" + (x.readings === 1 ? "" : "s") + " loaded" }),
-          x.url ? h("a", { href: x.url, target: "_blank", rel: "noopener", text: "Open source" }) : null)))),
-      h("h3", { text: "Automatic (real-time) monitoring: Second Sweep status" }),
+      h("h2", { text: "Provenance & Telemetry" }),
+      h("p", { class: "lede", text: "Every number links to its dated public source and check tier. Scanned DPCC PDFs are visually verified into data/manual/ rather than trusting noisy OCR." }),
       liveTable,
+      h("h3", { text: "Automatic Monitoring · Second Sweep Status" }),
       h("div", { class: "cards" }, auto.map(([id, x]) => h("div", { class: "card" },
-        h("div", { class: "nm" }, h("b", { text: x.name }), h("span", { class: "tag " + (x.connected ? "ok" : "ph"), text: x.state })),
-        h("div", { class: "note", text: x.publisher }),
+        h("div", { class: "nm" }, h("b", { text: x.name }), h("span", { class: "tag " + (x.connected ? "live" : "ph"), text: x.connected ? "LIVE" : "OFFLINE" })),
         h("div", { class: "note", style: "margin-top:4px", text: x.notes }),
         h("div", { class: "cardfoot" },
-          h("span", { class: "note", text: "Checked: " + (x.last_checked ? x.last_checked.slice(0, 10) : "never") }),
-          x.url ? h("a", { href: x.url, target: "_blank", rel: "noopener", text: "Portal" }) : null)))),
-      h("h3", { text: "Methodological caveats" }),
+          h("span", { class: "note mono", text: "CHK " + (x.last_checked ? x.last_checked.slice(0, 10) : "NEVER") }),
+          x.url ? h("a", { href: x.url, target: "_blank", rel: "noopener", text: "PORTAL" }) : null)))),
+      h("h3", { text: "Active & Seeded Registries" }),
+      h("div", { class: "cards" }, st.sources.filter((x) => !(x.id in st.auto)).map((x) => h("div", { class: "card" },
+        h("div", { class: "nm" }, h("b", { text: x.name }), h("span", { class: "tag " + tagFor(x.status), text: x.status })),
+        h("div", { class: "note", style: "margin-top:3px", text: x.publisher + (x.cadence ? " · " + x.cadence : "") }),
+        h("div", { class: "cardfoot" },
+          h("span", { class: "note mono", text: x.readings + " ROWS" }),
+          x.url ? h("a", { href: x.url, target: "_blank", rel: "noopener", text: "SOURCE" }) : null)))),
+      h("h3", { text: "Methodological Caveats" }),
       h("ul", { class: "facts" },
         h("li", { text: "Monthly grab samples at fixed Delhi points miss short-lived foam, ammonia, or industrial discharge spikes." }),
-        h("li", { text: "CPCB RTWQMS sensors report automated optical/electrochemical values (note occasional uncalibrated pH drift such as HR56 pH 2.29); values are displayed as published by CPCB." }),
-        h("li", { text: "River, drain, and STP footprints use OpenStreetMap (ODbL); city-level industrial cluster markers denote district centres, not factory gates." })),
-      h("p", { class: "note", text: "Pipeline built " + (st.meta.generated_at ? st.meta.generated_at.slice(0, 10) : "unknown") + " · " + (st.meta.needs_review || 0) + " rows awaiting review." }));
+        h("li", { text: "CPCB RTWQMS sensors publish automated probe readings directly (including occasional probe drift such as HR56 pH 2.29); values are shown verbatim." }),
+        h("li", { text: "River, drain, and STP footprints come from OpenStreetMap (ODbL); industrial cluster markers denote district centres." })),
+      h("p", { class: "note mono", text: "BUILD " + (st.meta.generated_at ? st.meta.generated_at.slice(0, 10) : "–") + " · REVIEW QUEUE " + (st.meta.needs_review || 0) }));
+  }
+
+  /* ---------- quick search jump ---------- */
+  function wireSearch() {
+    const inp = $("#quick-search");
+    const drop = $("#search-results");
+    if (!inp || !drop) return;
+
+    function buildIndex() {
+      const out = [];
+      for (const s of st.stations) if (s.lat != null) out.push({ name: s.name, kind: "LAB STATION", go: () => select(s.id, true) });
+      for (const g of liveSensorGroups()) if (g.lat != null) out.push({ name: g.station_no + " · " + g.station_name, kind: "LIVE CPCB", go: () => {
+        if (st.map) st.map.flyTo({ center: [g.lon, g.lat], zoom: 10.6, padding: mapPadding(), duration: 700 });
+        openDrawer(); setTab("sources");
+      } });
+      for (const x of st.structures.structures) if (x.lat != null) out.push({ name: x.name, kind: x.type.toUpperCase(), go: () => showStructure(x.id) });
+      return out;
+    }
+
+    const renderMatches = () => {
+      const q = inp.value.trim().toLowerCase();
+      if (!q) { drop.hidden = true; return; }
+      const hits = buildIndex().filter((item) => item.name.toLowerCase().includes(q) || item.kind.toLowerCase().includes(q)).slice(0, 8);
+      if (!hits.length) { drop.hidden = true; return; }
+      fill(drop, hits.map((hit) => h("button", { type: "button", onclick: () => { hit.go(); inp.value = ""; drop.hidden = true; } },
+        h("span", { text: hit.name }), h("small", { text: hit.kind }))));
+      drop.hidden = false;
+    };
+    inp.addEventListener("input", renderMatches);
+    inp.addEventListener("focus", renderMatches);
+    document.addEventListener("click", (e) => { if (!inp.contains(e.target) && !drop.contains(e.target)) drop.hidden = true; });
   }
 
   /* ---------- tabs & controls ---------- */
   function setTab(name) {
     document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
     document.querySelectorAll(".panel").forEach((p) => (p.hidden = p.id !== "tab-" + name));
+    const sc = $(".drawer-scroll");
+    if (sc) sc.scrollTop = 0;
   }
 
   function wireControls() {
     document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
+    $("#brand-reset").addEventListener("click", () => fitDelhi(true));
     $("#zoom-delhi").addEventListener("click", () => fitDelhi(true));
-    $("#zoom-all").addEventListener("click", () => fitAll(true));
+    $("#zoom-upper").addEventListener("click", () => fitUpper(true));
+    $("#zoom-basin").addEventListener("click", () => fitFullBasin(true));
 
     document.querySelectorAll("[data-base]").forEach((b) => b.addEventListener("click", () => {
       st.basemap = b.dataset.base;
@@ -821,22 +902,39 @@
     }));
 
     const msel = $("#month-sel");
-    allMonths().forEach((m) => msel.append(h("option", { value: m, text: monthLabel(m) })));
+    allMonths().forEach((m) => msel.append(h("option", { value: m, text: monthLabel(m).toUpperCase() })));
     msel.addEventListener("change", () => {
       st.month = msel.value;
       rebuildMarkers();
       renderStations();
     });
 
-    document.querySelectorAll(".layerbar button").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".lchip[data-layer]").forEach((b) => b.addEventListener("click", () => {
       const k = b.dataset.layer;
       st.overlays[k] = !st.overlays[k];
       b.setAttribute("aria-pressed", String(st.overlays[k]));
       syncOverlayVisibility();
     }));
+
+    // Collapsible HUD panels
+    const drawer = $("#context-drawer");
+    const tbtn = $("#toggle-drawer");
+    tbtn.addEventListener("click", () => {
+      const closed = drawer.classList.toggle("collapsed");
+      document.body.classList.toggle("drawer-closed", closed);
+      tbtn.setAttribute("aria-expanded", String(!closed));
+      tbtn.textContent = closed ? "◂ CONTEXT" : "CONTEXT ▸";
+    });
+    const rail = $("#left-rail");
+    const reopen = $("#rail-reopen");
+    $("#toggle-rail").addEventListener("click", () => { rail.classList.add("collapsed"); reopen.hidden = false; });
+    reopen.addEventListener("click", () => { rail.classList.remove("collapsed"); reopen.hidden = true; });
+
+    wireSearch();
   }
 
   async function main() {
+    startClock();
     try {
       const [stations, readings, structures, profile, sources, meta, flow, layers, auto, autoReadings, scenesDoc, riverGeo] = await Promise.all([
         load("stations.json"), load("readings.json"), load("structures.json"), load("river_profile.json"),
@@ -845,11 +943,11 @@
       ]);
       Object.assign(st, { stations, readings, structures, profile, sources, meta, flow, layers, auto, autoReadings, scenesDoc, riverGeo });
     } catch (e) {
-      $("#fresh").textContent = "Could not load data files (" + e.message + "). Serve web/ over HTTP (e.g., python -m http.server).";
+      $("#fresh").textContent = "DATA LOAD ERROR (" + e.message + ") · SERVE OVER HTTP";
       return;
     }
     wireControls();
-    renderFresh(); renderLegend(); renderStations(); renderRiver(); renderSatellite(); renderSources();
+    renderTelemetry(); renderLegend(); renderStations(); renderRiver(); renderSatellite(); renderSources();
     initMap();
   }
   main();
