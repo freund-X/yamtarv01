@@ -53,7 +53,10 @@ def load_seed() -> list[dict]:
 def _source_url(source_id: str) -> str | None:
     for s in load_sources():
         if s["id"] == source_id:
-            return s.get("url")
+            if s.get("url"):
+                return s["url"]
+            if s.get("index_urls"):
+                return s["index_urls"][0]
     return None
 
 
@@ -61,11 +64,16 @@ def load_parsed() -> tuple[list[dict], list[dict], list[dict]]:
     readings, review, flows = [], [], []
     for path in sorted((DATA / "parsed").glob("*/*.json")):
         doc = json.loads(path.read_text("utf-8"))
+        src_url = doc.get("source_url") or _source_url(doc["source_id"])
         if "error" in doc:
             review.append({"file": f"{doc['source_id']}/{doc['file']}", "problem": doc["error"]})
             continue
         if "bulletin" in doc:
-            flows.append({"source_id": doc["source_id"], "file": doc["file"], **doc["bulletin"]})
+            bul = {"source_id": doc["source_id"], "file": doc["file"], "verification": "parsed-ok",
+                   **doc["bulletin"]}
+            if src_url:
+                bul["source_url"] = src_url
+            flows.append(bul)
             continue
         for r in doc.get("rows", []):
             if not r.get("station_id") or not r.get("month"):
@@ -74,7 +82,8 @@ def load_parsed() -> tuple[list[dict], list[dict], list[dict]]:
                 continue
             ver = "needs-review" if r.get("needs_review") else "parsed-ok"
             readings.append(_reading(r["station_id"], r["month"], doc["source_id"], ver, "grab-sample",
-                                     r.get("values", {}), r.get("flags"), problems=r.get("problems")))
+                                     r.get("values", {}), r.get("flags"), source_url=src_url,
+                                     problems=r.get("problems")))
             if r.get("needs_review"):
                 review.append({"file": f"{doc['source_id']}/{doc['file']}", "station_id": r["station_id"],
                                "month": r["month"], "raw": r.get("raw"),
@@ -87,35 +96,56 @@ def load_manual() -> list[dict]:
     for path in sorted((DATA / "manual").glob("*.csv")):
         with path.open(newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
+                flags = {k: r.get(f"{k}_flag") for k in FIELDS if r.get(f"{k}_flag")}
                 out.append(_reading(r["station_id"], r["month"], r.get("source_id") or "manual", "human",
-                                    "grab-sample", r, {"do": r.get("do_flag")},
+                                    "grab-sample", r, flags,
                                     source_url=r.get("source_url") or None, note=r.get("note") or None))
     return out
 
 
+_PRIORITY = {"human": 4, "parsed-ok": 3, "two-reads": 2, "single-read": 1, "needs-review": 0}
+
+
 def merge(seed: list[dict], parsed: list[dict], manual: list[dict]) -> list[dict]:
-    """Same station, month and source: manual beats parsed beats seed. Different sources are kept."""
+    """Same station, month and source: manual beats parsed-ok beats seed; needs-review never overwrites a usable row."""
     merged: dict[tuple, dict] = {}
     for layer in (seed, parsed, manual):
         for r in layer:
-            merged[(r["station_id"], r["month"], r["source_id"])] = r
+            key = (r["station_id"], r["month"], r["source_id"])
+            prev = merged.get(key)
+            if prev is None or _PRIORITY.get(r["verification"], 1) >= _PRIORITY.get(prev["verification"], 1):
+                merged[key] = r
     return sorted(merged.values(), key=lambda r: (r["station_id"], r["month"], r["source_id"]))
+
+
+def merge_flows(seed_flows: list[dict], parsed_flows: list[dict]) -> list[dict]:
+    """Deduplicate flow bulletins by (date, source_id); parsed PDFs override seed excerpts."""
+    merged: dict[tuple, dict] = {}
+    for layer in (seed_flows, parsed_flows):
+        for f in layer:
+            key = (f.get("date"), f.get("source_id"))
+            merged[key] = f
+    return sorted(merged.values(), key=lambda f: (f.get("date") or "", f.get("source_id") or ""))
 
 
 def build() -> dict:
     WEB_DATA.mkdir(parents=True, exist_ok=True)
-    parsed, review, flows = load_parsed()
+    parsed, review, parsed_flows = load_parsed()
     readings = merge(load_seed(), parsed, load_manual())
+    seed_flows = []
     for path in sorted((DATA / "seed").glob("*.flow.json")):
-        flows += json.loads(path.read_text("utf-8"))
-    flows.sort(key=lambda f: f.get("date", ""))
+        seed_flows += json.loads(path.read_text("utf-8"))
+    flows = merge_flows(seed_flows, parsed_flows)
 
     for name in ("stations", "structures", "river_profile", "satellite_layers"):
         src = REPO / "data" / "curated" / f"{name}.json"
         if name == "satellite_layers" and (WEB_DATA / "satellite_layers.json").exists() \
-                and any(l.get("verified") for l in json.loads((WEB_DATA / "satellite_layers.json").read_text("utf-8"))):
+                and any(l.get("verified") for l in json.loads((WEB_DATA / "satellite_layers.json").read_text("utf-8"))) \
+                and not any(l.get("verified") for l in json.loads(src.read_text("utf-8"))):
             continue  # keep a capabilities-verified file written by `yamuna gibs`
         shutil.copyfile(src, WEB_DATA / f"{name}.json")
+    for geo in sorted((REPO / "data" / "curated").glob("*.geojson")):
+        shutil.copyfile(geo, WEB_DATA / geo.name)
 
     usable = [r for r in readings if r["verification"] != "needs-review"]
     latest = max((r["month"] for r in usable), default=None)

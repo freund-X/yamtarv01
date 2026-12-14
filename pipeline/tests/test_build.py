@@ -59,7 +59,56 @@ def test_bulletins_become_flow_records(tmp_repo):
     (tmp_repo / "data/parsed/delhi_ifc_bulletin").mkdir()
     (tmp_repo / "data/parsed/delhi_ifc_bulletin/b.json").write_text(json.dumps({
         "source_id": "delhi_ifc_bulletin", "file": "b.pdf",
+        "source_url": "https://ifc.delhi.gov.in/20082025.pdf",
         "bulletin": {"date": "2025-08-20", "hathnikund_cusecs": 29698}}))
     B.build()
     flow = json.loads((tmp_repo / "web/data/flow.json").read_text())
     assert flow[0]["hathnikund_cusecs"] == 29698
+    assert flow[0]["source_url"] == "https://ifc.delhi.gov.in/20082025.pdf"
+
+
+def test_needs_review_parsed_row_does_not_clobber_seed(tmp_repo):
+    write_csv(tmp_repo / "data/seed/s.csv", [dict(station_id="palla", month="2025-01", do="6.0", do_flag="",
+              ph="7.2", bod="3.0", fc="950", verification="two-reads", source_id="x")])
+    (tmp_repo / "data/parsed/cpcb_nwmp_monthly/a.json").write_text(json.dumps({
+        "source_id": "x", "file": "a.pdf", "source_url": "https://example.org/a.pdf",
+        "rows": [{"station_id": "palla", "month": "2025-01", "values": {}, "flags": {},
+                  "needs_review": True, "problems": ["truncated"], "raw": "1 1120 PALLA"}]}))
+    meta = B.build()
+    readings = json.loads((tmp_repo / "web/data/readings.json").read_text())
+    assert len(readings) == 1
+    assert readings[0]["bod"] == 3.0 and readings[0]["verification"] == "two-reads"
+    assert meta["needs_review"] == 1
+
+
+def test_flow_deduplication_prefers_parsed_over_seed(tmp_repo):
+    (tmp_repo / "data/seed/f.flow.json").write_text(json.dumps([
+        {"date": "2025-08-20", "hathnikund_cusecs": 29000, "source_id": "delhi_ifc_bulletin", "verification": "excerpt"}
+    ]))
+    (tmp_repo / "data/parsed/delhi_ifc_bulletin").mkdir()
+    (tmp_repo / "data/parsed/delhi_ifc_bulletin/2025-08-20.json").write_text(json.dumps({
+        "source_id": "delhi_ifc_bulletin", "file": "2025-08-20.pdf",
+        "source_url": "https://ifc.delhi.gov.in/20082025.pdf",
+        "bulletin": {"date": "2025-08-20", "hathnikund_cusecs": 29698, "orb_gauge_m": 204.59}}))
+    B.build()
+    flow = json.loads((tmp_repo / "web/data/flow.json").read_text())
+    assert len(flow) == 1
+    assert flow[0]["hathnikund_cusecs"] == 29698 and flow[0]["verification"] == "parsed-ok"
+
+
+def test_source_url_and_extra_manual_fields_preserved(tmp_repo):
+    (tmp_repo / "data/parsed/cpcb_nwmp_monthly/a.json").write_text(json.dumps({
+        "source_id": "cpcb_nwmp_monthly", "file": "a.pdf", "source_url": "https://cpcb.nic.in/a.pdf",
+        "rows": [{"station_id": "palla", "month": "2025-02", "values": {"bod": 4.0}, "flags": {},
+                  "needs_review": False, "raw": "r"}]}))
+    write_csv(tmp_repo / "data/manual/m.csv", [dict(
+        station_id="nizamuddin", month="2025-02", do="0.3", do_flag="BDL", ph="7.3", bod="40",
+        cod="120", cond="1100", fc="540000", tc="1600000", tc_flag="gt",
+        source_id="dpcc_river_monthly", source_url="https://dpcc.delhi.gov.in/r.pdf",
+        verified_by="me", note="verified")])
+    B.build()
+    readings = {r["station_id"]: r for r in json.loads((tmp_repo / "web/data/readings.json").read_text())}
+    assert readings["palla"]["source_url"] == "https://cpcb.nic.in/a.pdf"
+    assert readings["nizamuddin"]["cond"] == 1100.0
+    assert readings["nizamuddin"]["tc"] == 1600000.0
+    assert readings["nizamuddin"]["flags"] == {"do": "BDL", "tc": "gt"}

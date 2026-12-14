@@ -55,6 +55,8 @@ def fetch_all(only: str | None = None, start: date | None = None, end: date | No
         kind = src.get("kind")
         if kind == "index_pdfs":
             recs += fetch_index_pdfs(src)
+            if src.get("urls"):
+                recs += fetch_known_urls(src)
         elif kind == "known_urls":
             recs += fetch_known_urls(src)
         elif kind == "dated_pdfs":

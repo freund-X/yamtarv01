@@ -57,17 +57,25 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "gibs":
         from .sources import satellite
         found = satellite.check_gibs()
-        cfg = json.loads((WEB_DATA / "satellite_layers.json").read_text("utf-8"))
+        curated_path = DATA / "curated" / "satellite_layers.json"
+        cfg = json.loads(curated_path.read_text("utf-8"))
         for layer in cfg:
-            hit = next(x for x in found if x["gibs_layer"] == layer["gibs_layer"])
-            layer["verified"] = bool(hit["formats"])
-            if hit["formats"]:
+            hit = next((x for x in found if x["gibs_layer"] == layer["gibs_layer"]), None)
+            layer["verified"] = bool(hit and hit["formats"])
+            if hit and hit["formats"]:
                 layer["ext"] = "png" if "image/png" in hit["formats"] else "jpg"
                 tms = [t for t in hit["tile_matrix_sets"] if t and t.startswith("GoogleMapsCompatible")]
                 layer["tile_matrix_set"] = tms[0] if tms else layer["tile_matrix_set"]
-                layer["maxzoom"] = int(layer["tile_matrix_set"].rsplit("Level", 1)[-1])
+                if "Level" in layer["tile_matrix_set"]:
+                    tail = layer["tile_matrix_set"].rsplit("Level", 1)[-1]
+                    if tail.isdigit():
+                        layer["maxzoom"] = int(tail)
+                layer.pop("note", None)
             print(f"{layer['gibs_layer']}: {'ok' if layer['verified'] else 'NOT FOUND'}")
-        (WEB_DATA / "satellite_layers.json").write_text(json.dumps(cfg, indent=2), "utf-8")
+        rendered = json.dumps(cfg, indent=2) + "\n"
+        curated_path.write_text(rendered, "utf-8")
+        WEB_DATA.mkdir(parents=True, exist_ok=True)
+        (WEB_DATA / "satellite_layers.json").write_text(rendered, "utf-8")
     elif a.cmd == "all":
         from .fetch import fetch_all
         from .parse import parse_all
