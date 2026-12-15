@@ -255,6 +255,108 @@
           "url": "https://dpcc.delhi.gov.in/"
         }
       ]
+    },
+    {
+      "id": "stp_keshopur",
+      "type": "stp",
+      "name": "Keshopur STP (New Phase I · 12 MGD)",
+      "lat": 28.651797,
+      "lon": 77.081848,
+      "approx": false,
+      "coords_source": "OpenStreetMap way/262627564 (Delhi Jal Board wastewater_plant, Keshopur, West Delhi)",
+      "summary": "West Delhi treatment complex along the Najafgarh Drain corridor; New Phase I (12 MGD / ~55 MLD) failed DPCC Sep 2026 norms.",
+      "facts": [
+        {
+          "text": "DPCC Sep 2026 sheet (sampled 14 Sep 2026): Keshopur New Phase I outlet recorded BOD 14 mg/L, TSS 28 mg/L, and faecal coliform 260 MPN/100ml, failing 10/10/230 norms.",
+          "source_title": "DPCC Monthly STP Analysis Report (Sep 2026, p. 23)",
+          "url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/stp_report_sep_2026_0001.pdf#page=23"
+        }
+      ]
+    },
+    {
+      "id": "stp_chilla",
+      "type": "stp",
+      "name": "Chilla STP (9 MGD)",
+      "lat": 28.599906,
+      "lon": 77.324833,
+      "approx": true,
+      "coords_source": "OpenStreetMap way/283886303 locality centroid (Chilla / Dallupura, East Delhi); exact plant parcel not yet tagged in OSM",
+      "summary": "East Delhi 9 MGD (~41 MLD) sewage treatment plant near Chilla / Kondli corridor; compliant in DPCC Sep 2026 audit.",
+      "facts": [
+        {
+          "text": "DPCC Sep 2026 sheet (sampled 14 Sep 2026): Chilla 9 MGD outlet recorded BOD 5 mg/L, TSS 8 mg/L, and faecal coliform 120 MPN/100ml — meeting all standards.",
+          "source_title": "DPCC Monthly STP Analysis Report (Sep 2026, p. 19)",
+          "url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/stp_report_sep_2026_0001.pdf#page=19"
+        }
+      ]
+    },
+    {
+      "id": "stp_vasant_kunj",
+      "type": "stp",
+      "name": "Vasant Kunj STP (Phases I & II · 5.2 MGD)",
+      "lat": 28.523667,
+      "lon": 77.146077,
+      "approx": false,
+      "coords_source": "OpenStreetMap way/533569863 (wastewater_plant, Vasant Kunj, South Delhi)",
+      "summary": "South-West Delhi two-phase plant (2.2 + 3 MGD / ~24 MLD): Phase I under rehabilitation and Phase II non-compliant in Sep 2026.",
+      "facts": [
+        {
+          "text": "DPCC Sep 2026 sheet (sampled 17 Sep 2026): Phase I (2.2 MGD) was under rehabilitation; Phase II (3 MGD) failed with outlet BOD 25 mg/L, TSS 46 mg/L, and faecal coliform 8,100 MPN/100ml.",
+          "source_title": "DPCC Monthly STP Analysis Report (Sep 2026, p. 27)",
+          "url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/stp_report_sep_2026_0001.pdf#page=27"
+        }
+      ]
+    },
+    {
+      "id": "stp_mehrauli",
+      "type": "stp",
+      "name": "Mehrauli STP (5 MGD)",
+      "lat": 28.52452,
+      "lon": 77.167086,
+      "approx": false,
+      "coords_source": "OpenStreetMap way/190333719 (wastewater_plant, Bhagwan Mahavir Marg, Mehrauli, South Delhi)",
+      "summary": "South Delhi 5 MGD (~23 MLD) treatment plant failing BOD, TSS, COD, and faecal coliform norms in DPCC Sep 2026 audit.",
+      "facts": [
+        {
+          "text": "DPCC Sep 2026 sheet (sampled 17 Sep 2026): Mehrauli outlet recorded BOD 26 mg/L, TSS 36 mg/L, and faecal coliform 11,000 MPN/100ml.",
+          "source_title": "DPCC Monthly STP Analysis Report (Sep 2026, p. 29)",
+          "url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/stp_report_sep_2026_0001.pdf#page=29"
+        }
+      ]
+    },
+    {
+      "id": "stp_ghitorni",
+      "type": "stp",
+      "name": "Ghitorni STP (5 MGD)",
+      "lat": 28.493121,
+      "lon": 77.142487,
+      "approx": true,
+      "coords_source": "OpenStreetMap node/312921627 locality centroid (Ghitorni, South Delhi); exact plant parcel not yet tagged in OSM",
+      "summary": "South Delhi 5 MGD (~23 MLD) treatment plant failing effluent norms with a non-operational online sensor (OLMS) in Sep 2026.",
+      "facts": [
+        {
+          "text": "DPCC Sep 2026 sheet (sampled 17 Sep 2026): Ghitorni outlet recorded BOD 24 mg/L, TSS 43 mg/L, and faecal coliform 17,000 MPN/100ml; OLMS was non-operational.",
+          "source_title": "DPCC Monthly STP Analysis Report (Sep 2026, p. 28)",
+          "url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/stp_report_sep_2026_0001.pdf#page=28"
+        }
+      ]
+    },
+    {
+      "id": "stp_molar_band",
+      "type": "stp",
+      "name": "Molar Band Mini STP (0.66 MGD)",
+      "lat": 28.501114,
+      "lon": 77.314171,
+      "approx": true,
+      "coords_source": "OpenStreetMap way/1086784892 locality centroid (Molarband, Badarpur, South-East Delhi); exact plant parcel not yet tagged in OSM",
+      "summary": "South-East Delhi 0.66 MGD (~3 MLD) localized treatment unit near Badarpur; under rehabilitation during DPCC Sep 2026 sampling.",
+      "facts": [
+        {
+          "text": "DPCC Sep 2026 sheet (17 Sep 2026): No sample could be collected because the 0.66 MGD mini STP was under rehabilitation.",
+          "source_title": "DPCC Monthly STP Analysis Report (Sep 2026, p. 30)",
+          "url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/stp_report_sep_2026_0001.pdf#page=30"
+        }
+      ]
     }
   ],
   "loads": [

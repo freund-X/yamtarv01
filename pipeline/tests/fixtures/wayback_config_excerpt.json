@@ -1,0 +1,26 @@
+{
+  "63116": {
+    "itemID": "73f0f8f7c4a54695b30b32337ef40001",
+    "itemTitle": "World Imagery (Wayback 2026-09-24)",
+    "itemURL": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/63116/{level}/{row}/{col}",
+    "metadataLayerUrl": "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r12/MapServer",
+    "layerIdentifier": "WB_2026_R12"
+  },
+  "64001": {
+    "itemID": "456a789b123c456d789e0123456789ab",
+    "itemTitle": "World Imagery (Wayback 2026-02-26)",
+    "itemURL": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/{level}/{row}/{col}",
+    "metadataLayerUrl": "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r02/MapServer",
+    "layerIdentifier": "WB_2026_R02"
+  },
+  "52304": {
+    "itemID": "999a789b123c456d789e0123456789cd",
+    "itemTitle": "World Imagery (Wayback 2025-09-04)",
+    "itemURL": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/52304/{level}/{row}/{col}",
+    "metadataLayerUrl": "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2025_r11/MapServer",
+    "layerIdentifier": "WB_2025_R11"
+  },
+  "bad_key": {
+    "itemTitle": "World Imagery (Wayback 2020-01-01)"
+  }
+}

@@ -12,7 +12,7 @@ sources:
     seed: data/seed/lok_sabha_2025_nwmp.csv
     cadence: one-off
     status: seeded
-    notes: Clean HTML table. Values were read twice; Palla Jun and all Asgarpur rows were read once.
+    notes: Clean HTML table (Lok Sabha US Q1949, PRID 2150744). All 23 rows verified twice against live PIB table (remaining 7 rows double-checked 2026-12-15).
 
   - id: cpcb_nwmp_monthly
     name: CPCB monthly Yamuna tables for Delhi (NGT Monitoring Committee)
@@ -35,13 +35,19 @@ sources:
       - https://dpcc.delhi.gov.in/dpcc/analysis-reports?field_months_value=All&field_years_value=All&field_analysis_name_target_id=481&page=0
     link_pattern: 'analysis-report/[^"\s]*yamuna[^"\s]*\.pdf'
     urls:
+      - https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_january_2026.pdf
+      - https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_fabruary_2026.pdf
       - https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_march-26%29_1%29.pdf
+      - https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/analysis_report_of_river_yamuna_april-26%29_0001.pdf
+      - https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_may-26%29_0001.pdf
       - https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_analysis_results_june-2026%29_0001.pdf
+      - https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/yamuna_analysis_report_july-26%29_0001.pdf
+      - https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_analysis_report_aug-2026%29_0001.pdf
       - https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/analysis_report_river_yamuna_sep-2026_0001.pdf
     parser: dpcc_river
     cadence: monthly, often late
     status: active
-    notes: Crawls the live DPCC River Yamuna analysis reports index (discovered 2026-12-14). Scanned PDFs with poor OCR; visually verified rows (Mar, Jun, Sep 2026) live in data/manual/.
+    notes: Crawls the live DPCC River Yamuna analysis reports index (discovered 2026-12-14). Scanned PDFs with poor OCR; all 9 published 2026 monthly sheets (Jan–Sep 2026) visually verified into data/manual/.
 
   - id: dpcc_drains_monthly
     name: DPCC monthly wastewater quality status of 22 Delhi drains
@@ -108,7 +114,7 @@ sources:
     discover_from:
       - https://indiawris.gov.in/wris/
     status: placeholder
-    notes: "Checked 2026-12-14: host returned network-error from probe; candidate for upstream Hathnikund flow and UP quality."
+    notes: "Browser check 2026-12-15: https://indiawris.gov.in/wris/ timed out with net::ERR_CONNECTION_TIMED_OUT on two attempts (20s/30s); also returned network-error from CLI probe on 2026-12-14. Remains unconnected placeholder."
 
   - id: nasa_gibs
     name: NASA GIBS satellite imagery tiles
@@ -124,4 +130,12 @@ sources:
     url: https://earth-search.aws.element84.com/v1
     kind: stac
     status: active
-    notes: The `yamuna scenes` command lists recent low-cloud scenes over the Delhi stretch.
+    notes: The `yamuna scenes` and `yamuna chips` commands list low-cloud passes and crop 10 m Delhi hotspot WebP chips.
+
+  - id: esri_wayback
+    name: Esri World Imagery Wayback (sub-meter historical archive)
+    publisher: Esri, Maxar, Earthstar Geographics, GIS User Community
+    url: https://livingatlas.arcgis.com/wayback/
+    kind: browser
+    status: browser
+    notes: Keyless WMTS tile archive streamed directly in the browser with attribution (never rehosted). `yamuna wayback` indexes releases with local updates over Delhi into web/data/wayback.json.

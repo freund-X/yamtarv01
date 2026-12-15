@@ -1,0 +1,35 @@
+[
+  {
+    "id": "wazirabad_najafgarh",
+    "name": "Wazirabad Barrage → Najafgarh Confluence",
+    "short_name": "Wazirabad / Najafgarh",
+    "bbox": [77.218, 28.688, 77.252, 28.724],
+    "stations": ["wazirabad", "isbt"],
+    "focus_camera": {"center": [77.234, 28.706], "zoom": 13.8, "pitch": 45, "bearing": 145},
+    "why": "Shows the 600 m color/turbidity cliff where impounded river water meets the Najafgarh Drain outfall.",
+    "coords_source": "Derived from DPCC Mar/Jun/Sep 2026 station coordinates (Wazirabad, ISBT) and OSM Najafgarh confluence",
+    "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/analysis_report_river_yamuna_sep-2026_0001.pdf"
+  },
+  {
+    "id": "ito_nizamuddin",
+    "name": "ITO Barrage → Nizamuddin Stretch",
+    "short_name": "ITO / Nizamuddin",
+    "bbox": [77.242, 28.584, 77.282, 28.634],
+    "stations": ["ito", "nizamuddin"],
+    "focus_camera": {"center": [77.262, 28.610], "zoom": 13.4, "pitch": 45, "bearing": 150},
+    "why": "Central Delhi anoxic reach receiving Power House, SEN Nursing Home, Drain 12A/14, and Barapulla outflows.",
+    "coords_source": "Derived from DPCC Mar/Jun/Sep 2026 station coordinates (ITO, Nizamuddin)",
+    "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/analysis_report_river_yamuna_sep-2026_0001.pdf"
+  },
+  {
+    "id": "okhla_kalindi_kunj",
+    "name": "Okhla Barrage → Kalindi Kunj & Shahdara Outfall",
+    "short_name": "Okhla / Kalindi Kunj",
+    "bbox": [77.294, 28.526, 77.334, 28.562],
+    "stations": ["okhla_barrage", "asgarpur"],
+    "focus_camera": {"center": [77.313, 28.545], "zoom": 13.8, "pitch": 48, "bearing": 125},
+    "why": "Recurring toxic foam hotspot below Okhla spillway plus East-bank Shahdara Drain plume.",
+    "coords_source": "Derived from DPCC Mar/Jun/Sep 2026 Okhla Barrage coordinates and OSM Shahdara outfall",
+    "source_url": "https://theprint.in/india/untreated-sewage-detergents-behind-recurring-toxic-froth-in-yamuna-govt-tells-rs/2874343"
+  }
+]

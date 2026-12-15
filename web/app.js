@@ -20,6 +20,9 @@
   }
   function fill(root, ...kids) {
     root.replaceChildren(...kids.flat(2).filter((k) => k != null && k !== false));
+    if (root && root.closest && root.closest("#context-drawer")) {
+      decorateExpandableFrames(root);
+    }
   }
   const svgNS = "http://www.w3.org/2000/svg";
   function s(tag, attrs, text) {
@@ -44,6 +47,7 @@
   const COLORS = ["#5a6970", "#4fd8ff", "#ffb547", "#ff7a3d", "#ff3b3b"];
   const STP_CAPACITY_MLD = {
     stp_okhla: 564, stp_kondli: 410, stp_rithala: 364, stp_coronation_pillar: 318, stp_yamuna_vihar: 227,
+    stp_keshopur: 55, stp_chilla: 41, stp_vasant_kunj: 24, stp_mehrauli: 23, stp_ghitorni: 23, stp_molar_band: 3,
   };
 
   const METRICS = {
@@ -97,18 +101,23 @@
 
   const st = {
     stations: [], readings: [], structures: null, profile: null, sources: [], meta: {}, flow: [],
-    auto: {}, autoReadings: [], layers: [], scenesDoc: null, riverGeo: null, gaps: null,
+    auto: {}, autoReadings: [], layers: [], scenesDoc: null, chipsDoc: null, waybackDoc: null, visualEvidence: null, hotspots: [], riverGeo: null, gaps: null,
     map: null, mapLoaded: false, dataLoaded: false, vectorLoaded: false, terrainActive: false,
     stationMarkers: {}, structMarkers: [],
     selected: null, metric: "bod", month: "latest", basemap: "esri",
     is3d: true, orbitOn: false, cleanMode: false, gapsMode: false,
+    citizenMode: "health", seasonMonth: "2026-09", seasonHotspot: "okhla_kalindi_kunj", seasonDrape: true,
     overlays: { live: true, drains: true, stps: true, structures: true, pillars: true, flow: true, buildings: true, blindspot: false, gapDrains: false },
     structFilter: "all", gapDrainFilter: "all", highlightGapId: null,
+    drawerSize: "normal", drawerPx: 416, expandedFrameKey: null,
     sat: { on: false, opacity: 0.85 },
     story: { active: false, playing: false, index: 0, startedAt: 0, durationMs: 10500, raf: 0, chapters: [] },
     flowAnim: { raf: 0, paths: [], particles: [], lastTs: 0 },
     orbitRaf: 0, orbitLastTs: 0, timePlayTimer: 0,
   };
+  let optical = null;
+  let wayback = null;
+  let evidence = null;
 
   const monthLabel = (m) => {
     if (!m) return "NO DATE";
@@ -383,13 +392,43 @@
     st.flowAnim.raf = requestAnimationFrame(step);
   }
 
-  /* ---------- live UTC clock, freshness, hero KPIs & telemetry strip ---------- */
-  function startClock() {
-    const el = $("#utc-clock");
-    if (!el) return;
-    const tick = () => { el.textContent = "UTC " + new Date().toISOString().slice(11, 19); };
-    tick();
-    setInterval(tick, 1000);
+  /* ---------- plain-language citizen verdicts, freshness & hero KPIs ---------- */
+  function citizenVerdict(r) {
+    if (!r) return { badge: "No recent reading", detail: "No verified lab reading for this period.", cls: "ph" };
+    const doFlag = r.flags && r.flags.do;
+    const anoxic = doFlag === "NIL" || doFlag === "BDL" || (r.do != null && r.do < 1);
+    const bodMult = r.bod != null && r.bod > STD.bod ? (r.bod / STD.bod) : null;
+    const fcMult = r.fc != null && r.fc > STD.fc ? Math.round(r.fc / STD.fc) : null;
+    const multTxt = bodMult != null ? (bodMult >= 10 ? Math.round(bodMult) : bodMult.toFixed(1).replace(/\.0$/, "")) + "× over bathing limit" : "Within bathing limit";
+
+    if (anoxic) {
+      return {
+        badge: "Dead — 0 oxygen" + (bodMult ? " · " + multTxt : ""),
+        detail: "Fish cannot survive here" + (fcMult ? " · " + fcMult + "× over safe sewage bacteria limit" : "") + ".",
+        cls: "fail",
+      };
+    }
+    if (bodMult && bodMult > 3) {
+      return {
+        badge: "Severely polluted · " + multTxt,
+        detail: (r.do != null && r.do < STD.do ? "Low oxygen (" + fmt(r.do) + " mg/L)" : "Unfit for bathing") +
+          (fcMult ? " · " + fcMult + "× over sewage bacteria limit" : "") + ".",
+        cls: "fail",
+      };
+    }
+    if (bodMult || (r.do != null && r.do < STD.do) || fcMult) {
+      return {
+        badge: "Stressed · " + multTxt,
+        detail: (r.do != null ? "Oxygen " + fmt(r.do) + " mg/L" : "Below healthy norm") +
+          (fcMult ? " · " + fcMult + "× over bacteria limit" : "") + ".",
+        cls: "rev",
+      };
+    }
+    return {
+      badge: "Near safe bathing norm",
+      detail: "Oxygen " + fmt(r.do, doFlag) + " mg/L · Within legal BOD limit (≤ 3 mg/L).",
+      cls: "ok",
+    };
   }
 
   function readingForMonth(id, month) {
@@ -401,7 +440,6 @@
     const palla = activeReading("palla");
     const okhla = activeReading("okhla_barrage");
     const asg = activeReading("asgarpur");
-    const isbt = activeReading("isbt");
     const junOkhla = readingForMonth("okhla_barrage", "2026-06");
     const sepOkhla = readingForMonth("okhla_barrage", "2026-09");
     const activeMo = st.month === "latest" ? st.meta.latest_usable_month : st.month;
@@ -409,51 +447,40 @@
 
     const lede = $("#hero-lede");
     if (lede && palla && okhla) {
-      if (activeMo === "2026-09" && junOkhla && sepOkhla && asg) {
+      if (junOkhla && sepOkhla && asg) {
         lede.textContent =
-          "In dry Jun 2026, Okhla hit BOD " + fmt(junOkhla.bod) + " mg/L (DO NIL). Monsoon flows (Sep 2026) dilute Okhla to " +
-          fmt(sepOkhla.bod) + " mg/L — yet 15/22 drains still exceed norms and Asgarpur below Shahdara Drain crashes to DO " +
-          fmt(asg.do, asg.flags && asg.flags.do) + ".";
+          "In dry June 2026, Okhla hit 16× the legal bathing limit with 0 oxygen (fish cannot survive). Monsoon water (Sep 2026) cuts Okhla pollution ~5× — yet 15 of 22 drains still fail norms and Asgarpur downstream remains at 0 oxygen.";
       } else {
+        const v = citizenVerdict(okhla);
         lede.textContent =
-          "At Palla, the Yamuna enters Delhi near bathing norms (BOD " + fmt(palla.bod) + " mg/L, DO " + fmt(palla.do, palla.flags && palla.flags.do) +
-          " mg/L). Below Wazirabad Barrage, Najafgarh Drain flips the river anoxic — BOD hits " + fmt(okhla.bod) +
-          " mg/L and oxygen drops to " + fmt(okhla.do, okhla.flags && okhla.flags.do) + " at Okhla (" + (activeMo ? monthLabel(activeMo) : "latest") + " DPCC).";
+          "At Palla, the Yamuna enters Delhi near bathing norms. Just 600 m below Wazirabad Barrage, raw drain sewage flips the river toxic — Okhla is " +
+          v.badge.toLowerCase() + " (" + (activeMo ? monthLabel(activeMo) : "latest") + " DPCC lab).";
       }
     }
     const kpi = $("#hero-kpi");
     if (kpi) {
       const box = (cls, lbl, val, sub) => h("div", { class: "hkpi " + cls }, h("small", { text: lbl }), h("b", { text: val }), h("span", { text: sub }));
-      const worst = okhla || isbt;
-      const okhlaBad = worst && (worst.bod > 15 || (worst.flags && worst.flags.do === "NIL"));
+      const dryMult = junOkhla && junOkhla.bod ? Math.round(junOkhla.bod / STD.bod) + "× over limit" : "Toxic";
+      const sepMult = sepOkhla && sepOkhla.bod ? (sepOkhla.bod / STD.bod).toFixed(1).replace(/\.0$/, "") + "× over limit" : "Polluted";
       fill(kpi,
-        box("good", "PALLA ENTRY", palla ? fmt(palla.bod) + " mg/L" : "–", "DO " + (palla ? fmt(palla.do, palla.flags && palla.flags.do) : "–") + " · NORM ≤ 3"),
-        box(okhlaBad ? "bad" : "alert", "OKHLA (" + (activeMo ? monthLabel(activeMo).toUpperCase() : "LATEST") + ")", worst ? fmt(worst.bod) + " mg/L" : "–",
-          "DO " + (worst ? fmt(worst.do, worst.flags && worst.flags.do) : "–") + (junOkhla && activeMo === "2026-09" ? " · DRY " + fmt(junOkhla.bod) : "")),
-        box("alert", "DELHI LIVE SENSORS", "0 / " + liveCount, "CPCB FEED BLIND SPOT"));
+        box("good", "ENTERING DELHI (PALLA)", "Near Safe", "BOD " + (palla ? fmt(palla.bod) : "–") + " · O₂ " + (palla ? fmt(palla.do, palla.flags && palla.flags.do) : "–") + " mg/L"),
+        box("bad", "OKHLA BARRAGE", activeMo === "2026-06" ? dryMult : sepMult,
+          activeMo === "2026-06" ? "0 oxygen · Dry Jun '26" : "Dry Jun: " + dryMult + " · Asgarpur 0 O₂"),
+        box("alert", "LIVE DELHI SENSORS", "0 of " + liveCount, "No public real-time feed in Delhi"));
     }
   }
 
   function renderTelemetry() {
     const m = st.meta.latest_usable_month;
     const liveGroups = liveSensorGroups();
-    const liveTs = liveGroups.map((g) => g.ts).filter(Boolean).sort().pop();
-    const pill = $("#live-pill-txt");
-    if (pill) {
-      pill.textContent = liveGroups.length
-        ? liveGroups.length + " LIVE · LAB " + (m ? monthLabel(m).toUpperCase() : "N/A")
-        : "LAB " + (m ? monthLabel(m).toUpperCase() : "NO DATA");
-    }
     const fresh = $("#fresh");
     if (fresh) {
       if (!m) {
-        fresh.textContent = "DELHI LAB NOT LIVE · NO VERIFIED READINGS";
+        fresh.textContent = "Delhi lab data not live · No verified readings";
       } else {
-        const [y, mo] = m.split("-").map(Number);
-        const now = new Date();
-        const months = Math.max(0, (now.getUTCFullYear() - y) * 12 + (now.getUTCMonth() + 1 - mo));
-        fresh.textContent = "DELHI LAB: " + monthLabel(m).toUpperCase() + " (" + months + "M LAG, NOT LIVE) · CPCB BASIN TELEMETRY: " +
-          (liveTs ? dayLabel(liveTs.slice(0, 10)).toUpperCase() : "OFFLINE");
+        fresh.textContent =
+          "Delhi lab data: " + monthLabel(m) + " (monthly PDFs, not live) · " +
+          liveGroups.length + " live CPCB basin sensors (0 inside Delhi)";
       }
     }
     const cl = $("#cnt-live"); if (cl) cl.textContent = String(liveGroups.length);
@@ -650,8 +677,8 @@
     const desk = window.innerWidth >= 960;
     const drawerOpen = desk && !document.body.classList.contains("drawer-closed") && !st.cleanMode;
     const railOpen = desk && !$("#left-rail").classList.contains("collapsed") && !st.cleanMode;
-    let left = railOpen ? 236 : 36;
-    let right = drawerOpen ? 436 : 36;
+    let left = railOpen ? ($("#left-rail").classList.contains("rail-expanded") ? 340 : 236) : 36;
+    let right = drawerOpen ? Math.min(Math.round(w * 0.65), (st.drawerPx || 416) + 20) : 36;
     const maxHoriz = Math.floor(w * 0.68);
     if (left + right > maxHoriz) {
       const scale = maxHoriz / (left + right);
@@ -753,6 +780,7 @@
 
     st.map.on("error", (e) => {
       if (e && e.sourceId === "sat") satStatus("NASA GIBS tiles unavailable for this date. Try an earlier pass.", true);
+      if (e && e.sourceId === "wayback-sat" && wayback) wayback.setStatus("Esri Wayback tiles unavailable right now. Try another release.", true);
     });
   }
 
@@ -922,6 +950,8 @@
       fitDelhi(false);
     }
     if (st.sat.pending) applySatellite();
+    if (optical && optical.isPending()) optical.applyChipLayer();
+    if (wayback && wayback.isPending()) wayback.applyWaybackLayer();
   }
 
   function rebuildMarkers() {
@@ -1087,6 +1117,7 @@
     const asg = activeReading("asgarpur");
     const liveGroups = liveSensorGroups();
     const thumb = latestSceneThumb();
+    const okhlaChip = optical ? optical.bestChipForHotspot("okhla_kalindi_kunj") : null;
     const okhlaStruct = st.structures.structures.find((x) => x.id === "okhla_barrage_struct");
     const njStruct = st.structures.structures.find((x) => x.id === "najafgarh_outfall");
     const mStr = st.meta.latest_usable_month ? monthLabel(st.meta.latest_usable_month) : "latest";
@@ -1163,9 +1194,11 @@
         ],
         source: { title: "Rajya Sabha / CPCB Froth Reply", url: okhlaStruct && okhlaStruct.facts[0] ? okhlaStruct.facts[0].url : "https://theprint.in/" },
         evidence: {
-          title: "GEOLOCATED EVIDENCE // KALINDI KUNJ",
-          img: thumb ? thumb.thumbnail : null,
-          body: "CPCB monitored froth 2022–2024; Rajya Sabha reply confirms sudden barrage fall agitates detergent surfactants.",
+          title: okhlaChip ? "10 M SENTINEL-2 // " + dayLabel(okhlaChip.date).toUpperCase() : "GEOLOCATED EVIDENCE // KALINDI KUNJ",
+          img: okhlaChip ? okhlaChip.url : (thumb ? thumb.thumbnail : null),
+          body: okhlaChip
+            ? "10 m Sentinel-2 L2A pass (" + okhlaChip.local_cloud_pct.toFixed(1) + "% local cloud) over Okhla Barrage & Shahdara Drain outfall. CPCB monitored froth 2022–2024; barrage fall agitates detergent surfactants."
+            : "CPCB monitored froth 2022–2024; Rajya Sabha reply confirms sudden barrage fall agitates detergent surfactants.",
           url: okhla && okhla.source_url ? okhla.source_url : "https://dpcc.delhi.gov.in/",
           linkText: "OPEN DPCC " + mStr.toUpperCase() + " PDF →",
         },
@@ -1191,7 +1224,7 @@
         kicker: "06 · 560 KM DEAD ZONE & WHAT COMES NEXT",
         shortLabel: "06 RECOVERY",
         title: "No fresh water enters for 560 km until the Chambal.",
-        text: "Below Okhla (Asgarpur BOD " + (asg ? fmt(asg.bod) + " mg/L" : "high") + "), the river stays critically degraded for 560 km until the Chambal confluence dilutes it. Exposing the cliff and blind spot is Phase 1 — mapping treatment & sensor gaps comes next.",
+        text: "Below Okhla (Asgarpur BOD " + (asg ? fmt(asg.bod) + " mg/L" : "high") + "), the river stays critically degraded for 560 km until the Chambal confluence dilutes it. Use GAPS LENS to audit the 22 drains and STP compliance sheets, or open SATELLITE for 10 m Sentinel-2 hotspot passes.",
         camera: { center: [78.65, 27.45], zoom: 6.4, pitch: 42, bearing: 10 },
         terrainExag: 1.5,
         metric: "bod",
@@ -1294,8 +1327,10 @@
   }
 
   function startStory(startIndex = 0) {
-    stopTimePlay();
     if (st.gapsMode) setGapsMode(false, false);
+    const sd = $("#season-dock"); if (sd) sd.hidden = true;
+    document.body.classList.remove("season-active");
+    if (optical) optical.clearChipLayer();
     st.story.chapters = buildStoryChapters();
     st.story.active = true;
     st.story.playing = true;
@@ -1303,7 +1338,7 @@
     document.body.classList.add("story-active");
     $("#story-dock").hidden = false;
     $("#btn-story").classList.add("active");
-    $("#btn-story").textContent = "■ EXIT FLIGHT";
+    $("#btn-story").textContent = "■ Exit Tour";
     goStoryChapter(startIndex, true);
     if (st.story.raf) cancelAnimationFrame(st.story.raf);
     st.story.raf = requestAnimationFrame(tickStory);
@@ -1316,7 +1351,7 @@
     document.body.classList.remove("story-active");
     $("#story-dock").hidden = true;
     $("#btn-story").classList.remove("active");
-    $("#btn-story").textContent = "▶ FLY THE CLIFF";
+    $("#btn-story").textContent = "▶ 60s Tour";
     st.overlays.blindspot = false;
     syncOverlayVisibility();
     syncTerrainForViewport();
@@ -1329,14 +1364,15 @@
     $("#context-drawer").classList.remove("collapsed");
     document.body.classList.remove("drawer-closed");
     const btn = $("#toggle-drawer");
-    if (btn) { btn.setAttribute("aria-expanded", "true"); btn.textContent = "DATA CONSOLE ▸"; }
+    if (btn) { btn.setAttribute("aria-expanded", "true"); btn.textContent = "Close Data"; }
     if (window.innerWidth < 960) $("#context-drawer").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function closeDrawer() {
+    closeExpandedFrame();
     $("#context-drawer").classList.add("collapsed");
     document.body.classList.add("drawer-closed");
     const btn = $("#toggle-drawer");
-    if (btn) { btn.setAttribute("aria-expanded", "false"); btn.textContent = "◂ DATA CONSOLE"; }
+    if (btn) { btn.setAttribute("aria-expanded", "false"); btn.textContent = "Full Data"; }
   }
 
   /* ---------- stations tab + longitudinal cliff SVG ---------- */
@@ -1415,6 +1451,7 @@
         const val = r ? r[st.metric] : null;
         const fl = r && r.flags ? r.flags[st.metric] : null;
         const ver = r ? (VERIF[r.verification] || [r.verification, "rev"]) : null;
+        const cv = citizenVerdict(r);
         return h("button", {
           type: "button", class: "card" + (st.selected === stn.id ? " sel" : ""), "data-id": stn.id,
           onclick: () => select(stn.id, true),
@@ -1423,11 +1460,12 @@
           h("b", { text: stn.name }),
           h("span", { class: "big", style: "color:" + COLORS[M.cls(val, fl)], text: r ? M.short(val, fl) : "–" },
             h("span", { class: "unit", text: " " + M.unit }))),
+        h("div", { class: "verdict-line " + cv.cls, text: cv.badge }),
         h("div", { class: "note mono", style: "margin-top:2px", text: r ? monthLabel(r.month).toUpperCase() : "NO DATA" }),
         h("div", { class: "minirow" },
           ver ? h("span", { class: "tag " + ver[1], text: ver[0] }) : null,
-          r && (r.do != null || (r.flags && r.flags.do)) ? h("span", { class: "tag", text: "DO " + fmt(r.do, r.flags && r.flags.do) }) : null,
-          r && r.nh4n != null ? h("span", { class: "tag", text: "NH4 " + r.nh4n }) : null));
+          r && (r.do != null || (r.flags && r.flags.do)) ? h("span", { class: "tag", text: "O₂ " + fmt(r.do, r.flags && r.flags.do) }) : null,
+          r && r.nh4n != null ? h("span", { class: "tag", text: "NH₄ " + r.nh4n }) : null));
       })),
       h("div", { id: "detail" }));
     if (st.selected) {
@@ -1522,13 +1560,22 @@
           h("td", null, r.source_url ? h("a", { href: r.source_url, target: "_blank", rel: "noopener", text: "PDF" }) : "–"));
       })))) : null;
 
+    const latestR = activeReading(stn.id);
+    const cv = citizenVerdict(latestR);
     fill(root,
       h("div", { class: "detailhead" },
         h("h3", { text: stn.name + (stn.cpcb_code ? " // CPCB " + stn.cpcb_code : "") }),
         rs.length ? h("button", { type: "button", class: "hud-btn", text: "EXPORT CSV", onclick: () => downloadCsv(stn, rs) }) : null),
+      h("div", { class: "verdict-box " + cv.cls },
+        h("b", { text: cv.badge }),
+        h("span", { text: cv.detail }),
+        latestR && latestR.source_url
+          ? h("a", { href: latestR.source_url, target: "_blank", rel: "noopener", text: "Verify in Govt PDF ↗" })
+          : null),
       h("p", { class: "lede", text: stn.role + "." }),
       h("p", { class: "note mono", text: "POS: " + (stn.lat != null ? stn.lat.toFixed(5) + "°N, " + stn.lon.toFixed(5) + "°E" : "UNVERIFIED") + " · " + stn.coords_source }),
       bars, table,
+      evidence ? evidence.renderForStation(stn.id) : null,
       struct ? factBlock(struct) : null);
   }
 
@@ -1636,7 +1683,9 @@
     fill(root,
       h("h2", { text: "Basin Profile & Flow" }),
       h("p", { class: "lede", text: "Almost all fresh flow is impounded at Wazirabad. Below it, the 22 km Delhi corridor carries over 80% of the Yamuna's pollution load." }),
-      h("div", { class: "chartbox" }, profileSvg()),
+      h("div", { class: "chartbox" },
+        h("div", { class: "chhead" }, h("b", { text: "RIVER PROFILE // YAMUNOTRI TO PRAYAGRAJ (1,376 KM)" })),
+        profileSvg()),
       h("div", { class: "seg" }, P.segments.flatMap((sg) => [h("i", { style: "background:" + SEGCOL[sg.state] }),
         h("div", null, h("b", { class: "mono", style: "font-size:11px", text: sg.label.toUpperCase() + " (" + sg.from + "–" + sg.to + " KM) " }), h("span", { class: "note", text: sg.note }))])),
       flowHydrograph(),
@@ -1675,7 +1724,7 @@
     st.sat.pending = false;
     if (map.getLayer("sat")) map.removeLayer("sat");
     if (map.getSource("sat")) map.removeSource("sat");
-    if (!st.sat.on) { satStatus("NASA GIBS TIME-SERIES OVERLAY OFF · SENTINEL-2 10M HYBRID IS ACTIVE BY DEFAULT."); return; }
+    if (!st.sat.on) { satStatus("NASA GIBS TIME-SERIES OVERLAY OFF · ESRI WORLD IMAGERY ACTIVE BY DEFAULT (EOX SENTINEL-2 10M IN S2 MODE)."); return; }
     const layer = st.layers.find((l) => l.id === st.sat.layerId) || st.layers[0];
     const date = st.sat.date;
     map.addSource("sat", { type: "raster", tiles: [satUrl(layer, date)], tileSize: 256, maxzoom: layer.maxzoom });
@@ -1729,27 +1778,44 @@
           } })))))))) :
       h("p", { class: "note", text: "No Sentinel-2 scene catalogue found. Run `yamuna scenes`." });
 
+    const chipInspector = optical ? optical.renderHotspotInspector(renderSatellite) : null;
+    const waybackPanel = wayback ? wayback.renderWaybackPanel(renderSatellite) : null;
+    const evidenceTimeline = evidence ? evidence.renderTimeline(renderSatellite) : null;
+
     fill(root,
-      h("h2", { text: "Orbital Imagery" }),
-      h("p", { class: "lede", text: "EOX Sentinel-2 10m Cloudless is draped onto 3D terrain by default. Overlay date-selectable NASA GIBS passes below." }),
+      h("h2", { text: "Orbital Imagery & Ground Proof" }),
+      h("p", { class: "lede", text: "Esri World Imagery is active by default (switch to S2 in Tools for open EOX Sentinel-2 10m Cloudless). Inspect 10 m Sentinel-2 hotspot chips, sub-meter Esri Wayback history (2011–2025), verified ground photos, or NASA GIBS passes below." }),
+      chipInspector,
+      waybackPanel,
+      evidenceTimeline,
       h("div", { class: "chartbox" },
+        h("div", { class: "chhead" }, h("b", { text: "NASA GIBS DAILY SATELLITE OVERLAY" })),
         h("div", { class: "field", style: "margin-top:0" }, sel),
         h("div", { class: "field" }, date, btn),
         h("div", { class: "field", style: "margin-bottom:4px" }, h("span", { class: "micro", text: "OPACITY" }), op),
         h("p", { id: "satstatus", class: "status", style: "margin:0", text: st.sat.on ? "ACTIVE: " + dayLabel(st.sat.date).toUpperCase() : "NASA GIBS TIME-SERIES OVERLAY OFF." })),
       scenesBlock,
       h("h3", { text: "Optical Validation Discipline" }),
-      h("p", { class: "note", text: "Automated froth or water hyacinth detection is intentionally withheld from the public console until validated against ground truth. Experimental index helpers stay offline in pipeline/sources/satellite.py." }));
+      h("p", { class: "note" },
+        "Offline Sentinel-2 L2A tests (Jun/Sep/Dec 2026) confirmed that ~88–100% of naive bright-white froth hits are SWIR-bright bridges/shoals while narrow foam bands blur inside 10 m pixels; automated froth/hyacinth alerts therefore remain withheld. ",
+        h("a", { href: "../docs/OPTICAL_VALIDATION.md", target: "_blank", rel: "noopener", text: "Read validation note ↗" })));
   }
 
-  /* ---------- Phase 2: 3D GAPS LENS + Seasonal Time-Scrub ---------- */
+  /* ---------- Phase 3B: Citizen Modes, Why Polluted & Synchronized Dry vs Monsoon ---------- */
+  function updateRiverSeasonPaint(month) {
+    const map = st.map;
+    if (!map || !map.getLayer("river-delhi")) return;
+    const isMonsoon = month === "2026-09";
+    map.setPaintProperty("river-delhi", "line-color", isMonsoon ? "#ffb547" : "#ff3b3b");
+    if (map.getLayer("river-delhi-glow")) {
+      map.setPaintProperty("river-delhi-glow", "line-color", isMonsoon ? "#ffb547" : "#ff2e3b");
+      map.setPaintProperty("river-delhi-glow", "line-opacity", isMonsoon ? 0.44 : 0.58);
+    }
+  }
+
   function setGapsMode(on, openConsoleTab = false) {
     st.gapsMode = !!on;
     document.body.classList.toggle("gaps-active", st.gapsMode);
-    const btn = $("#btn-gaps");
-    if (btn) btn.setAttribute("aria-pressed", String(st.gapsMode));
-    const hud = $("#gaps-hud");
-    if (hud) hud.hidden = !st.gapsMode;
 
     if (st.gapsMode) {
       if (st.story.active) exitStory();
@@ -1757,12 +1823,6 @@
       st.overlays.gapDrains = true;
       st.overlays.blindspot = true;
       st.overlays.stps = true;
-      const sum = st.gaps && st.gaps.summary;
-      const txt = $("#gaps-hud-txt");
-      if (txt && sum) {
-        txt.textContent = sum.drains_exceeding_bod + "/" + sum.drains_total + " DRAINS OVER NORM · " +
-          sum.stp_sheets_non_compliant + "/" + sum.stp_sheets_total + " STP SHEETS FAILING · 0 LIVE DELHI SENSORS";
-      }
       if (openConsoleTab) {
         openDrawer();
         setTab("gaps");
@@ -1796,70 +1856,126 @@
     }
   }
 
-  function stopTimePlay() {
-    if (st.timePlayTimer) {
-      clearInterval(st.timePlayTimer);
-      st.timePlayTimer = 0;
-    }
-    const pb = $("#ts-play");
-    if (pb) { pb.textContent = "▶"; pb.classList.remove("active"); }
-  }
-
-  function setActiveMonth(m, fromPlay = false) {
-    if (!fromPlay) stopTimePlay();
+  function setActiveMonth(m) {
     st.month = m;
     const msel = $("#month-sel");
     if (msel) msel.value = m;
+    const activeMo = m === "latest" ? st.meta.latest_usable_month : m;
+    updateRiverSeasonPaint(activeMo);
     rebuildMarkers();
     renderStations();
     renderHeroCard();
-    syncTimeScrub();
   }
 
-  function syncTimeScrub() {
-    const months = allMonths().slice().reverse();
-    const range = $("#ts-range");
-    const lbl = $("#ts-label");
-    const delta = $("#ts-delta");
-    const dryBtn = $("#ts-dry");
-    const monBtn = $("#ts-monsoon");
-    if (!range || !months.length) return;
+  function applySeasonComparison(month, hotspotId, { fly = true } = {}) {
+    st.seasonMonth = month || st.seasonMonth || "2026-09";
+    st.seasonHotspot = hotspotId || st.seasonHotspot || "okhla_kalindi_kunj";
+    const isDry = st.seasonMonth === "2026-06";
 
-    range.min = "0";
-    range.max = String(months.length - 1);
-    const activeMo = st.month === "latest" ? months[months.length - 1] : st.month;
-    const idx = Math.max(0, months.indexOf(activeMo));
-    range.value = String(idx);
-    if (lbl) lbl.textContent = st.month === "latest" ? monthLabel(activeMo).toUpperCase() + " ★" : monthLabel(activeMo).toUpperCase();
-    if (dryBtn) dryBtn.classList.toggle("active", activeMo === "2026-06");
-    if (monBtn) monBtn.classList.toggle("active", activeMo === "2026-09");
+    setActiveMonth(st.seasonMonth);
 
-    if (delta) {
-      const ok = readingForMonth("okhla_barrage", activeMo);
-      const asg = readingForMonth("asgarpur", activeMo);
-      if (ok) {
-        delta.textContent = "OKHLA BOD " + fmt(ok.bod) + " · DO " + fmt(ok.do, ok.flags && ok.flags.do) +
-          (asg ? " · ASG DO " + fmt(asg.do, asg.flags && asg.flags.do) : "");
+    const dryBtn = $("#season-dry");
+    const monBtn = $("#season-monsoon");
+    if (dryBtn) dryBtn.classList.toggle("active", isDry);
+    if (monBtn) monBtn.classList.toggle("active", !isDry);
+
+    document.querySelectorAll(".sd-hs-btns button").forEach((b) => {
+      b.classList.toggle("active", b.dataset.hs === st.seasonHotspot);
+    });
+
+    const drapeBtn = $("#season-drape-toggle");
+    if (drapeBtn) {
+      drapeBtn.textContent = st.seasonDrape ? "10 m Satellite Drape: ON" : "10 m Satellite Drape: OFF";
+      drapeBtn.setAttribute("aria-pressed", String(st.seasonDrape));
+    }
+
+    let satHit = null;
+    if (optical) {
+      satHit = optical.showHotspotMonth(st.seasonHotspot, st.seasonMonth, {
+        drape: st.seasonDrape,
+        fly,
+        mode: "enhanced",
+      });
+    }
+
+    const ok = readingForMonth("okhla_barrage", st.seasonMonth);
+    const asg = readingForMonth("asgarpur", st.seasonMonth);
+    const isbt = readingForMonth("isbt", st.seasonMonth);
+    const waz = readingForMonth("wazirabad", st.seasonMonth);
+    const verdictEl = $("#season-verdict");
+    if (verdictEl) {
+      let headline = "";
+      let sub = "";
+      let cls = isDry ? "fail" : "rev";
+      if (st.seasonHotspot === "okhla_kalindi_kunj") {
+        if (isDry) {
+          headline = "Dry June: 16× over bathing limit · 0 oxygen — fish cannot survive.";
+          sub = "Low river flow leaves dark, stagnant sewage pooling above Okhla Barrage (BOD " + fmt(ok && ok.bod) + " mg/L, DO NIL) and churning into white foam below the spillway.";
+        } else {
+          headline = "Monsoon Sep: Okhla ~5× cleaner — yet Asgarpur downstream is still dead (0 O₂).";
+          sub = "Fresh monsoon water cuts Okhla BOD from 48 → " + fmt(ok && ok.bod) + " mg/L (DO " + fmt(ok && ok.do) + "), proving flow works. Immediately downstream of Shahdara Drain, Asgarpur crashes back to 0 oxygen.";
+        }
       } else {
-        delta.textContent = "SELECT MONTH TO COMPARE DRY VS MONSOON";
+        if (isDry) {
+          headline = "Dry June: 600 m below Wazirabad, Najafgarh Drain flips the river dead (0 O₂).";
+          sub = "Wazirabad enters at BOD " + fmt(waz && waz.bod) + " mg/L (DO " + fmt(waz && waz.do) + "). Just downstream at ISBT, BOD jumps 9× to " + fmt(isbt && isbt.bod) + " mg/L with 0 oxygen.";
+        } else {
+          headline = "Monsoon Sep: Higher flow softens the cliff, yet ISBT stays 10× over the bathing limit.";
+          sub = "Wazirabad enters near safe (BOD " + fmt(waz && waz.bod) + ", DO " + fmt(waz && waz.do) + "). Even in peak monsoon, Najafgarh Drain pushes ISBT to BOD " + fmt(isbt && isbt.bod) + " mg/L (DO " + fmt(isbt && isbt.do) + ").";
+        }
       }
+      fill(verdictEl,
+        h("div", { class: "sd-v-head " + cls, text: headline }),
+        h("p", { class: "sd-v-sub", text: sub }));
+    }
+
+    const metaEl = $("#season-sat-meta");
+    if (metaEl) {
+      metaEl.textContent = satHit && satHit.chip
+        ? "10 m Sentinel-2: " + dayLabel(satHit.chip.date) + " (" + satHit.chip.local_cloud_pct.toFixed(0) + "% cloud)"
+        : "10 m Sentinel-2 L2A";
+    }
+    const pdfLink = $("#season-pdf-link");
+    const refRow = ok || isbt;
+    if (pdfLink && refRow && refRow.source_url) {
+      pdfLink.href = refRow.source_url;
     }
   }
 
-  function toggleTimePlay() {
-    if (st.timePlayTimer) { stopTimePlay(); return; }
-    const months = allMonths().slice().reverse();
-    if (months.length < 2) return;
-    const pb = $("#ts-play");
-    if (pb) { pb.textContent = "❚❚"; pb.classList.add("active"); }
-    let idx = months.indexOf(st.month === "latest" ? months[months.length - 1] : st.month);
-    if (idx < 0 || idx >= months.length - 1) idx = 0;
-    else idx++;
-    setActiveMonth(months[idx], true);
-    st.timePlayTimer = setInterval(() => {
-      idx = (idx + 1) % months.length;
-      setActiveMonth(months[idx], true);
-    }, 1150);
+  function setCitizenMode(mode, { fly = true } = {}) {
+    st.citizenMode = mode;
+    if (st.story.active) exitStory();
+    const pop = $("#tools-popover");
+    if (pop) { pop.hidden = true; const bt = $("#btn-tools"); if (bt) bt.setAttribute("aria-expanded", "false"); }
+
+    document.querySelectorAll(".mode-switch button").forEach((b) => {
+      const on = b.dataset.mode === mode;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", String(on));
+    });
+    document.body.classList.toggle("season-active", mode === "season");
+
+    const seasonDock = $("#season-dock");
+    if (mode === "health") {
+      if (seasonDock) seasonDock.hidden = true;
+      if (optical) optical.clearChipLayer();
+      setGapsMode(false, false);
+      setActiveMonth("latest");
+      if (fly) fitDelhi(true);
+    } else if (mode === "polluted") {
+      $("#hero-card").hidden = true;
+      if (seasonDock) seasonDock.hidden = true;
+      if (optical) optical.clearChipLayer();
+      setActiveMonth("2026-09");
+      setGapsMode(true, true);
+      if (fly) fitDelhi(true);
+    } else if (mode === "season") {
+      $("#hero-card").hidden = true;
+      setGapsMode(false, false);
+      closeDrawer();
+      if (seasonDock) seasonDock.hidden = false;
+      applySeasonComparison(st.seasonMonth, st.seasonHotspot, { fly });
+    }
   }
 
   function renderGaps() {
@@ -1972,9 +2088,19 @@
             } }) : h("a", { href: u.source_url + "#page=" + u.pdf_page, target: "_blank", rel: "noopener", text: "P" + u.pdf_page })));
         })))));
 
+    const quickJumps = h("div", { class: "quick-jumps" },
+      h("button", { type: "button", class: "hud-btn", text: "↗ Worst Drain: Barapulla (BOD 125)", onclick: () => focusGapDrain("barapulla_drain", false) }),
+      h("button", { type: "button", class: "hud-btn", text: "↗ Najafgarh Outfall (Biggest Load)", onclick: () => focusGapDrain("najafgarh_drain", false) }),
+      h("button", { type: "button", class: "hud-btn primary", text: "↗ Compare Dry vs. Monsoon at Okhla", onclick: () => {
+        st.seasonHotspot = "okhla_kalindi_kunj";
+        st.seasonMonth = "2026-06";
+        setCitizenMode("season", { fly: true });
+      } }));
+
     fill(root,
-      h("h2", { text: "Verified Gaps Audit" }),
-      h("p", { class: "lede", text: "Every gap figure below comes from visually verified September 2026 DPCC lab sheets and live CPCB telemetry — zero simulated values." }),
+      h("h2", { text: "Why the Yamuna Is Polluted" }),
+      h("p", { class: "lede", text: "Every figure below comes directly from signed September 2026 DPCC lab sheets and live CPCB sensors — zero simulated values." }),
+      quickJumps,
       score,
       seasonal,
       drainTable,
@@ -2084,22 +2210,215 @@
       return true;
     }
     if (params.get("view") === "gaps") {
-      setGapsMode(true, true);
+      setCitizenMode("polluted", { fly: false });
       fitDelhi(false);
+      return true;
+    }
+    if (params.get("view") === "season") {
+      setCitizenMode("season", { fly: true });
       return true;
     }
     if (params.get("view") === "analyst") {
       openDrawer();
       $("#left-rail").classList.remove("collapsed");
-      $("#rail-reopen").hidden = true;
       fitDelhi(false);
       return true;
     }
     return false;
   }
 
-  /* ---------- tabs & controls ---------- */
+  /* ---------- tabs, expandable windows/frames & controls ---------- */
+  function setDrawerWidth(px, modeLabel) {
+    const desk = window.innerWidth >= 960;
+    const minW = 340;
+    const maxW = Math.max(minW, window.innerWidth - 28);
+    const clamped = Math.round(Math.max(minW, Math.min(maxW, px)));
+    st.drawerPx = clamped;
+    if (modeLabel) st.drawerSize = modeLabel;
+    else st.drawerSize = clamped >= maxW - 24 ? "full" : clamped >= 580 ? "wide" : "normal";
+
+    if (desk) {
+      document.documentElement.style.setProperty("--drawer-w", clamped + "px");
+      document.body.classList.toggle("drawer-wide", clamped >= 580);
+      document.body.classList.toggle("drawer-full", clamped >= maxW - 24);
+    }
+    const expBtn = $("#drawer-expand");
+    if (expBtn) {
+      const isExp = desk ? st.drawerSize !== "normal" : $("#context-drawer").classList.contains("drawer-mobile-full");
+      expBtn.textContent = st.drawerSize === "full" || (!desk && isExp) ? "⤡" : "⤢";
+      expBtn.classList.toggle("active", isExp);
+      expBtn.title = desk
+        ? (st.drawerSize === "normal" ? "Expand panel to wide view" : st.drawerSize === "wide" ? "Expand panel to full screen" : "Restore default panel width")
+        : (isExp ? "Restore split view" : "Expand panel to full screen");
+    }
+  }
+
+  function closeExpandedFrame() {
+    if (!st.expandedFrameKey) return;
+    st.expandedFrameKey = null;
+    document.querySelectorAll(".chartbox.frame-expanded").forEach((el) => el.classList.remove("frame-expanded"));
+    document.querySelectorAll(".frame-pop-btn[aria-expanded=true]").forEach((b) => {
+      b.setAttribute("aria-expanded", "false");
+      b.textContent = "⤢";
+      b.title = "Expand this frame";
+    });
+    document.body.classList.remove("has-expanded-frame");
+    const bd = $("#frame-backdrop");
+    if (bd) bd.hidden = true;
+  }
+
+  function toggleExpandedFrame(key, boxEl) {
+    if (!key || !boxEl) return;
+    if (st.expandedFrameKey === key) {
+      closeExpandedFrame();
+      return;
+    }
+    closeExpandedFrame();
+    st.expandedFrameKey = key;
+    boxEl.classList.add("frame-expanded");
+    document.body.classList.add("has-expanded-frame");
+    const bd = $("#frame-backdrop");
+    if (bd) bd.hidden = false;
+    const btn = boxEl.querySelector(".frame-pop-btn");
+    if (btn) {
+      btn.setAttribute("aria-expanded", "true");
+      btn.textContent = "⤡";
+      btn.title = "Restore frame (Esc)";
+    }
+  }
+
+  function decorateExpandableFrames(container) {
+    if (!container) return;
+    const boxes = container.querySelectorAll(".chartbox");
+    boxes.forEach((box, idx) => {
+      let head = box.querySelector(":scope > .chhead");
+      if (!head) {
+        head = h("div", { class: "chhead" }, h("b", { text: "FRAME" }));
+        box.prepend(head);
+      }
+      const titleEl = head.querySelector("b");
+      const key = (container.id || "p") + "::" + (titleEl ? titleEl.textContent.trim() : "box-" + idx);
+      box.dataset.frameKey = key;
+
+      if (!head.querySelector(".frame-pop-btn")) {
+        const rightItems = [...head.children].slice(1);
+        const popBtn = h("button", {
+          type: "button",
+          class: "frame-pop-btn",
+          "aria-expanded": "false",
+          "aria-label": "Expand frame",
+          title: "Expand this frame",
+          text: "⤢",
+          onclick: (e) => {
+            e.stopPropagation();
+            toggleExpandedFrame(key, box);
+          },
+        });
+        const wrap = h("div", { class: "chhead-right" }, ...rightItems, popBtn);
+        head.append(wrap);
+      }
+
+      const optImg = box.querySelector(".opt-preview img");
+      if (optImg && !optImg.dataset.expWired) {
+        optImg.dataset.expWired = "1";
+        optImg.title = "Click to expand / restore 10 m satellite frame";
+        optImg.addEventListener("click", () => toggleExpandedFrame(key, box));
+      }
+
+      if (st.expandedFrameKey && st.expandedFrameKey === key) {
+        box.classList.add("frame-expanded");
+        const btn = box.querySelector(".frame-pop-btn");
+        if (btn) {
+          btn.setAttribute("aria-expanded", "true");
+          btn.textContent = "⤡";
+          btn.title = "Restore frame (Esc)";
+        }
+      }
+    });
+  }
+
+  function wireExpandableChrome() {
+    const drawer = $("#context-drawer");
+    const expBtn = $("#drawer-expand");
+    const closeBtn = $("#drawer-close");
+    const resizer = $("#drawer-resizer");
+    const backdrop = $("#frame-backdrop");
+
+    if (backdrop) backdrop.addEventListener("click", closeExpandedFrame);
+    if (closeBtn) closeBtn.addEventListener("click", () => { closeExpandedFrame(); closeDrawer(); });
+
+    if (expBtn) {
+      expBtn.addEventListener("click", () => {
+        if (window.innerWidth < 960) {
+          const on = drawer.classList.toggle("drawer-mobile-full");
+          expBtn.textContent = on ? "⤡" : "⤢";
+          expBtn.classList.toggle("active", on);
+          return;
+        }
+        if (st.drawerSize === "normal") {
+          setDrawerWidth(Math.min(820, Math.round(window.innerWidth * 0.64)), "wide");
+        } else if (st.drawerSize === "wide") {
+          setDrawerWidth(window.innerWidth - 28, "full");
+        } else {
+          setDrawerWidth(416, "normal");
+        }
+      });
+    }
+
+    if (resizer) {
+      resizer.addEventListener("dblclick", () => setDrawerWidth(416, "normal"));
+      resizer.addEventListener("pointerdown", (e) => {
+        if (window.innerWidth < 960) return;
+        e.preventDefault();
+        resizer.setPointerCapture(e.pointerId);
+        document.body.classList.add("drawer-resizing");
+        const onMove = (ev) => {
+          const nextW = window.innerWidth - ev.clientX - 14;
+          setDrawerWidth(nextW);
+        };
+        const onUp = () => {
+          document.body.classList.remove("drawer-resizing");
+          resizer.removeEventListener("pointermove", onMove);
+          resizer.removeEventListener("pointerup", onUp);
+          resizer.removeEventListener("pointercancel", onUp);
+        };
+        resizer.addEventListener("pointermove", onMove);
+        resizer.addEventListener("pointerup", onUp);
+        resizer.addEventListener("pointercancel", onUp);
+      });
+    }
+
+    const railExp = $("#rail-expand");
+    const rail = $("#left-rail");
+    if (railExp && rail) {
+      railExp.addEventListener("click", () => {
+        const on = rail.classList.toggle("rail-expanded");
+        railExp.setAttribute("aria-pressed", String(on));
+        railExp.textContent = on ? "⤡" : "⤢";
+        railExp.title = on ? "Restore layers panel width" : "Expand layers panel width";
+      });
+    }
+
+    const seasonExp = $("#season-expand");
+    const seasonDock = $("#season-dock");
+    if (seasonExp && seasonDock) {
+      seasonExp.addEventListener("click", () => {
+        const on = seasonDock.classList.toggle("dock-expanded");
+        seasonExp.setAttribute("aria-pressed", String(on));
+        seasonExp.textContent = on ? "⤡" : "⤢";
+        seasonExp.title = on ? "Restore comparison dock" : "Expand comparison dock";
+      });
+    }
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth >= 960 && st.drawerPx) {
+        setDrawerWidth(Math.min(st.drawerPx, window.innerWidth - 28));
+      }
+    });
+  }
+
   function setTab(name) {
+    closeExpandedFrame();
     document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
     document.querySelectorAll(".panel").forEach((p) => (p.hidden = p.id !== "tab-" + name));
     const sc = $(".drawer-scroll");
@@ -2124,29 +2443,53 @@
     $("#btn-clean").addEventListener("click", () => setCleanMode(!st.cleanMode));
     $("#exit-clean").addEventListener("click", () => setCleanMode(false));
 
-    // Story, Gaps Lens & Hero controls
-    $("#btn-story").addEventListener("click", () => { st.story.active ? exitStory() : startStory(0); });
-    $("#btn-gaps").addEventListener("click", () => setGapsMode(!st.gapsMode, false));
-    $("#gaps-hud-open").addEventListener("click", () => { openDrawer(); setTab("gaps"); });
-    $("#hero-fly").addEventListener("click", () => startStory(0));
-    $("#hero-gaps").addEventListener("click", () => setGapsMode(true, true));
-    $("#hero-explore").addEventListener("click", () => {
-      openDrawer();
-      if (window.innerWidth >= 960) {
+    // Primary 3 Citizen Mode tabs
+    document.querySelectorAll(".mode-switch button").forEach((b) => b.addEventListener("click", () => {
+      setCitizenMode(b.dataset.mode, { fly: true });
+    }));
+
+    // Tools popover (Basemap, Camera views, 3D/Orbit/Clean, Layers Rail)
+    const toolsBtn = $("#btn-tools");
+    const toolsPop = $("#tools-popover");
+    if (toolsBtn && toolsPop) {
+      toolsBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const nextOpen = toolsPop.hidden;
+        toolsPop.hidden = !nextOpen;
+        toolsBtn.setAttribute("aria-expanded", String(nextOpen));
+      });
+      document.addEventListener("click", (e) => {
+        if (!toolsPop.hidden && !toolsPop.contains(e.target) && e.target !== toolsBtn) {
+          toolsPop.hidden = true;
+          toolsBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+    }
+    const openRailBtn = $("#open-layers-rail");
+    if (openRailBtn) {
+      openRailBtn.addEventListener("click", () => {
         $("#left-rail").classList.remove("collapsed");
-        $("#rail-reopen").hidden = true;
-      }
-    });
+        $("#toggle-rail").setAttribute("aria-expanded", "true");
+        if (toolsPop) { toolsPop.hidden = true; toolsBtn.setAttribute("aria-expanded", "false"); }
+      });
+    }
+
+    // Story & Hero controls
+    $("#btn-story").addEventListener("click", () => { st.story.active ? exitStory() : startStory(0); });
+    $("#hero-fly").addEventListener("click", () => startStory(0));
+    $("#hero-gaps").addEventListener("click", () => setCitizenMode("polluted", { fly: true }));
+    $("#hero-season").addEventListener("click", () => setCitizenMode("season", { fly: true }));
     $("#hero-dismiss").addEventListener("click", () => { $("#hero-card").hidden = true; });
 
-    // Seasonal Time-Scrub controls
-    $("#ts-dry").addEventListener("click", () => setActiveMonth("2026-06"));
-    $("#ts-monsoon").addEventListener("click", () => setActiveMonth("2026-09"));
-    $("#ts-play").addEventListener("click", () => toggleTimePlay());
-    $("#ts-range").addEventListener("input", (e) => {
-      const months = allMonths().slice().reverse();
-      const m = months[parseInt(e.target.value, 10)];
-      if (m) setActiveMonth(m);
+    // Dry vs. Monsoon Visual Proof Dock controls
+    $("#season-dry").addEventListener("click", () => applySeasonComparison("2026-06", st.seasonHotspot, { fly: false }));
+    $("#season-monsoon").addEventListener("click", () => applySeasonComparison("2026-09", st.seasonHotspot, { fly: false }));
+    document.querySelectorAll(".sd-hs-btns button").forEach((b) => b.addEventListener("click", () => {
+      applySeasonComparison(st.seasonMonth, b.dataset.hs, { fly: true });
+    }));
+    $("#season-drape-toggle").addEventListener("click", () => {
+      st.seasonDrape = !st.seasonDrape;
+      applySeasonComparison(st.seasonMonth, st.seasonHotspot, { fly: false });
     });
 
     $("#story-prev").addEventListener("click", () => goStoryChapter(st.story.index - 1, st.story.playing));
@@ -2175,7 +2518,9 @@
       if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA")) return;
       if (e.key === "h" || e.key === "H") setCleanMode(!st.cleanMode);
       else if (e.key === "Escape") {
-        if (st.cleanMode) setCleanMode(false);
+        if (st.expandedFrameKey) closeExpandedFrame();
+        else if (toolsPop && !toolsPop.hidden) { toolsPop.hidden = true; toolsBtn.setAttribute("aria-expanded", "false"); }
+        else if (st.cleanMode) setCleanMode(false);
         else if (st.story.active) exitStory();
       } else if (st.story.active && e.key === "ArrowRight") goStoryChapter(st.story.index + 1, st.story.playing);
       else if (st.story.active && e.key === "ArrowLeft") goStoryChapter(st.story.index - 1, st.story.playing);
@@ -2205,40 +2550,43 @@
       drawer.classList.contains("collapsed") ? openDrawer() : closeDrawer();
     });
     const rail = $("#left-rail");
-    const reopen = $("#rail-reopen");
     $("#toggle-rail").addEventListener("click", () => {
       rail.classList.add("collapsed");
-      reopen.hidden = false;
       $("#toggle-rail").setAttribute("aria-expanded", "false");
     });
-    reopen.addEventListener("click", () => {
-      rail.classList.remove("collapsed");
-      reopen.hidden = true;
-      $("#toggle-rail").setAttribute("aria-expanded", "true");
-    });
 
+    wireExpandableChrome();
     wireSearch();
   }
 
   async function main() {
-    startClock();
     // Boot MapLibre immediately in parallel so Hi-Res Satellite tiles stream at t=0ms!
     initMap();
     try {
-      const [stations, readings, structures, profile, sources, meta, flow, layers, auto, autoReadings, scenesDoc, riverGeo, gaps] = await Promise.all([
+      const [stations, readings, structures, profile, sources, meta, flow, layers, auto, autoReadings, scenesDoc, chipsDoc, waybackDoc, visualEvidence, hotspots, riverGeo, gaps] = await Promise.all([
         load("stations.json"), load("readings.json"), load("structures.json"), load("river_profile.json"),
         load("sources.json"), load("meta.json"), loadOpt("flow.json", []), load("satellite_layers.json"),
-        loadOpt("automatic_wqm_status.json", {}), loadOpt("automatic_readings.json", []), loadOpt("scenes.json", null), loadOpt("river_geometry.geojson", null),
+        loadOpt("automatic_wqm_status.json", {}), loadOpt("automatic_readings.json", []), loadOpt("scenes.json", null),
+        loadOpt("chips.json", null), loadOpt("wayback.json", null), loadOpt("visual_evidence.json", null), loadOpt("hotspots.json", []), loadOpt("river_geometry.geojson", null),
         loadOpt("gaps.json", null),
       ]);
-      Object.assign(st, { stations, readings, structures, profile, sources, meta, flow, layers, auto, autoReadings, scenesDoc, riverGeo, gaps });
+      Object.assign(st, { stations, readings, structures, profile, sources, meta, flow, layers, auto, autoReadings, scenesDoc, chipsDoc, waybackDoc, visualEvidence, hotspots, riverGeo, gaps });
       st.dataLoaded = true;
+      if (window.YAMTAR_OPTICAL) {
+        optical = window.YAMTAR_OPTICAL.create({ st, h, dayLabel, monthLabel, fmt, readingForMonth, stopOrbit, mapPadding });
+      }
+      if (window.YAMTAR_WAYBACK) {
+        wayback = window.YAMTAR_WAYBACK.create({ st, h, dayLabel, stopOrbit, mapPadding });
+      }
+      if (window.YAMTAR_EVIDENCE) {
+        evidence = window.YAMTAR_EVIDENCE.create({ st, h, dayLabel, monthLabel, fmt, readingForMonth, optical, selectStation: select });
+      }
     } catch (e) {
       $("#fresh").textContent = "DATA LOAD ERROR (" + e.message + ") · SERVE OVER HTTP";
       return;
     }
     wireControls();
-    renderTelemetry(); renderLegend(); renderStations(); renderGaps(); renderRiver(); renderSatellite(); renderSources(); syncTimeScrub();
+    renderTelemetry(); renderLegend(); renderStations(); renderGaps(); renderRiver(); renderSatellite(); renderSources();
     hydrateMapData();
   }
   main();

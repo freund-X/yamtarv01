@@ -136,3 +136,33 @@ def test_curated_gaps_copied_when_present(tmp_repo):
     out = json.loads((tmp_repo / "web/data/gaps.json").read_text("utf-8"))
     assert out["report_month"] == "2026-09"
     assert out["drains"][0]["id"] == "najafgarh_drain"
+
+
+def test_real_curated_and_verified_data_completeness():
+    from yamuna_pipeline import qa
+    from yamuna_pipeline.stations import REPO as REAL
+
+    # 1. All 23 Lok Sabha 2025 rows double-checked
+    with (REAL / "data/seed/lok_sabha_2025_nwmp.csv").open(encoding="utf-8") as f:
+        seed_rows = list(csv.DictReader(f))
+    assert len(seed_rows) == 23
+    assert all(r["verification"] == "two-reads" for r in seed_rows)
+
+    # 2. All 9 DPCC 2026 months visually verified & pass QA plausibility ranges
+    with (REAL / "data/manual/dpcc_2026_verified.csv").open(encoding="utf-8") as f:
+        dpcc_rows = list(csv.DictReader(f))
+    months = sorted({r["month"] for r in dpcc_rows})
+    assert months == [f"2026-{m:02d}" for m in range(1, 10)]
+    for r in dpcc_rows:
+        assert r["source_url"].startswith("https://dpcc.delhi.gov.in/")
+        vals = {k: float(r[k]) for k in ("do", "ph", "bod", "cod", "fc", "nh4n", "po4") if r.get(k)}
+        assert qa.check(vals) == [], f"QA failed for {r['station_id']} {r['month']}: {vals}"
+
+    # 3. Every STP in gaps.json links to a mapped STP structure with coords_source
+    structs = {s["id"]: s for s in json.loads((REAL / "data/curated/structures.json").read_text("utf-8"))["structures"]}
+    gaps = json.loads((REAL / "data/curated/gaps.json").read_text("utf-8"))
+    for stp in gaps["stps"]:
+        sid = stp.get("structure_id")
+        assert sid in structs, f"Unlinked STP in gaps.json: {stp['id']}"
+        assert structs[sid]["lat"] is not None and structs[sid]["lon"] is not None
+        assert structs[sid].get("coords_source")

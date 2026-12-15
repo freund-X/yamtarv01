@@ -38,6 +38,23 @@ def test_indices_on_synthetic_pixels():
     assert S.ndwi(np.array([0.3]), np.array([0.1]))[0] > 0.4
 
 
+def test_swir_filtered_froth_rejects_bright_dry_sandbar():
+    # Pixel 0: wet foam (bright VIS, low SWIR16); Pixel 1: dry sandbar/bridge (bright VIS, high SWIR16); Pixel 2: dark water
+    b = np.array([[0.35, 0.38, 0.06]])
+    g = np.array([[0.34, 0.36, 0.07]])
+    r = np.array([[0.33, 0.35, 0.05]])
+    n = np.array([[0.30, 0.34, 0.04]])
+    sw = np.array([[0.10, 0.32, 0.03]])
+    scl = np.array([[6, 5, 6]], dtype=np.uint8)
+    mask = np.array([[True, True, True]])
+
+    diag = S.evaluate_optical_indices(b, g, r, n, sw, scl, mask)
+    assert diag["valid_pixels"] == 3
+    assert abs(diag["naive_bright_white_fraction"] - 2 / 3) < 1e-3
+    assert abs(diag["swir_filtered_froth_fraction"] - 1 / 3) < 1e-3
+    assert abs(diag["swir_false_alarm_removed"] - 1 / 3) < 1e-3
+
+
 def test_gibs_capabilities_parse_on_wmts_shaped_xml():
     xml = """<Capabilities xmlns="http://www.opengis.net/wmts/1.0" xmlns:ows="http://www.opengis.net/ows/1.1">
       <Contents>

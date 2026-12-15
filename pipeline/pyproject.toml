@@ -8,7 +8,7 @@ dependencies = ["requests>=2.31", "pyyaml>=6", "pdfplumber>=0.11"]
 
 [project.optional-dependencies]
 ocr = ["pytesseract", "pdf2image"]
-sat = ["numpy", "rasterio"]
+sat = ["numpy", "rasterio", "Pillow"]
 dev = ["pytest"]
 
 [project.scripts]

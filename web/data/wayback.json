@@ -1,0 +1,135 @@
+{
+  "generated_at": "2026-12-15T17:08:26.231765+00:00",
+  "source_url": "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json",
+  "portal_url": "https://livingatlas.arcgis.com/wayback/",
+  "attribution": "Esri, Maxar, Earthstar Geographics, GIS User Community (World Imagery Wayback)",
+  "anchor": {
+    "name": "Okhla Barrage / Delhi Corridor",
+    "lat": 28.545,
+    "lon": 77.313,
+    "zoom": 15
+  },
+  "total_esri_releases": 199,
+  "snapshots": [
+    {
+      "release_num": 63116,
+      "release_date": "2026-09-24",
+      "acquisition_date": "2025-10-13",
+      "resolution_m": 0.46,
+      "sensor": "GE01",
+      "product": "Vivid Advanced",
+      "layer_id": "WB_2026_R09",
+      "item_id": "ab83ada1bd3145978eecfb115aaa10c3",
+      "item_url": "https://www.arcgis.com/home/item.html?id=ab83ada1bd3145978eecfb115aaa10c3",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/63116/{z}/{y}/{x}"
+    },
+    {
+      "release_num": 64001,
+      "release_date": "2026-02-26",
+      "acquisition_date": "2025-01-22",
+      "resolution_m": 0.5,
+      "sensor": "WV02",
+      "product": "Vivid Advanced",
+      "layer_id": "WB_2026_R02",
+      "item_id": "146c020d3baa4e67ae0198bbb4f4dee8",
+      "item_url": "https://www.arcgis.com/home/item.html?id=146c020d3baa4e67ae0198bbb4f4dee8",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/{z}/{y}/{x}"
+    },
+    {
+      "release_num": 20337,
+      "release_date": "2024-09-19",
+      "acquisition_date": "2023-04-06",
+      "resolution_m": 0.31,
+      "sensor": "WV03",
+      "product": "Vivid Advanced",
+      "layer_id": "WB_2024_R10",
+      "item_id": "523de0e821e34d01b9fc5a2d77555293",
+      "item_url": "https://www.arcgis.com/home/item.html?id=523de0e821e34d01b9fc5a2d77555293",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/20337/{z}/{y}/{x}"
+    },
+    {
+      "release_num": 47471,
+      "release_date": "2022-09-21",
+      "acquisition_date": "2022-02-15",
+      "resolution_m": 0.5,
+      "sensor": "WV02",
+      "product": "Vivid Advanced",
+      "layer_id": "WB_2022_R12",
+      "item_id": "8f0dfa9398c6457999404ddce348a459",
+      "item_url": "https://www.arcgis.com/home/item.html?id=8f0dfa9398c6457999404ddce348a459",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47471/{z}/{y}/{x}"
+    },
+    {
+      "release_num": 16749,
+      "release_date": "2021-10-13",
+      "acquisition_date": "2020-05-21",
+      "resolution_m": 0.5,
+      "sensor": "WV02",
+      "product": "Metro",
+      "layer_id": "WB_2021_R14",
+      "item_id": "dd086f066be74484a0f6ba43ecda99d3",
+      "item_url": "https://www.arcgis.com/home/item.html?id=dd086f066be74484a0f6ba43ecda99d3",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/16749/{z}/{y}/{x}"
+    },
+    {
+      "release_num": 11351,
+      "release_date": "2019-10-09",
+      "acquisition_date": "2017-09-28",
+      "resolution_m": 0.31,
+      "sensor": "WV03_VNIR",
+      "product": "Metro",
+      "layer_id": "WB_2019_R13",
+      "item_id": "b0e67588080a4e2796289d2a5ea12944",
+      "item_url": "https://www.arcgis.com/home/item.html?id=b0e67588080a4e2796289d2a5ea12944",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/11351/{z}/{y}/{x}"
+    },
+    {
+      "release_num": 2168,
+      "release_date": "2018-09-06",
+      "acquisition_date": "2016-09-09",
+      "resolution_m": 0.5,
+      "sensor": "WV02",
+      "product": "Metro",
+      "layer_id": "WB_2018_R12",
+      "item_id": "9bf3332be9354b219c482e0855757204",
+      "item_url": "https://www.arcgis.com/home/item.html?id=9bf3332be9354b219c482e0855757204",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/2168/{z}/{y}/{x}"
+    },
+    {
+      "release_num": 6984,
+      "release_date": "2016-09-14",
+      "acquisition_date": null,
+      "resolution_m": null,
+      "sensor": null,
+      "product": null,
+      "layer_id": "WB_2016_R16",
+      "item_id": "f736a7cd248b468ea60b21ee9d94ca04",
+      "item_url": "https://www.arcgis.com/home/item.html?id=f736a7cd248b468ea60b21ee9d94ca04",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/6984/{z}/{y}/{x}"
+    },
+    {
+      "release_num": 23383,
+      "release_date": "2014-12-03",
+      "acquisition_date": "2013-06-22",
+      "resolution_m": 0.5,
+      "sensor": "Pleiades",
+      "product": null,
+      "layer_id": "WB_2014_R19",
+      "item_id": "408d5b24fc4e4650bc7799dd1e1e606f",
+      "item_url": "https://www.arcgis.com/home/item.html?id=408d5b24fc4e4650bc7799dd1e1e606f",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/23383/{z}/{y}/{x}"
+    },
+    {
+      "release_num": 30195,
+      "release_date": "2014-11-12",
+      "acquisition_date": "2011-12-11",
+      "resolution_m": 0.5,
+      "sensor": "WV02",
+      "product": "VPP_Delhi_IN_V1",
+      "layer_id": "WB_2014_R18",
+      "item_id": "333683359d8742da9a25ad9c5a34df15",
+      "item_url": "https://www.arcgis.com/home/item.html?id=333683359d8742da9a25ad9c5a34df15",
+      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/30195/{z}/{y}/{x}"
+    }
+  ]
+}

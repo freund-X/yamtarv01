@@ -129,3 +129,71 @@ def bright_white_fraction(blue, green, red, nir, river_mask, refl_min: float = 0
     bands = [np.asarray(b, float) for b in (blue, green, red, nir)]
     white = np.logical_and.reduce([b > refl_min for b in bands])
     return float((white & mask).sum() / mask.sum())
+
+
+def water_mask_from_ndwi_scl(green, nir, scl=None, ndwi_min: float = 0.0):
+    """Identify cloud-free open-water pixels using NDWI (> ndwi_min) or Sentinel-2 SCL water (6)."""
+    import numpy as np
+    w = ndwi(green, nir) > ndwi_min
+    if scl is not None:
+        scl_arr = np.asarray(scl)
+        invalid = np.isin(scl_arr, (0, 1, 3, 8, 9, 10))
+        w = (w | (scl_arr == 6)) & (~invalid)
+    return w
+
+
+def swir_filtered_froth_fraction(
+    blue, green, red, nir, swir16, river_mask,
+    vis_min: float = 0.25, swir_max: float = 0.18,
+) -> float:
+    """Experimental froth candidate requiring high visible brightness AND low SWIR16 reflectance.
+
+    Dry sandbars, concrete embankments, and bridge decks stay bright in SWIR16 (~1610 nm),
+    whereas wet foam/aerated water absorbs strongly in SWIR. Still uncalibrated for public alerts.
+    """
+    import numpy as np
+    mask = np.asarray(river_mask, bool)
+    if mask.sum() == 0:
+        return float("nan")
+    b, g, r, sw = [np.asarray(x, float) for x in (blue, green, red, swir16)]
+    cand = (b > vis_min) & (g > vis_min) & (r > vis_min) & (sw < swir_max)
+    return float((cand & mask).sum() / mask.sum())
+
+
+def evaluate_optical_indices(blue, green, red, nir, swir16, scl, river_mask) -> dict[str, float | int]:
+    """Compute offline diagnostic metrics comparing naive bright-white vs SWIR-filtered froth & NDVI."""
+    import numpy as np
+    mask = np.asarray(river_mask, bool)
+    if scl is not None:
+        scl_arr = np.asarray(scl)
+        mask = mask & (~np.isin(scl_arr, (0, 1, 3, 8, 9, 10)))
+    valid_px = int(mask.sum())
+    if valid_px == 0:
+        return {
+            "valid_pixels": 0,
+            "water_fraction": float("nan"),
+            "floating_vegetation_fraction": float("nan"),
+            "naive_bright_white_fraction": float("nan"),
+            "swir_filtered_froth_fraction": float("nan"),
+            "swir_false_alarm_removed": float("nan"),
+            "median_ndwi": float("nan"),
+            "median_ndvi": float("nan"),
+        }
+
+    wmask = water_mask_from_ndwi_scl(green, nir, scl=scl)
+    water_frac = float((wmask & mask).sum() / valid_px)
+    veg_frac = floating_vegetation_fraction(red, nir, mask)
+    naive_white = bright_white_fraction(blue, green, red, nir, mask)
+    swir_froth = swir_filtered_froth_fraction(blue, green, red, nir, swir16, mask)
+    ndwi_vals = ndwi(green, nir)[mask]
+    ndvi_vals = ndvi(red, nir)[mask]
+    return {
+        "valid_pixels": valid_px,
+        "water_fraction": round(water_frac, 4),
+        "floating_vegetation_fraction": round(veg_frac, 4),
+        "naive_bright_white_fraction": round(naive_white, 4),
+        "swir_filtered_froth_fraction": round(swir_froth, 4),
+        "swir_false_alarm_removed": round(max(0.0, naive_white - swir_froth), 4),
+        "median_ndwi": round(float(np.median(ndwi_vals)), 4),
+        "median_ndvi": round(float(np.median(ndvi_vals)), 4),
+    }

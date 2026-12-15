@@ -6,7 +6,7 @@
   "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2150744",
   "status": "seeded",
   "cadence": "one-off",
-  "notes": "Clean HTML table. Values were read twice; Palla Jun and all Asgarpur rows were read once.",
+  "notes": "Clean HTML table (Lok Sabha US Q1949, PRID 2150744). All 23 rows verified twice against live PIB table (remaining 7 rows double-checked 2026-12-15).",
   "readings": 23
  },
  {
@@ -26,8 +26,8 @@
   "url": "https://dpcc.delhi.gov.in/dpcc/analysis-reports?field_months_value=All&field_years_value=All&field_analysis_name_target_id=481&page=0",
   "status": "active",
   "cadence": "monthly, often late",
-  "notes": "Crawls the live DPCC River Yamuna analysis reports index (discovered 2026-12-14). Scanned PDFs with poor OCR; visually verified rows (Mar, Jun, Sep 2026) live in data/manual/.",
-  "readings": 22
+  "notes": "Crawls the live DPCC River Yamuna analysis reports index (discovered 2026-12-14). Scanned PDFs with poor OCR; all 9 published 2026 monthly sheets (Jan–Sep 2026) visually verified into data/manual/.",
+  "readings": 68
  },
  {
   "id": "dpcc_drains_monthly",
@@ -96,7 +96,7 @@
   "url": null,
   "status": "placeholder",
   "cadence": null,
-  "notes": "Checked 2026-12-14: host returned network-error from probe; candidate for upstream Hathnikund flow and UP quality.",
+  "notes": "Browser check 2026-12-15: https://indiawris.gov.in/wris/ timed out with net::ERR_CONNECTION_TIMED_OUT on two attempts (20s/30s); also returned network-error from CLI probe on 2026-12-14. Remains unconnected placeholder.",
   "readings": 0
  },
  {
@@ -116,7 +116,17 @@
   "url": "https://earth-search.aws.element84.com/v1",
   "status": "active",
   "cadence": null,
-  "notes": "The `yamuna scenes` command lists recent low-cloud scenes over the Delhi stretch.",
+  "notes": "The `yamuna scenes` and `yamuna chips` commands list low-cloud passes and crop 10 m Delhi hotspot WebP chips.",
+  "readings": 0
+ },
+ {
+  "id": "esri_wayback",
+  "name": "Esri World Imagery Wayback (sub-meter historical archive)",
+  "publisher": "Esri, Maxar, Earthstar Geographics, GIS User Community",
+  "url": "https://livingatlas.arcgis.com/wayback/",
+  "status": "browser",
+  "cadence": null,
+  "notes": "Keyless WMTS tile archive streamed directly in the browser with attribution (never rehosted). `yamuna wayback` indexes releases with local updates over Delhi into web/data/wayback.json.",
   "readings": 0
  }
 ]

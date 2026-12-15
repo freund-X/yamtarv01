@@ -41,7 +41,7 @@
   "india_wris": {
     "name": "India-WRIS river gauges and water quality",
     "publisher": "Ministry of Jal Shakti, CWC and ISRO",
-    "notes": "Checked 2026-12-14: host returned network-error from probe; candidate for upstream Hathnikund flow and UP quality.",
+    "notes": "Browser check 2026-12-15: https://indiawris.gov.in/wris/ timed out with net::ERR_CONNECTION_TIMED_OUT on two attempts (20s/30s); also returned network-error from CLI probe on 2026-12-14. Remains unconnected placeholder.",
     "url": null,
     "state": "not connected",
     "connected": false,

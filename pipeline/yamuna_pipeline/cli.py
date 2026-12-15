@@ -25,6 +25,11 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--source")
     sub.add_parser("auto", help="fetch latest readings from connected automatic-monitoring adapters")
     sub.add_parser("scenes", help="list recent low-cloud Sentinel-2 scenes (STAC)")
+    ch = sub.add_parser("chips", help="crop 10 m Sentinel-2 L2A hotspot chips (Earth Search COGs)")
+    ch.add_argument("--recent", type=int, default=3, help="max recent cloud-free passes per hotspot")
+    ch.add_argument("--max-cloud", type=float, default=25.0, help="max local cloud %% inside hotspot bbox")
+    ch.add_argument("--no-anchors", action="store_true", help="skip DPCC 2026 anchor date lookups")
+    sub.add_parser("wayback", help="discover dated Esri World Imagery Wayback sub-meter snapshots for Delhi")
     sub.add_parser("gibs", help="verify GIBS layer ids against the live capabilities document")
     sub.add_parser("all", help="fetch, parse, build")
 
@@ -62,6 +67,15 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "scenes":
         from .sources import satellite
         print(f"{satellite.write_scenes()} scenes written")
+    elif a.cmd == "chips":
+        from .sources import chips
+        doc = chips.build_chips(max_recent=a.recent, max_local_cloud=a.max_cloud, include_anchors=not a.no_anchors)
+        total = sum(len(h["chips"]) for h in doc["hotspots"].values())
+        print(f"{total} hotspot chips written across {len(doc['hotspots'])} hotspots")
+    elif a.cmd == "wayback":
+        from .sources import wayback
+        doc = wayback.build_wayback_manifest()
+        print(f"{len(doc['snapshots'])} distinct Delhi Wayback snapshots written (from {doc['total_esri_releases']} Esri releases)")
     elif a.cmd == "gibs":
         from .sources import satellite
         found = satellite.check_gibs()

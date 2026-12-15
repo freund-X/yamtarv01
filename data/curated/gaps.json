@@ -557,7 +557,7 @@
     },
     {
       "id": "chilla_9",
-      "structure_id": null,
+      "structure_id": "stp_chilla",
       "name": "Chilla (9 MGD)",
       "capacity_mgd": 9,
       "sampling_date": "2026-09-14",
@@ -621,7 +621,7 @@
     },
     {
       "id": "keshopur_new",
-      "structure_id": null,
+      "structure_id": "stp_keshopur",
       "name": "Keshopur (New Phase I)",
       "capacity_mgd": 12,
       "sampling_date": "2026-09-14",
@@ -637,7 +637,7 @@
     },
     {
       "id": "vasant_kunj_ph1",
-      "structure_id": null,
+      "structure_id": "stp_vasant_kunj",
       "name": "Vasant Kunj (Phase I)",
       "capacity_mgd": 2.2,
       "sampling_date": "2026-09-17",
@@ -653,7 +653,7 @@
     },
     {
       "id": "vasant_kunj_ph2",
-      "structure_id": null,
+      "structure_id": "stp_vasant_kunj",
       "name": "Vasant Kunj (Phase II)",
       "capacity_mgd": 3,
       "sampling_date": "2026-09-17",
@@ -669,7 +669,7 @@
     },
     {
       "id": "ghitorni",
-      "structure_id": null,
+      "structure_id": "stp_ghitorni",
       "name": "Ghitorni",
       "capacity_mgd": 5,
       "sampling_date": "2026-09-17",
@@ -685,7 +685,7 @@
     },
     {
       "id": "mehrauli",
-      "structure_id": null,
+      "structure_id": "stp_mehrauli",
       "name": "Mehrauli",
       "capacity_mgd": 5,
       "sampling_date": "2026-09-17",
@@ -701,7 +701,7 @@
     },
     {
       "id": "molar_band",
-      "structure_id": null,
+      "structure_id": "stp_molar_band",
       "name": "Molar Band (mini STP)",
       "capacity_mgd": 0.66,
       "sampling_date": "2026-09-17",

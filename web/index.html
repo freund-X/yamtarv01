@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>YAMTAR // 3D Yamuna River Atlas</title>
-<meta name="description" content="YAMTAR — Fly the 22 km Yamuna pollution cliff in open-licensed 3D: terrain, Delhi cityscape, animated drain load, verified CPCB/DPCC lab records, live basin sensors, and Sentinel-2 imagery.">
+<title>YAMTAR // Yamuna River Evidence Atlas</title>
+<meta name="description" content="YAMTAR — Understand the 22 km Delhi Yamuna pollution cliff in plain language: verified government lab data, 22 drains, sewage plants, 10 m Sentinel-2 satellite proof, and live basin sensors.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -16,8 +16,8 @@
 
 <header class="topbar">
   <div class="top-left">
-    <button id="brand-reset" class="brand" type="button" title="Reset 3D camera to Delhi 22 km stretch">
-      <svg class="emblem" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+    <button id="brand-reset" class="brand" type="button" title="Reset view to Delhi 22 km stretch">
+      <svg class="emblem" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
         <circle cx="16" cy="16" r="13.5" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
         <circle cx="16" cy="16" r="9" fill="none" stroke="#00f6ff" stroke-width="1" stroke-dasharray="2 2" opacity="0.8"/>
         <path d="M16 4 C13 10, 20 13, 15 19 C12 22, 17 25, 16 28" fill="none" stroke="#00f6ff" stroke-width="1.6" stroke-linecap="round"/>
@@ -25,93 +25,115 @@
       </svg>
       <div class="brand-txt">
         <span class="wordmark">YAMTAR</span>
-        <span class="submark">YAMUNA 3D EVIDENCE ATLAS</span>
+        <span class="submark">YAMUNA RIVER ATLAS</span>
       </div>
     </button>
 
     <div class="searchwrap">
-      <input id="quick-search" type="search" placeholder="SEARCH…" autocomplete="off" aria-label="Search stations, STPs, drains, and sensors">
+      <input id="quick-search" type="search" placeholder="Search bridge, drain, STP…" autocomplete="off" aria-label="Search stations, STPs, drains, and sensors">
       <div id="search-results" class="search-drop" hidden></div>
     </div>
   </div>
 
-  <div class="top-center">
-    <button id="btn-story" class="hud-btn story-pill" type="button" title="Launch 6-chapter 3D flight along the Yamuna">▶ FLY THE CLIFF</button>
-    <button id="btn-gaps" class="hud-btn gaps-pill" type="button" aria-pressed="false" title="Expose 22 drains, STP compliance, and sensor blind spot in 3D">GAPS LENS</button>
-
-    <div class="seggrp" role="group" aria-label="Camera views">
-      <button id="zoom-delhi" type="button" class="active">DELHI 22K</button>
-      <button id="zoom-upper" type="button">UPPER</button>
-      <button id="zoom-basin" type="button">FULL BASIN</button>
-    </div>
-
-    <div class="seggrp" role="group" aria-label="Basemap style">
-      <button type="button" data-base="esri" class="active" title="Sub-meter Hi-Res Satellite (Esri World Imagery)">SAT</button>
-      <button type="button" data-base="s2" title="Open Copernicus Sentinel-2 10m Cloudless">S2</button>
-      <button type="button" data-base="dark" title="OpenFreeMap Dark Vector">DARK</button>
-      <button type="button" data-base="void" title="Minimalist Black Canvas">VOID</button>
-    </div>
-
-    <div class="seggrp cam-tools" role="group" aria-label="3D camera controls">
-      <button id="btn-3d" type="button" class="active" aria-pressed="true" title="Toggle 3D terrain, buildings, and pollution pillars">3D</button>
-      <button id="btn-orbit" type="button" aria-pressed="false" title="Orbit camera 360° around current target">ORBIT</button>
-      <button id="btn-clean" type="button" aria-pressed="false" title="Hide interface chrome for clean viewing or recording (H)">CLEAN</button>
-    </div>
-  </div>
+  <nav class="top-center mode-switch" role="tablist" aria-label="Primary citizen views">
+    <button id="mode-health" type="button" role="tab" data-mode="health" aria-selected="true" class="active">River Health</button>
+    <button id="mode-polluted" type="button" role="tab" data-mode="polluted" aria-selected="false">Why It's Polluted</button>
+    <button id="mode-season" type="button" role="tab" data-mode="season" aria-selected="false">Dry vs. Monsoon</button>
+  </nav>
 
   <div class="top-right">
-    <div id="live-pill" class="live-pill" role="status">
-      <span class="pulse-dot" aria-hidden="true"></span>
-      <span id="live-pill-txt">SYNCING…</span>
+    <button id="btn-story" class="hud-btn story-pill" type="button" title="Watch 60-second guided 3D tour along the Yamuna">▶ 60s Tour</button>
+    <button id="toggle-drawer" class="hud-btn" type="button" aria-expanded="false" aria-controls="context-drawer">Full Data</button>
+    <div class="toolswrap">
+      <button id="btn-tools" class="hud-btn" type="button" aria-expanded="false" aria-controls="tools-popover" title="Map settings & researcher tools">⚙ Tools</button>
+      <div id="tools-popover" class="tools-pop reticle" hidden role="dialog" aria-label="Map settings and advanced tools">
+        <div class="tpop-sec">
+          <div class="micro">CAMERA VIEW</div>
+          <div class="seggrp" role="group" aria-label="Camera views">
+            <button id="zoom-delhi" type="button" class="active">Delhi 22 km</button>
+            <button id="zoom-upper" type="button">Upper River</button>
+            <button id="zoom-basin" type="button">Full Basin</button>
+          </div>
+        </div>
+        <div class="tpop-sec">
+          <div class="micro">BASEMAP STYLE</div>
+          <div class="seggrp" role="group" aria-label="Basemap style">
+            <button type="button" data-base="esri" class="active" title="Sub-meter Hi-Res Satellite (Esri World Imagery)">Satellite</button>
+            <button type="button" data-base="s2" title="Open Copernicus Sentinel-2 10m Cloudless">Sentinel-2</button>
+            <button type="button" data-base="dark" title="OpenFreeMap Dark Vector">Dark</button>
+            <button type="button" data-base="void" title="Minimalist Black Canvas">Minimal</button>
+          </div>
+        </div>
+        <div class="tpop-sec">
+          <div class="micro">VIEW CONTROLS</div>
+          <div class="seggrp" role="group" aria-label="3D camera controls">
+            <button id="btn-3d" type="button" class="active" aria-pressed="true">3D Terrain</button>
+            <button id="btn-orbit" type="button" aria-pressed="false">Orbit</button>
+            <button id="btn-clean" type="button" aria-pressed="false" title="Hide interface chrome (H)">Clean [H]</button>
+          </div>
+        </div>
+        <div class="tpop-sec tpop-foot">
+          <button id="open-layers-rail" class="hud-btn" type="button">Open Layers &amp; Lab Metrics Rail</button>
+        </div>
+      </div>
     </div>
-    <span id="utc-clock" class="clock" aria-label="UTC clock">UTC --:--:--</span>
-    <button id="toggle-drawer" class="hud-btn" type="button" aria-expanded="false" aria-controls="context-drawer">◂ DATA CONSOLE</button>
   </div>
 </header>
 
 <main class="stage">
-  <section class="mapwrap" aria-label="Interactive 3D Yamuna basin map">
+  <section class="mapwrap" aria-label="Interactive 3D Yamuna river map">
     <div id="map"></div>
     <div class="vignette" aria-hidden="true"></div>
 
     <button id="exit-clean" class="hud-btn exit-clean" type="button" hidden>EXIT CLEAN VIEW [H / ESC]</button>
 
-    <!-- Floating Hero Intro Card (Cinema-First Landing) -->
-    <section id="hero-card" class="hero-card reticle" aria-label="Yamuna 22 km pollution cliff overview">
+    <!-- Floating Citizen Hero Card (First 10 Seconds) -->
+    <section id="hero-card" class="hero-card reticle" aria-label="Yamuna 22 km pollution overview">
       <div class="hero-eyebrow">
-        <span class="hero-badge">DELHI 22 KM CORRIDOR</span>
-        <span class="mono hero-stat">&lt; 2% OF RIVER · &gt; 80% OF POLLUTION LOAD</span>
+        <span class="hero-badge">DELHI 22 KM STRETCH</span>
+        <span class="mono hero-stat">&lt; 2% OF RIVER · &gt; 80% OF POLLUTION</span>
       </div>
-      <h1 class="hero-title">Watch a river die in 600 meters.</h1>
-      <p id="hero-lede" class="hero-lede">Above Wazirabad Barrage, the Yamuna enters Delhi alive. Below it, fresh flow is impounded and the Najafgarh Drain flips the river anoxic.</p>
-      <div id="hero-kpi" class="hero-kpi" aria-label="Verified latest Delhi cliff contrast"></div>
+      <h1 class="hero-title">The Yamuna enters Delhi alive — and dies within 600 meters.</h1>
+      <p id="hero-lede" class="hero-lede">Above Wazirabad Barrage, the river enters Delhi near bathing norms. Just 600 m downstream, fresh water is stopped and raw drain sewage strips oxygen to zero.</p>
+      <div id="hero-kpi" class="hero-kpi" aria-label="Verified latest Delhi health snapshot"></div>
       <div class="hero-actions">
-        <button id="hero-fly" class="hud-btn primary hero-cta" type="button">▶ FLY THE 22 KM CLIFF (60S)</button>
-        <button id="hero-gaps" class="hud-btn gaps-cta" type="button">EXPOSE GAPS</button>
-        <button id="hero-explore" class="hud-btn" type="button">DATA CONSOLE</button>
-        <button id="hero-dismiss" class="hero-skip" type="button" title="Minimize intro card">HIDE</button>
+        <button id="hero-fly" class="hud-btn primary hero-cta" type="button">▶ Watch 60s Story</button>
+        <button id="hero-gaps" class="hud-btn gaps-cta" type="button">Why It's Polluted</button>
+        <button id="hero-season" class="hud-btn" type="button">Dry vs. Monsoon</button>
+        <button id="hero-dismiss" class="hero-skip" type="button" title="Close intro card">Hide</button>
       </div>
     </section>
 
-    <!-- Floating Gaps Lens Key & Quick Summary (visible when GAPS LENS active) -->
-    <div id="gaps-hud" class="gaps-hud reticle" hidden aria-label="3D Gaps Lens summary">
-      <span class="gaps-hud-tag">GAPS LENS // SEP 2026</span>
-      <span id="gaps-hud-txt" class="mono">15/22 DRAINS OVER NORM · 7/30 STP SHEETS FAILING · 0 LIVE DELHI SENSORS</span>
-      <button id="gaps-hud-open" class="linkbtn" type="button">AUDIT TABLE →</button>
-    </div>
-
-    <!-- Floating Seasonal Time-Scrub (Dry vs Monsoon 3D Contrast) -->
-    <section id="time-scrub" class="time-scrub reticle" aria-label="Seasonal water quality time scrubber">
-      <div class="ts-top">
-        <span class="micro">E-FLOW SCRUB</span>
-        <span id="ts-delta" class="ts-delta mono">OKHLA 10 · ASGARPUR NIL</span>
+    <!-- Synchronized Seasonal Visual Proof Dock (Dry vs. Monsoon Mode) -->
+    <section id="season-dock" class="season-dock reticle" hidden aria-label="Dry season vs monsoon visual comparison">
+      <div class="sd-head">
+        <div>
+          <span class="micro">DRY VS. MONSOON · 10 M SATELLITE + LAB PROOF</span>
+        </div>
+        <div class="sd-hs-btns" role="group" aria-label="Hotspot location">
+          <button id="season-hs-okhla" type="button" class="active" data-hs="okhla_kalindi_kunj">Okhla Foam Zone</button>
+          <button id="season-hs-wazirabad" type="button" data-hs="wazirabad_najafgarh">Wazirabad Cliff</button>
+          <button id="season-expand" type="button" class="frame-exp-mini" title="Expand comparison dock" aria-pressed="false">⤢</button>
+        </div>
       </div>
-      <div class="ts-row">
-        <button id="ts-dry" class="ts-btn" type="button" title="Jump to dry pre-monsoon (Jun 2026)">JUN '26</button>
-        <button id="ts-monsoon" class="ts-btn" type="button" title="Jump to monsoon peak (Sep 2026)">SEP '26</button>
-        <button id="ts-play" class="ts-btn ts-play" type="button" title="Animate across verified months">▶</button>
-        <input id="ts-range" type="range" min="0" max="0" value="0" aria-label="Scrub sampling month">
-        <span id="ts-label" class="ts-month mono">LATEST</span>
+
+      <div class="sd-toggle" role="group" aria-label="Compare season">
+        <button id="season-dry" type="button" class="sd-btn">
+          <b>Dry Season · Jun 2026</b>
+          <small>Low flow · Dark anoxic water</small>
+        </button>
+        <button id="season-monsoon" type="button" class="sd-btn active">
+          <b>Monsoon · Sep 2026</b>
+          <small>High flow · Temporary flush</small>
+        </button>
+      </div>
+
+      <div id="season-verdict" class="sd-verdict"></div>
+
+      <div class="sd-foot">
+        <button id="season-drape-toggle" type="button" class="linkbtn" aria-pressed="true">10 m Satellite Drape: ON</button>
+        <span id="season-sat-meta" class="mono sd-sat-meta">Sentinel-2 L2A</span>
+        <a id="season-pdf-link" href="https://dpcc.delhi.gov.in/" target="_blank" rel="noopener">Verify DPCC PDF ↗</a>
       </div>
     </section>
 
@@ -144,10 +166,14 @@
       <div id="story-dots" class="story-dots" role="tablist" aria-label="Story chapters"></div>
     </section>
 
-    <aside id="left-rail" class="rail reticle collapsed" aria-label="Metrics and map layers">
+    <!-- Researcher Layers & Lab Metrics Rail (Collapsed by default, opened via ⚙ Tools) -->
+    <aside id="left-rail" class="rail reticle collapsed" aria-label="Researcher metrics and map layers">
       <div class="rail-head">
-        <span class="micro">3D &amp; HYDROLOGY LAYERS</span>
-        <button id="toggle-rail" class="icon-btn" type="button" title="Collapse left rail" aria-expanded="false">◂</button>
+        <span class="micro">LAYERS &amp; LAB METRICS</span>
+        <div class="rail-head-btns">
+          <button id="rail-expand" class="icon-btn" type="button" title="Expand layers panel width" aria-pressed="false">⤢</button>
+          <button id="toggle-rail" class="icon-btn" type="button" title="Close layers rail" aria-expanded="false">✕</button>
+        </div>
       </div>
 
       <div class="rail-body">
@@ -184,7 +210,7 @@
           <div class="layer-stack" role="group" aria-label="Map overlays">
             <button type="button" class="lchip" data-layer="live" aria-pressed="true"><i class="sq-sw sw-live"></i><span>LIVE CPCB SENSORS</span><b id="cnt-live">0</b></button>
             <button type="button" class="lchip" data-layer="drains" aria-pressed="true"><i class="sq-sw sw-drain"></i><span>MAJOR DRAINS</span><b>OSM</b></button>
-            <button type="button" class="lchip" data-layer="stps" aria-pressed="true"><i class="sq-sw sw-stp"></i><span>SEWAGE PLANTS</span><b id="cnt-stp">5</b></button>
+            <button type="button" class="lchip" data-layer="stps" aria-pressed="true"><i class="sq-sw sw-stp"></i><span>SEWAGE PLANTS</span><b id="cnt-stp">11</b></button>
             <button type="button" class="lchip" data-layer="structures" aria-pressed="true"><i class="sq-sw sw-struct"></i><span>BARRAGES &amp; CLUSTERS</span><b id="cnt-struct">6</b></button>
           </div>
         </div>
@@ -193,28 +219,31 @@
       </div>
     </aside>
 
-    <button id="rail-reopen" class="rail-reopen hud-btn" type="button">LAYERS ▸</button>
-
-    <div class="bottom-hud" aria-label="Coordinates and freshness status">
+    <!-- Minimal Non-Overlapping Freshness Strip -->
+    <div class="bottom-hud" aria-label="Data freshness and attribution">
       <div class="coord-strip">
-        <span id="cursor-coords" class="mono">LAT 28.6400° N · LON 77.2600° E · Z 11.4 · P 58°</span>
-        <span class="sep">//</span>
-        <span id="fresh" class="fresh-inline">Loading public telemetry…</span>
-      </div>
-      <div class="attr-strip">
-        YAMTAR // MIT CODE · OSM ODBL · ESRI WORLD IMAGERY · AWS TERRAIN · CPCB · DPCC · NASA GIBS · EOX SENTINEL-2 · <a href="../DATA_LICENSES.md" target="_blank" rel="noopener">LICENSES</a>
+        <span id="fresh" class="fresh-inline">Loading public water-quality data…</span>
+        <span class="sep">·</span>
+        <a href="../DATA_LICENSES.md" target="_blank" rel="noopener">Sources &amp; Licenses</a>
       </div>
     </div>
   </section>
 
-  <aside id="context-drawer" class="drawer reticle collapsed" aria-label="Telemetry context inspector">
-    <nav class="tabs" role="tablist">
-      <button role="tab" aria-selected="true" data-tab="stations">STATIONS</button>
-      <button role="tab" aria-selected="false" data-tab="gaps">GAPS</button>
-      <button role="tab" aria-selected="false" data-tab="river">RIVER &amp; FLOW</button>
-      <button role="tab" aria-selected="false" data-tab="satellite">SATELLITE</button>
-      <button role="tab" aria-selected="false" data-tab="sources">SOURCES</button>
-    </nav>
+  <aside id="context-drawer" class="drawer reticle collapsed" aria-label="Full data and audit console">
+    <div id="drawer-resizer" class="drawer-resizer" role="separator" aria-orientation="vertical" aria-label="Drag to resize data drawer" title="Drag to resize (double-click to reset)"></div>
+    <div class="drawer-head">
+      <nav class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="stations">STATIONS</button>
+        <button role="tab" aria-selected="false" data-tab="gaps">WHY POLLUTED</button>
+        <button role="tab" aria-selected="false" data-tab="river">RIVER</button>
+        <button role="tab" aria-selected="false" data-tab="satellite">SATELLITE</button>
+        <button role="tab" aria-selected="false" data-tab="sources">SOURCES</button>
+      </nav>
+      <div class="drawer-win-btns">
+        <button id="drawer-expand" class="win-btn" type="button" title="Expand panel width (Normal → Wide → Full)" aria-label="Expand panel width">⤢</button>
+        <button id="drawer-close" class="win-btn" type="button" title="Close data panel" aria-label="Close data panel">✕</button>
+      </div>
+    </div>
 
     <div id="telemetry-strip" class="tstrip" aria-label="Basin telemetry summary"></div>
 
@@ -226,9 +255,13 @@
       <section id="tab-sources" class="panel" role="tabpanel" hidden></section>
     </div>
   </aside>
+  <div id="frame-backdrop" class="frame-backdrop" hidden></div>
 </main>
 
 <script src="vendor/maplibre-gl.js"></script>
+<script src="modules/optical.js"></script>
+<script src="modules/wayback.js"></script>
+<script src="modules/evidence.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

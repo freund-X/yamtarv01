@@ -1,0 +1,396 @@
+{
+  "generated_at": "2026-12-15T10:55:10.172264+00:00",
+  "license": "ESA Copernicus Sentinel-2 L2A (open data, via Element 84 Earth Search STAC)",
+  "hotspots": {
+    "wazirabad_najafgarh": {
+      "id": "wazirabad_najafgarh",
+      "name": "Wazirabad Barrage \u2192 Najafgarh Confluence",
+      "short_name": "Wazirabad / Najafgarh",
+      "bbox": [
+        77.218,
+        28.688,
+        77.252,
+        28.724
+      ],
+      "coordinates": [
+        [
+          77.218,
+          28.724
+        ],
+        [
+          77.252,
+          28.724
+        ],
+        [
+          77.252,
+          28.688
+        ],
+        [
+          77.218,
+          28.688
+        ]
+      ],
+      "stations": [
+        "wazirabad",
+        "isbt"
+      ],
+      "focus_camera": {
+        "center": [
+          77.234,
+          28.706
+        ],
+        "zoom": 13.8,
+        "pitch": 45,
+        "bearing": 145
+      },
+      "why": "Shows the 600 m color/turbidity cliff where impounded river water meets the Najafgarh Drain outfall.",
+      "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/analysis_report_river_yamuna_sep-2026_0001.pdf",
+      "chips": [
+        {
+          "date": "2026-12-14",
+          "datetime": "2026-12-14T05:41:05.309000Z",
+          "scene_id": "S2B_43RGM_20261214_0_L2A",
+          "tile_cloud_pct": 0.0,
+          "local_cloud_pct": 0.0,
+          "anchor_month": null,
+          "anchor_date": null,
+          "natural": "data/chips/wazirabad_najafgarh/2026-12-14_natural.webp",
+          "enhanced": "data/chips/wazirabad_najafgarh/2026-12-14_enhanced.webp",
+          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/12/S2B_43RGM_20261214_0_L2A/TCI.tif",
+          "width": 332,
+          "height": 401
+        },
+        {
+          "date": "2026-11-29",
+          "datetime": "2026-11-29T05:41:03.050000Z",
+          "scene_id": "S2C_43RGM_20261129_0_L2A",
+          "tile_cloud_pct": 0.0,
+          "local_cloud_pct": 0.0,
+          "anchor_month": null,
+          "anchor_date": null,
+          "natural": "data/chips/wazirabad_najafgarh/2026-11-29_natural.webp",
+          "enhanced": "data/chips/wazirabad_najafgarh/2026-11-29_enhanced.webp",
+          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/11/S2C_43RGM_20261129_0_L2A/TCI.tif",
+          "width": 332,
+          "height": 401
+        },
+        {
+          "date": "2026-11-24",
+          "datetime": "2026-11-24T05:41:05.840000Z",
+          "scene_id": "S2B_43RGM_20261124_0_L2A",
+          "tile_cloud_pct": 0.0,
+          "local_cloud_pct": 0.0,
+          "anchor_month": null,
+          "anchor_date": null,
+          "natural": "data/chips/wazirabad_najafgarh/2026-11-24_natural.webp",
+          "enhanced": "data/chips/wazirabad_najafgarh/2026-11-24_enhanced.webp",
+          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/11/S2B_43RGM_20261124_0_L2A/TCI.tif",
+          "width": 332,
+          "height": 401
+        },
+        {
+          "date": "2026-09-10",
+          "datetime": "2026-09-10T05:41:01.003000Z",
+          "scene_id": "S2C_43RGM_20260910_0_L2A",
+          "tile_cloud_pct": 3.39,
+          "local_cloud_pct": 0.0,
+          "anchor_month": "2026-09",
+          "anchor_date": "2026-09-07",
+          "natural": "data/chips/wazirabad_najafgarh/2026-09-10_natural.webp",
+          "enhanced": "data/chips/wazirabad_najafgarh/2026-09-10_enhanced.webp",
+          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/9/S2C_43RGM_20260910_0_L2A/TCI.tif",
+          "width": 332,
+          "height": 401
+        },
+        {
+          "date": "2026-06-04",
+          "datetime": "2026-06-04T05:41:19.614000Z",
+          "scene_id": "S2A_43RGM_20260604_1_L2A",
+          "tile_cloud_pct": 1.07,
+          "local_cloud_pct": 0.0,
+          "anchor_month": "2026-06",
+          "anchor_date": "2026-06-03",
+          "natural": "data/chips/wazirabad_najafgarh/2026-06-04_natural.webp",
+          "enhanced": "data/chips/wazirabad_najafgarh/2026-06-04_enhanced.webp",
+          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/6/S2A_43RGM_20260604_1_L2A/TCI.tif",
+          "width": 332,
+          "height": 401
+        },
+        {
+          "date": "2026-03-06",
+          "datetime": "2026-03-06T05:41:22.395000Z",
+          "scene_id": "S2A_43RGM_20260306_2_L2A",
+          "tile_cloud_pct": 0.0,
+          "local_cloud_pct": 0.0,
+          "anchor_month": "2026-03",
+          "anchor_date": "2026-03-09",
+          "natural": "data/chips/wazirabad_najafgarh/2026-03-06_natural.webp",
+          "enhanced": "data/chips/wazirabad_najafgarh/2026-03-06_enhanced.webp",
+          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/3/S2A_43RGM_20260306_2_L2A/TCI.tif",
+          "width": 332,
+          "height": 401
+        }
+      ]
+    },
+    "ito_nizamuddin": {
+      "id": "ito_nizamuddin",
+      "name": "ITO Barrage \u2192 Nizamuddin Stretch",
+      "short_name": "ITO / Nizamuddin",
+      "bbox": [
+        77.242,
+        28.584,
+        77.282,
+        28.634
+      ],
+      "coordinates": [
+        [
+          77.242,
+          28.634
+        ],
+        [
+          77.282,
+          28.634
+        ],
+        [
+          77.282,
+          28.584
+        ],
+        [
+          77.242,
+          28.584
+        ]
+      ],
+      "stations": [
+        "ito",
+        "nizamuddin"
+      ],
+      "focus_camera": {
+        "center": [
+          77.262,
+          28.61
+        ],
+        "zoom": 13.4,
+        "pitch": 45,
+        "bearing": 150
+      },
+      "why": "Central Delhi anoxic reach receiving Power House, SEN Nursing Home, Drain 12A/14, and Barapulla outflows.",
+      "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/analysis_report_river_yamuna_sep-2026_0001.pdf",
+      "chips": [
+        {
+          "date": "2026-12-14",
+          "datetime": "2026-12-14T05:41:05.309000Z",
+          "scene_id": "S2B_43RGM_20261214_0_L2A",
+          "tile_cloud_pct": 0.0,
+          "local_cloud_pct": 0.0,
+          "anchor_month": null,
+          "anchor_date": null,
+          "natural": "data/chips/ito_nizamuddin/2026-12-14_natural.webp",
+          "enhanced": "data/chips/ito_nizamuddin/2026-12-14_enhanced.webp",
+          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/12/S2B_43RGM_20261214_0_L2A/TCI.tif",
+          "width": 391,
+          "height": 557
+        },
+        {
+          "date": "2026-11-29",
+          "datetime": "2026-11-29T05:41:03.050000Z",
+          "scene_id": "S2C_43RGM_20261129_0_L2A",
+          "tile_cloud_pct": 0.0,
+          "local_cloud_pct": 0.0,
+          "anchor_month": null,
+          "anchor_date": null,
+          "natural": "data/chips/ito_nizamuddin/2026-11-29_natural.webp",
+          "enhanced": "data/chips/ito_nizamuddin/2026-11-29_enhanced.webp",
+          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/11/S2C_43RGM_20261129_0_L2A/TCI.tif",
+          "width": 391,
+          "height": 557
+        },
+        {
+          "date": "2026-11-24",
+          "datetime": "2026-11-24T05:41:05.840000Z",
+          "scene_id": "S2B_43RGM_20261124_0_L2A",
+          "tile_cloud_pct": 0.0,
+          "local_cloud_pct": 0.0,
+          "anchor_month": null,
+          "anchor_date": null,
+          "natural": "data/chips/ito_nizamuddin/2026-11-24_natural.webp",
+          "enhanced": "data/chips/ito_nizamuddin/2026-11-24_enhanced.webp",
+          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/11/S2B_43RGM_20261124_0_L2A/TCI.tif",
+          "width": 391,
+          "height": 557
+        },
+        {
+          "date": "2026-09-10",
+          "datetime": "2026-09-10T05:41:01.003000Z",
+          "scene_id": "S2C_43RGM_20260910_0_L2A",
+          "tile_cloud_pct": 3.39,
+          "local_cloud_pct": 0.0,
+          "anchor_month": "2026-09",
+          "anchor_date": "2026-09-07",
+          "natural": "data/chips/ito_nizamuddin/2026-09-10_natural.webp",
+          "enhanced": "data/chips/ito_nizamuddin/2026-09-10_enhanced.webp",
+          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/9/S2C_43RGM_20260910_0_L2A/TCI.tif",
+          "width": 391,
+          "height": 557
+        },
+        {
+          "date": "2026-06-04",
+          "datetime": "2026-06-04T05:41:19.614000Z",
+          "scene_id": "S2A_43RGM_20260604_1_L2A",
+          "tile_cloud_pct": 1.07,
+          "local_cloud_pct": 0.0,
+          "anchor_month": "2026-06",
+          "anchor_date": "2026-06-03",
+          "natural": "data/chips/ito_nizamuddin/2026-06-04_natural.webp",
+          "enhanced": "data/chips/ito_nizamuddin/2026-06-04_enhanced.webp",
+          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/6/S2A_43RGM_20260604_1_L2A/TCI.tif",
+          "width": 391,
+          "height": 557
+        },
+        {
+          "date": "2026-03-06",
+          "datetime": "2026-03-06T05:41:22.395000Z",
+          "scene_id": "S2A_43RGM_20260306_2_L2A",
+          "tile_cloud_pct": 0.0,
+          "local_cloud_pct": 0.0,
+          "anchor_month": "2026-03",
+          "anchor_date": "2026-03-09",
+          "natural": "data/chips/ito_nizamuddin/2026-03-06_natural.webp",
+          "enhanced": "data/chips/ito_nizamuddin/2026-03-06_enhanced.webp",
+          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/3/S2A_43RGM_20260306_2_L2A/TCI.tif",
+          "width": 391,
+          "height": 557
+        }
+      ]
+    },
+    "okhla_kalindi_kunj": {
+      "id": "okhla_kalindi_kunj",
+      "name": "Okhla Barrage \u2192 Kalindi Kunj & Shahdara Outfall",
+      "short_name": "Okhla / Kalindi Kunj",
+      "bbox": [
+        77.294,
+        28.526,
+        77.334,
+        28.562
+      ],
+      "coordinates": [
+        [
+          77.294,
+          28.562
+        ],
+        [
+          77.334,
+          28.562
+        ],
+        [
+          77.334,
+          28.526
+        ],
+        [
+          77.294,
+          28.526
+        ]
+      ],
+      "stations": [
+        "okhla_barrage",
+        "asgarpur"
+      ],
+      "focus_camera": {
+        "center": [
+          77.313,
+          28.545
+        ],
+        "zoom": 13.8,
+        "pitch": 48,
+        "bearing": 125
+      },
+      "why": "Recurring toxic foam hotspot below Okhla spillway plus East-bank Shahdara Drain plume.",
+      "source_url": "https://theprint.in/india/untreated-sewage-detergents-behind-recurring-toxic-froth-in-yamuna-govt-tells-rs/2874343",
+      "chips": [
+        {
+          "date": "2026-12-14",
+          "datetime": "2026-12-14T05:41:05.309000Z",
+          "scene_id": "S2B_43RGM_20261214_0_L2A",
+          "tile_cloud_pct": 0.0,
+          "local_cloud_pct": 0.0,
+          "anchor_month": null,
+          "anchor_date": null,
+          "natural": "data/chips/okhla_kalindi_kunj/2026-12-14_natural.webp",
+          "enhanced": "data/chips/okhla_kalindi_kunj/2026-12-14_enhanced.webp",
+          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/12/S2B_43RGM_20261214_0_L2A/TCI.tif",
+          "width": 391,
+          "height": 401
+        },
+        {
+          "date": "2026-11-29",
+          "datetime": "2026-11-29T05:41:03.050000Z",
+          "scene_id": "S2C_43RGM_20261129_0_L2A",
+          "tile_cloud_pct": 0.0,
+          "local_cloud_pct": 0.0,
+          "anchor_month": null,
+          "anchor_date": null,
+          "natural": "data/chips/okhla_kalindi_kunj/2026-11-29_natural.webp",
+          "enhanced": "data/chips/okhla_kalindi_kunj/2026-11-29_enhanced.webp",
+          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/11/S2C_43RGM_20261129_0_L2A/TCI.tif",
+          "width": 391,
+          "height": 401
+        },
+        {
+          "date": "2026-11-24",
+          "datetime": "2026-11-24T05:41:05.840000Z",
+          "scene_id": "S2B_43RGM_20261124_0_L2A",
+          "tile_cloud_pct": 0.0,
+          "local_cloud_pct": 0.0,
+          "anchor_month": null,
+          "anchor_date": null,
+          "natural": "data/chips/okhla_kalindi_kunj/2026-11-24_natural.webp",
+          "enhanced": "data/chips/okhla_kalindi_kunj/2026-11-24_enhanced.webp",
+          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/11/S2B_43RGM_20261124_0_L2A/TCI.tif",
+          "width": 391,
+          "height": 401
+        },
+        {
+          "date": "2026-09-10",
+          "datetime": "2026-09-10T05:41:01.003000Z",
+          "scene_id": "S2C_43RGM_20260910_0_L2A",
+          "tile_cloud_pct": 3.39,
+          "local_cloud_pct": 0.0,
+          "anchor_month": "2026-09",
+          "anchor_date": "2026-09-07",
+          "natural": "data/chips/okhla_kalindi_kunj/2026-09-10_natural.webp",
+          "enhanced": "data/chips/okhla_kalindi_kunj/2026-09-10_enhanced.webp",
+          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/9/S2C_43RGM_20260910_0_L2A/TCI.tif",
+          "width": 391,
+          "height": 401
+        },
+        {
+          "date": "2026-06-04",
+          "datetime": "2026-06-04T05:41:19.614000Z",
+          "scene_id": "S2A_43RGM_20260604_1_L2A",
+          "tile_cloud_pct": 1.07,
+          "local_cloud_pct": 0.0,
+          "anchor_month": "2026-06",
+          "anchor_date": "2026-06-03",
+          "natural": "data/chips/okhla_kalindi_kunj/2026-06-04_natural.webp",
+          "enhanced": "data/chips/okhla_kalindi_kunj/2026-06-04_enhanced.webp",
+          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/6/S2A_43RGM_20260604_1_L2A/TCI.tif",
+          "width": 391,
+          "height": 401
+        },
+        {
+          "date": "2026-03-06",
+          "datetime": "2026-03-06T05:41:22.395000Z",
+          "scene_id": "S2A_43RGM_20260306_2_L2A",
+          "tile_cloud_pct": 0.0,
+          "local_cloud_pct": 0.0,
+          "anchor_month": "2026-03",
+          "anchor_date": "2026-03-09",
+          "natural": "data/chips/okhla_kalindi_kunj/2026-03-06_natural.webp",
+          "enhanced": "data/chips/okhla_kalindi_kunj/2026-03-06_enhanced.webp",
+          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/3/S2A_43RGM_20260306_2_L2A/TCI.tif",
+          "width": 391,
+          "height": 401
+        }
+      ]
+    }
+  }
+}
