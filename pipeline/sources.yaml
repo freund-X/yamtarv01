@@ -37,10 +37,29 @@ sources:
     urls:
       - https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_march-26%29_1%29.pdf
       - https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_analysis_results_june-2026%29_0001.pdf
+      - https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/analysis_report_river_yamuna_sep-2026_0001.pdf
     parser: dpcc_river
     cadence: monthly, often late
     status: active
-    notes: Crawls the live DPCC River Yamuna analysis reports index (discovered 2026-12-14). Scanned PDFs with poor OCR; visually verified rows live in data/manual/.
+    notes: Crawls the live DPCC River Yamuna analysis reports index (discovered 2026-12-14). Scanned PDFs with poor OCR; visually verified rows (Mar, Jun, Sep 2026) live in data/manual/.
+
+  - id: dpcc_drains_monthly
+    name: DPCC monthly wastewater quality status of 22 Delhi drains
+    publisher: Delhi Pollution Control Committee
+    url: https://dpcc.delhi.gov.in/dpcc/analysis-reports?field_months_value=All&field_years_value=All&field_analysis_name_target_id=480&page=0
+    kind: curated_registry
+    cadence: monthly
+    status: seeded
+    notes: Scanned PDF tables covering 22 drains outfalling into the Yamuna (plus Najafgarh subdrains, UP drains, and Agra Canal/Hindon Cut). Sep 2026 (sampled 2026-09-07) visually verified into data/curated/gaps.json.
+
+  - id: dpcc_stps_monthly
+    name: DPCC monthly STP inlet/outlet compliance reports (30 sheets)
+    publisher: Delhi Pollution Control Committee
+    url: https://dpcc.delhi.gov.in/dpcc/analysis-reports?field_months_value=All&field_years_value=All&field_analysis_name_target_id=482&page=0
+    kind: curated_registry
+    cadence: monthly
+    status: seeded
+    notes: Scanned monthly sheets evaluating DJB STPs against 10/10 mg/L BOD/TSS and 230 MPN/100ml faecal coliform standards. Sep 2026 flagship and non-compliant sheets visually verified into data/curated/gaps.json.
 
   - id: delhi_ifc_bulletin
     name: Delhi Irrigation and Flood Control daily bulletin

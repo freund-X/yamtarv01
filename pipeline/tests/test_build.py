@@ -127,3 +127,12 @@ def test_manual_confirmation_clears_review_queue(tmp_repo):
     meta = B.build()
     assert meta["needs_review"] == 0
     assert meta["latest_usable_month"] == "2026-03"
+
+
+def test_curated_gaps_copied_when_present(tmp_repo):
+    sample = {"report_month": "2026-09", "drains": [{"id": "najafgarh_drain", "bod": 62}], "stps": []}
+    (tmp_repo / "data/curated/gaps.json").write_text(json.dumps(sample), encoding="utf-8")
+    B.build()
+    out = json.loads((tmp_repo / "web/data/gaps.json").read_text("utf-8"))
+    assert out["report_month"] == "2026-09"
+    assert out["drains"][0]["id"] == "najafgarh_drain"

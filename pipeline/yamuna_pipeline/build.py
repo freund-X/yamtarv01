@@ -141,8 +141,10 @@ def build() -> dict:
         seed_flows += json.loads(path.read_text("utf-8"))
     flows = merge_flows(seed_flows, parsed_flows)
 
-    for name in ("stations", "structures", "river_profile", "satellite_layers"):
+    for name in ("stations", "structures", "river_profile", "satellite_layers", "gaps"):
         src = REPO / "data" / "curated" / f"{name}.json"
+        if not src.exists():
+            continue
         if name == "satellite_layers" and (WEB_DATA / "satellite_layers.json").exists() \
                 and any(l.get("verified") for l in json.loads((WEB_DATA / "satellite_layers.json").read_text("utf-8"))) \
                 and not any(l.get("verified") for l in json.loads(src.read_text("utf-8"))):

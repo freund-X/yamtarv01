@@ -1,4 +1,4 @@
-/* YAMTAR // Yamuna Basin Intelligence Console. Zero-build static viewer reading ./data/*.json & *.geojson. */
+/* YAMTAR // 3D Yamuna Evidence Atlas. Zero-build static viewer reading ./data/*.json & *.geojson. */
 (function () {
   "use strict";
 
@@ -42,12 +42,17 @@
   const MARKER_SKIP = new Set(["wazirabad_barrage", "okhla_barrage_struct"]);
   const RIVER_ORDER = ["palla", "wazirabad", "isbt", "ito", "nizamuddin", "okhla_barrage", "asgarpur"];
   const COLORS = ["#5a6970", "#4fd8ff", "#ffb547", "#ff7a3d", "#ff3b3b"];
+  const STP_CAPACITY_MLD = {
+    stp_okhla: 564, stp_kondli: 410, stp_rithala: 364, stp_coronation_pillar: 318, stp_yamuna_vihar: 227,
+  };
 
   const METRICS = {
     bod: {
       label: "BOD", unit: "MG/L", limit: 3, limitText: "≤ 3 MG/L BATHING NORM",
       cls: (v) => (v == null ? 0 : v <= 3 ? 1 : v <= 10 ? 2 : v <= 30 ? 3 : 4),
       short: (v) => (v == null ? "–" : String(Math.round(v))),
+      height: (v) => (v == null ? 24 : Math.min(520, Math.max(26, v * 8.2))),
+      limitHeight: 28,
       legend: [["c1", "≤ 3 · BATHING NORM"], ["c2", "3 – 10 · STRESSED"], ["c3", "10 – 30 · SEVERE"], ["c4", "> 30 · CRITICAL"], ["c0", "NO VALUE"]],
     },
     do: {
@@ -58,35 +63,51 @@
         return v >= 5 ? 1 : v >= 3 ? 2 : v >= 1 ? 3 : 4;
       },
       short: (v, flag) => (flag === "NIL" ? "0" : flag === "BDL" ? "<.3" : v == null ? "–" : String(v)),
+      height: (v, flag) => (flag === "NIL" || flag === "BDL" ? 22 : v == null ? 20 : Math.min(440, Math.max(22, v * 46))),
+      limitHeight: 5 * 46,
       legend: [["c1", "≥ 5 · HEALTHY"], ["c2", "3 – 5 · LOW"], ["c3", "1 – 3 · HYPOXIC"], ["c4", "< 1 / NIL · ANOXIC"], ["c0", "NO VALUE"]],
     },
     fc: {
       label: "FAECAL COLIFORM", unit: "MPN/100ML", limit: 2500, limitText: "≤ 2,500 MAX PERMISSIBLE",
       cls: (v) => (v == null ? 0 : v <= 2500 ? 1 : v <= 25000 ? 2 : v <= 200000 ? 3 : 4),
       short: (v) => (v == null ? "–" : v >= 1e6 ? (v / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : v >= 1000 ? Math.round(v / 1000) + "K" : String(Math.round(v))),
+      height: (v) => (v == null ? 24 : Math.min(520, Math.max(28, (Math.log10(Math.max(100, v)) - 2) * 102))),
+      limitHeight: (Math.log10(2500) - 2) * 102,
       legend: [["c1", "≤ 2.5K · PERMISSIBLE"], ["c2", "2.5K – 25K"], ["c3", "25K – 200K"], ["c4", "> 200K · EXTREME"], ["c0", "NO VALUE"]],
     },
     nh4n: {
       label: "AMMONIA NH₄-N", unit: "MG/L", limit: 1.0, limitText: "1.0 MG/L WTP STRESS",
       cls: (v) => (v == null ? 0 : v <= 0.5 ? 1 : v <= 1.2 ? 2 : v <= 3.0 ? 3 : 4),
       short: (v) => (v == null ? "–" : v.toFixed(1)),
+      height: (v) => (v == null ? 24 : Math.min(500, Math.max(26, v * 110))),
+      limitHeight: 1.0 * 110,
       legend: [["c1", "≤ 0.5 · LOW"], ["c2", "0.5 – 1.2 · WATCH"], ["c3", "1.2 – 3.0 · HIGH"], ["c4", "> 3.0 · WTP RISK"], ["c0", "NO VALUE"]],
     },
   };
 
   const SECONDARY_STATIONS = new Set(["agra_canal_madanpur", "hindon_cut"]);
   const LEFT_LABEL_STATIONS = new Set(["nizamuddin", "asgarpur", "okhla_barrage"]);
+  const BASIN_BOUNDS = [75.8, 24.8, 82.8, 31.6];
+  const HIMALAYA_BOUNDS = [76.2, 28.95, 79.4, 31.6];
+  const ESRI_TILES = ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"];
   const S2_TILES = ["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg"];
-  const OFM_STYLE = "https://tiles.openfreemap.org/styles/dark";
+  const TERRARIUM_TILES = ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"];
+  const OFM_VECTOR_URL = "https://tiles.openfreemap.org/planet";
+  const OFM_GLYPHS = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf";
 
   const st = {
     stations: [], readings: [], structures: null, profile: null, sources: [], meta: {}, flow: [],
-    auto: {}, autoReadings: [], layers: [], scenesDoc: null, riverGeo: null,
-    map: null, stationMarkers: {}, structMarkers: [],
-    selected: null, metric: "bod", month: "latest", basemap: "carto",
-    overlays: { live: true, drains: true, stps: true, structures: true },
-    structFilter: "all",
+    auto: {}, autoReadings: [], layers: [], scenesDoc: null, riverGeo: null, gaps: null,
+    map: null, mapLoaded: false, dataLoaded: false, vectorLoaded: false, terrainActive: false,
+    stationMarkers: {}, structMarkers: [],
+    selected: null, metric: "bod", month: "latest", basemap: "esri",
+    is3d: true, orbitOn: false, cleanMode: false, gapsMode: false,
+    overlays: { live: true, drains: true, stps: true, structures: true, pillars: true, flow: true, buildings: true, blindspot: false, gapDrains: false },
+    structFilter: "all", gapDrainFilter: "all", highlightGapId: null,
     sat: { on: false, opacity: 0.85 },
+    story: { active: false, playing: false, index: 0, startedAt: 0, durationMs: 10500, raf: 0, chapters: [] },
+    flowAnim: { raf: 0, paths: [], particles: [], lastTs: 0 },
+    orbitRaf: 0, orbitLastTs: 0, timePlayTimer: 0,
   };
 
   const monthLabel = (m) => {
@@ -130,17 +151,287 @@
     }
     return Object.values(map);
   }
+  function latestSceneThumb() {
+    const scenes = (st.scenesDoc && Array.isArray(st.scenesDoc.scenes)) ? st.scenesDoc.scenes : [];
+    const withThumb = scenes.filter((x) => x.thumbnail).sort((a, b) => ((a.datetime || "") < (b.datetime || "") ? 1 : -1));
+    return withThumb[0] || null;
+  }
 
-  /* ---------- live UTC clock, freshness & dotted-leader telemetry strip ---------- */
+  /* ---------- geometry helpers for 3D pillars, rings & STP prisms ---------- */
+  function polyRing(lon, lat, radiusM, sides, reverse) {
+    const dLat = radiusM / 111320;
+    const dLon = radiusM / (111320 * Math.cos((lat * Math.PI) / 180));
+    const pts = [];
+    for (let i = 0; i <= sides; i++) {
+      const ang = (i / sides) * Math.PI * 2 * (reverse ? -1 : 1);
+      pts.push([lon + Math.cos(ang) * dLon, lat + Math.sin(ang) * dLat]);
+    }
+    return pts;
+  }
+  function buildPillarsGeoJSON() {
+    const M = METRICS[st.metric];
+    const pillars = [];
+    const rings = [];
+    for (const stn of st.stations) {
+      if (stn.lat == null) continue;
+      const r = activeReading(stn.id);
+      const val = r ? r[st.metric] : null;
+      const flag = r && r.flags ? r.flags[st.metric] : null;
+      if (val == null && !flag) continue;
+      const clsIdx = M.cls(val, flag);
+      const col = COLORS[clsIdx];
+      const hgt = M.height(val, flag);
+      const rad = SECONDARY_STATIONS.has(stn.id) ? 85 : 135;
+      pillars.push({
+        type: "Feature",
+        properties: { id: stn.id, name: stn.name, color: col, height: hgt, base: 0 },
+        geometry: { type: "Polygon", coordinates: [polyRing(stn.lon, stn.lat, rad, 8, false)] },
+      });
+      if (!SECONDARY_STATIONS.has(stn.id)) {
+        const lh = Math.max(18, M.limitHeight);
+        rings.push({
+          type: "Feature",
+          properties: { id: stn.id, height: lh + 7, base: Math.max(0, lh - 7) },
+          geometry: {
+            type: "Polygon",
+            coordinates: [
+              polyRing(stn.lon, stn.lat, rad * 1.46, 10, false),
+              polyRing(stn.lon, stn.lat, rad * 1.24, 10, true),
+            ],
+          },
+        });
+      }
+    }
+    return {
+      pillars: { type: "FeatureCollection", features: pillars },
+      rings: { type: "FeatureCollection", features: rings },
+    };
+  }
+  function stpComplianceSummary() {
+    const agg = {};
+    for (const row of (st.gaps && st.gaps.stps) || []) {
+      if (!row.structure_id) continue;
+      const a = agg[row.structure_id] || (agg[row.structure_id] = { passCap: 0, failCap: 0, passCnt: 0, failCnt: 0 });
+      if (row.compliant === true) { a.passCnt++; a.passCap += row.capacity_mgd || 0; }
+      else if (row.compliant === false) { a.failCnt++; a.failCap += row.capacity_mgd || 0; }
+    }
+    return agg;
+  }
+  function buildStpGeoJSON() {
+    const feats = [];
+    const comp = stpComplianceSummary();
+    for (const x of (st.structures && st.structures.structures) || []) {
+      if (x.type !== "stp" || x.lat == null) continue;
+      const mld = STP_CAPACITY_MLD[x.id] || 220;
+      let color = "#38e8b0";
+      if (st.gapsMode && comp[x.id]) {
+        const a = comp[x.id];
+        if (a.failCnt === 0) color = "#52ffc8";
+        else if (a.passCnt === 0 || a.failCap > a.passCap) color = "#ff3b3b";
+        else color = "#ffb547";
+      }
+      feats.push({
+        type: "Feature",
+        properties: { id: x.id, name: x.name, height: Math.round(52 + mld * 0.16), base: 0, color },
+        geometry: { type: "Polygon", coordinates: [polyRing(x.lon, x.lat, 145, 4, false)] },
+      });
+    }
+    return { type: "FeatureCollection", features: feats };
+  }
+  function buildGapDrainsGeoJSON() {
+    const feats = [];
+    for (const d of (st.gaps && st.gaps.drains) || []) {
+      if (d.lat == null || d.lon == null) continue;
+      const isNoFlow = d.status === "no_flow";
+      const bod = d.bod || 0;
+      const color = isNoFlow ? "#52ffc8"
+        : bod > 90 ? "#ff3b3b"
+        : bod > 60 ? "#ff7a3d"
+        : bod > 30 ? "#ffb547"
+        : "#4fd8ff";
+      const height = isNoFlow ? 18 : Math.min(480, Math.max(36, bod * 3.4));
+      const rad = isNoFlow ? 85 : 95;
+      feats.push({
+        type: "Feature",
+        properties: {
+          id: d.id, name: d.name, bank: d.bank, status: d.status,
+          bod: d.bod ?? "", cod: d.cod ?? "", tss: d.tss ?? "",
+          color, height, base: 0,
+        },
+        geometry: { type: "Polygon", coordinates: [polyRing(d.lon, d.lat, rad, 8, false)] },
+      });
+    }
+    return { type: "FeatureCollection", features: feats };
+  }
+  function updateStpColors() {
+    if (st.map && st.map.getSource("stp-3d")) {
+      st.map.getSource("stp-3d").setData(buildStpGeoJSON());
+    }
+  }
+  function buildBlindspotGeoJSON() {
+    return {
+      type: "FeatureCollection",
+      features: [{
+        type: "Feature",
+        properties: { label: "DELHI 22 KM MONITORING BLIND SPOT (0 LIVE CPCB PROBES)" },
+        geometry: {
+          type: "Polygon",
+          coordinates: [[
+            [77.185, 28.732], [77.278, 28.732], [77.358, 28.532], [77.265, 28.522], [77.185, 28.732],
+          ]],
+        },
+      }],
+    };
+  }
+
+  /* ---------- animated flow particles along real OSM river & drains ---------- */
+  function prepareFlowPaths(geo) {
+    const paths = [];
+    const njOutfall = [77.23214, 28.70689];
+    const dist2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
+
+    for (const f of geo.features || []) {
+      if (!f.geometry || f.geometry.type !== "LineString") continue;
+      const p = f.properties || {};
+      const isHindon = p.kind === "canal" && p.drain === "hindon_cut";
+      if (p.kind !== "river" && p.kind !== "drain" && !isHindon) continue;
+      let coords = f.geometry.coordinates.slice();
+      if (coords.length < 2) continue;
+
+      if (p.flow_dir !== "forward") {
+        if (p.kind === "river") {
+          if (coords[0][1] < coords[coords.length - 1][1]) coords.reverse();
+        } else if (p.drain === "najafgarh") {
+          if (dist2(coords[0], njOutfall) < dist2(coords[coords.length - 1], njOutfall)) coords.reverse();
+        } else if (p.drain === "barapulla") {
+          if (coords[0][0] > coords[coords.length - 1][0]) coords.reverse();
+        }
+      }
+
+      const cum = [0];
+      let total = 0;
+      for (let i = 1; i < coords.length; i++) {
+        const dx = (coords[i][0] - coords[i - 1][0]) * Math.cos(((coords[i][1] + coords[i - 1][1]) * Math.PI) / 360);
+        const dy = coords[i][1] - coords[i - 1][1];
+        total += Math.hypot(dx, dy);
+        cum.push(total);
+      }
+      if (total < 0.004) continue;
+
+      const role = p.drain === "stp_outfall" ? "stp"
+        : isHindon ? "canal"
+        : p.kind === "drain" ? "drain"
+        : (p.part === "upper" ? "clean" : "polluted");
+      paths.push({ coords, cum, total, role });
+    }
+
+    const particles = [];
+    for (const path of paths) {
+      const density = path.role === "stp" ? 130 : path.role === "drain" ? 72 : path.role === "polluted" ? 80 : path.role === "canal" ? 45 : 30;
+      const count = Math.max(2, Math.min(14, Math.round(path.total * density)));
+      const speed = path.role === "stp" ? 0.032 : path.role === "drain" ? 0.04 : path.role === "clean" ? 0.036 : 0.026;
+      const color = path.role === "clean" ? "#4fd8ff"
+        : path.role === "stp" ? "#52ffc8"
+        : path.role === "canal" ? "#77c7cf"
+        : path.role === "drain" ? "#e86bff"
+        : "#ff4b4b";
+      for (let i = 0; i < count; i++) {
+        particles.push({ path, t: i / count, speed: speed / Math.max(0.04, path.total), color, role: path.role });
+      }
+    }
+    st.flowAnim.paths = paths;
+    st.flowAnim.particles = particles;
+  }
+
+  function pointAlong(path, t) {
+    const target = (t % 1 + 1) % 1 * path.total;
+    const cum = path.cum;
+    let lo = 0, hi = cum.length - 1;
+    while (lo + 1 < hi) {
+      const mid = (lo + hi) >> 1;
+      if (cum[mid] <= target) lo = mid; else hi = mid;
+    }
+    const segLen = cum[hi] - cum[lo] || 1e-9;
+    const f = (target - cum[lo]) / segLen;
+    const a = path.coords[lo], b = path.coords[hi];
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+  }
+
+  function startFlowAnimation() {
+    if (st.flowAnim.raf) cancelAnimationFrame(st.flowAnim.raf);
+    const step = (ts) => {
+      st.flowAnim.raf = requestAnimationFrame(step);
+      if (document.hidden || !st.map || !st.overlays.flow) return;
+      const src = st.map.getSource("flow-particles");
+      if (!src) return;
+      if (!st.flowAnim.lastTs) st.flowAnim.lastTs = ts;
+      const dt = ts - st.flowAnim.lastTs;
+      if (dt < 36) return;
+      st.flowAnim.lastTs = ts;
+      const dtSec = Math.min(0.12, dt / 1000);
+      const features = [];
+      for (const p of st.flowAnim.particles) {
+        p.t = (p.t + p.speed * dtSec) % 1;
+        features.push({
+          type: "Feature",
+          properties: { color: p.color, role: p.role },
+          geometry: { type: "Point", coordinates: pointAlong(p.path, p.t) },
+        });
+      }
+      src.setData({ type: "FeatureCollection", features });
+    };
+    st.flowAnim.raf = requestAnimationFrame(step);
+  }
+
+  /* ---------- live UTC clock, freshness, hero KPIs & telemetry strip ---------- */
   function startClock() {
     const el = $("#utc-clock");
     if (!el) return;
-    const tick = () => {
-      const now = new Date();
-      el.textContent = "UTC " + now.toISOString().slice(11, 19);
-    };
+    const tick = () => { el.textContent = "UTC " + new Date().toISOString().slice(11, 19); };
     tick();
     setInterval(tick, 1000);
+  }
+
+  function readingForMonth(id, month) {
+    const usable = readingsFor(id).filter((r) => r.verification !== "needs-review");
+    return usable.find((r) => r.month === month) || null;
+  }
+
+  function renderHeroCard() {
+    const palla = activeReading("palla");
+    const okhla = activeReading("okhla_barrage");
+    const asg = activeReading("asgarpur");
+    const isbt = activeReading("isbt");
+    const junOkhla = readingForMonth("okhla_barrage", "2026-06");
+    const sepOkhla = readingForMonth("okhla_barrage", "2026-09");
+    const activeMo = st.month === "latest" ? st.meta.latest_usable_month : st.month;
+    const liveCount = liveSensorGroups().length;
+
+    const lede = $("#hero-lede");
+    if (lede && palla && okhla) {
+      if (activeMo === "2026-09" && junOkhla && sepOkhla && asg) {
+        lede.textContent =
+          "In dry Jun 2026, Okhla hit BOD " + fmt(junOkhla.bod) + " mg/L (DO NIL). Monsoon flows (Sep 2026) dilute Okhla to " +
+          fmt(sepOkhla.bod) + " mg/L — yet 15/22 drains still exceed norms and Asgarpur below Shahdara Drain crashes to DO " +
+          fmt(asg.do, asg.flags && asg.flags.do) + ".";
+      } else {
+        lede.textContent =
+          "At Palla, the Yamuna enters Delhi near bathing norms (BOD " + fmt(palla.bod) + " mg/L, DO " + fmt(palla.do, palla.flags && palla.flags.do) +
+          " mg/L). Below Wazirabad Barrage, Najafgarh Drain flips the river anoxic — BOD hits " + fmt(okhla.bod) +
+          " mg/L and oxygen drops to " + fmt(okhla.do, okhla.flags && okhla.flags.do) + " at Okhla (" + (activeMo ? monthLabel(activeMo) : "latest") + " DPCC).";
+      }
+    }
+    const kpi = $("#hero-kpi");
+    if (kpi) {
+      const box = (cls, lbl, val, sub) => h("div", { class: "hkpi " + cls }, h("small", { text: lbl }), h("b", { text: val }), h("span", { text: sub }));
+      const worst = okhla || isbt;
+      const okhlaBad = worst && (worst.bod > 15 || (worst.flags && worst.flags.do === "NIL"));
+      fill(kpi,
+        box("good", "PALLA ENTRY", palla ? fmt(palla.bod) + " mg/L" : "–", "DO " + (palla ? fmt(palla.do, palla.flags && palla.flags.do) : "–") + " · NORM ≤ 3"),
+        box(okhlaBad ? "bad" : "alert", "OKHLA (" + (activeMo ? monthLabel(activeMo).toUpperCase() : "LATEST") + ")", worst ? fmt(worst.bod) + " mg/L" : "–",
+          "DO " + (worst ? fmt(worst.do, worst.flags && worst.flags.do) : "–") + (junOkhla && activeMo === "2026-09" ? " · DRY " + fmt(junOkhla.bod) : "")),
+        box("alert", "DELHI LIVE SENSORS", "0 / " + liveCount, "CPCB FEED BLIND SPOT"));
+    }
   }
 
   function renderTelemetry() {
@@ -179,6 +470,7 @@
         row("FLOOD BULLETINS", (st.meta.flow_bulletins || 0) + " DAYS", ""),
         row("S2 LOW-CLOUD", scCount + " PASSES", ""));
     }
+    renderHeroCard();
   }
 
   function renderLegend() {
@@ -188,9 +480,11 @@
     fill(el,
       h("b", { text: M.label + " · " + M.unit }),
       M.legend.map(([cls, txt]) => h("span", null, h("i", { class: "sw " + cls }), txt)),
-      h("span", { style: "margin-top:4px;padding-top:4px;border-top:1px solid var(--line-dim)" }, h("i", { class: "sw ln", style: "background:#ff3b3b" }), "DELHI 22 KM CRITICAL"),
-      h("span", null, h("i", { class: "sw ln", style: "background:var(--drain)" }), "MAJOR DRAINS (OSM)"),
-      h("small", { text: st.riverGeo ? "GEOMETRY: OSM ODBL" : "SCHEMATIC RIVER LINE" }));
+      h("span", { style: "margin-top:4px;padding-top:4px;border-top:1px solid var(--line-dim)" }, h("i", { class: "sw ln", style: "background:#00f6ff" }), "CYAN 3D RING = SAFE NORM"),
+      h("span", null, h("i", { class: "sw ln", style: "background:#ff3b3b" }), "DELHI 22 KM CRITICAL"),
+      h("span", null, h("i", { class: "sw ln", style: "background:var(--drain)" }), "TRUNK DRAINS (WEST & EAST)"),
+      h("span", null, h("i", { class: "sw ln", style: "background:var(--stp)" }), "STP OUTFALL CHANNELS"),
+      h("small", { text: "ANIMATED FLOW = DIRECTIONAL MODEL · PILLARS = LAB DATA" }));
   }
 
   /* ---------- map ---------- */
@@ -216,11 +510,137 @@
     return new maplibregl.Marker({ element: el }).setLngLat(lngLat).addTo(st.map);
   }
 
+  function ensureS2Source() {
+    const map = st.map;
+    if (!map || !st.mapLoaded || map.getSource("s2-base")) return;
+    const before = map.getLayer("dark-water") ? "dark-water" : (map.getLayer("blindspot-fill") ? "blindspot-fill" : undefined);
+    map.addSource("s2-base", { type: "raster", tiles: S2_TILES, tileSize: 256, maxzoom: 14, bounds: BASIN_BOUNDS });
+    map.addLayer({ id: "s2-base", type: "raster", source: "s2-base", paint: { "raster-opacity": 0.94, "raster-contrast": 0.08 }, layout: { visibility: st.basemap === "s2" ? "visible" : "none" } }, before);
+  }
+
+  function ensureVectorLayers() {
+    const map = st.map;
+    if (!map || !st.mapLoaded || st.vectorLoaded) return;
+    st.vectorLoaded = true;
+    try {
+      map.addSource("openmaptiles", { type: "vector", url: OFM_VECTOR_URL });
+      const darkVis = st.basemap === "dark" ? "visible" : "none";
+      const beforeData = map.getLayer("blindspot-fill") ? "blindspot-fill" : undefined;
+
+      // Dark vector layers (only visible when DARK basemap is selected)
+      map.addLayer({ id: "dark-water", type: "fill", source: "openmaptiles", "source-layer": "water", layout: { visibility: darkVis }, paint: { "fill-color": "#071521" } }, beforeData);
+      map.addLayer({ id: "dark-roads", type: "line", source: "openmaptiles", "source-layer": "transportation",
+        filter: ["in", ["get", "class"], ["literal", ["motorway", "trunk", "primary", "secondary"]]],
+        layout: { visibility: darkVis },
+        paint: { "line-color": "#1e3040", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.6, 13, 2.0] } }, beforeData);
+      map.addLayer({ id: "dark-boundary", type: "line", source: "openmaptiles", "source-layer": "boundary",
+        filter: ["<=", ["get", "admin_level"], 4],
+        layout: { visibility: darkVis },
+        paint: { "line-color": "rgba(255,255,255,0.18)", "line-dasharray": [4, 3], "line-width": 1 } }, beforeData);
+
+      // 3D Delhi Cityscape (starts at z12.0 so initial Delhi overview paints fast and buildings rise cleanly on swoop-in)
+      map.addLayer({
+        id: "3d-buildings",
+        source: "openmaptiles",
+        "source-layer": "building",
+        type: "fill-extrusion",
+        minzoom: 12.0,
+        layout: { visibility: st.is3d && st.overlays.buildings ? "visible" : "none" },
+        paint: {
+          "fill-extrusion-color": ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 14], 0, "#293d50", 16, "#466480", 48, "#7298ba"],
+          "fill-extrusion-height": ["interpolate", ["linear"], ["zoom"], 12.0, 0, 12.8, ["*", ["max", ["coalesce", ["get", "render_height"], 14], 12], 1.35]],
+          "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
+          "fill-extrusion-opacity": st.basemap === "dark" ? 0.88 : st.basemap === "void" ? 0.42 : 0.72,
+          "fill-extrusion-vertical-gradient": true,
+        },
+      }, beforeData);
+
+      // Crisp city/neighbourhood/road labels floating above river & pillars
+      map.addLayer({
+        id: "place-labels",
+        type: "symbol",
+        source: "openmaptiles",
+        "source-layer": "place",
+        minzoom: 7,
+        filter: ["in", ["get", "class"], ["literal", ["city", "town", "suburb", "neighbourhood"]]],
+        layout: {
+          "text-field": ["coalesce", ["get", "name:en"], ["get", "name"]],
+          "text-font": ["Noto Sans Regular"],
+          "text-size": ["interpolate", ["linear"], ["zoom"], 7, 10, 12, 12.5],
+          "text-transform": "uppercase",
+          "text-letter-spacing": 0.08,
+        },
+        paint: {
+          "text-color": "rgba(235,244,248,0.82)",
+          "text-halo-color": "rgba(0,0,0,0.85)",
+          "text-halo-width": 1.4,
+        },
+      });
+    } catch (_) {}
+  }
+
+  function syncTerrainForViewport(forceExag, targetLat) {
+    const map = st.map;
+    if (!map || !st.mapLoaded) return;
+    const lat = targetLat != null ? targetLat : map.getCenter().lat;
+    const needTerrain = st.is3d && (lat > 29.02 || (targetLat == null && map.getZoom() < 8.8) || forceExag != null);
+    if (needTerrain) {
+      try {
+        if (!map.getSource("terrain-dem")) {
+          map.addSource("terrain-dem", {
+            type: "raster-dem",
+            tiles: TERRARIUM_TILES,
+            tileSize: 256,
+            maxzoom: 13,
+            encoding: "terrarium",
+            bounds: HIMALAYA_BOUNDS,
+          });
+        }
+        const exag = forceExag != null ? forceExag : 1.5;
+        if (!st.terrainActive || forceExag != null) {
+          map.setTerrain({ source: "terrain-dem", exaggeration: exag });
+          st.terrainActive = true;
+        }
+      } catch (_) {}
+    } else if (st.terrainActive) {
+      try { map.setTerrain(null); } catch (_) {}
+      st.terrainActive = false;
+    }
+  }
+
   function applyBasemap() {
     const map = st.map;
+    if (!map || !st.mapLoaded) return;
+    if (st.basemap === "s2") ensureS2Source();
+    if (st.basemap === "dark") ensureVectorLayers();
+    setLayerVis("esri-sat", st.basemap === "esri");
+    setLayerVis("s2-base", st.basemap === "s2");
+    setLayerVis("dark-water", st.basemap === "dark");
+    setLayerVis("dark-roads", st.basemap === "dark");
+    setLayerVis("dark-boundary", st.basemap === "dark");
+    if (map.getLayer("3d-buildings")) {
+      map.setPaintProperty("3d-buildings", "fill-extrusion-opacity", st.basemap === "dark" ? 0.88 : st.basemap === "void" ? 0.42 : 0.72);
+    }
+  }
+
+  function apply3DMode(animate = true) {
+    const map = st.map;
+    const btn = $("#btn-3d");
+    if (btn) { btn.classList.toggle("active", st.is3d); btn.setAttribute("aria-pressed", String(st.is3d)); }
     if (!map) return;
-    if (map.getLayer("void-base")) map.setLayoutProperty("void-base", "visibility", st.basemap === "void" ? "visible" : "none");
-    if (map.getLayer("s2-base")) map.setLayoutProperty("s2-base", "visibility", st.basemap === "s2" ? "visible" : "none");
+    syncTerrainForViewport();
+    syncOverlayVisibility();
+    if (animate) {
+      map.easeTo({ pitch: st.is3d ? 50 : 0, bearing: st.is3d ? -16 : 0, duration: 700 });
+    }
+  }
+
+  function updatePillarsSource() {
+    const map = st.map;
+    if (!map || !map.getSource("pillars-3d")) return;
+    const built = buildPillarsGeoJSON();
+    map.getSource("pillars-3d").setData(built.pillars);
+    if (map.getSource("pillars-rings")) map.getSource("pillars-rings").setData(built.rings);
   }
 
   function mapPadding() {
@@ -228,87 +648,280 @@
     const w = (box && box.clientWidth) || window.innerWidth;
     const hgt = (box && box.clientHeight) || window.innerHeight;
     const desk = window.innerWidth >= 960;
-    const drawerOpen = desk && !document.body.classList.contains("drawer-closed");
-    const railOpen = desk && !$("#left-rail").classList.contains("collapsed");
+    const drawerOpen = desk && !document.body.classList.contains("drawer-closed") && !st.cleanMode;
+    const railOpen = desk && !$("#left-rail").classList.contains("collapsed") && !st.cleanMode;
     let left = railOpen ? 236 : 36;
-    let right = drawerOpen ? 436 : 44;
-    // Never let horizontal padding exceed 68% of canvas width so fitBounds always animates cleanly
+    let right = drawerOpen ? 436 : 36;
     const maxHoriz = Math.floor(w * 0.68);
     if (left + right > maxHoriz) {
       const scale = maxHoriz / (left + right);
       left = Math.floor(left * scale);
       right = Math.floor(right * scale);
     }
-    return { top: Math.min(28, Math.floor(hgt * 0.08)), left, right, bottom: Math.min(62, Math.floor(hgt * 0.14)) };
+    const bottom = st.story.active ? Math.min(210, Math.floor(hgt * 0.32)) : Math.min(72, Math.floor(hgt * 0.14));
+    return { top: Math.min(34, Math.floor(hgt * 0.08)), left, right, bottom };
   }
 
   function initMap() {
     const box = $("#map");
+    // Lean inline style: starts streaming Esri Hi-Res Satellite immediately at t=0ms with zero external style waterfall!
+    const fastStyle = {
+      version: 8,
+      glyphs: OFM_GLYPHS,
+      sources: {
+        "esri-sat": {
+          type: "raster",
+          tiles: ESRI_TILES,
+          tileSize: 256,
+          maxzoom: 17,
+          bounds: BASIN_BOUNDS,
+        },
+      },
+      layers: [
+        { id: "void-base", type: "background", paint: { "background-color": "#020508" } },
+        { id: "esri-sat", type: "raster", source: "esri-sat", paint: { "raster-opacity": 0.94, "raster-contrast": 0.06, "raster-saturation": 0.04 } },
+      ],
+    };
+
     try {
       st.map = new maplibregl.Map({
         container: box,
-        style: OFM_STYLE,
-        center: [77.27, 28.62], zoom: 10.6, minZoom: 4.8, maxZoom: 16,
+        style: fastStyle,
+        center: [77.268, 28.628],
+        zoom: 11.5,
+        pitch: 50,
+        bearing: -16,
+        minZoom: 4.8,
+        maxZoom: 17,
+        maxPitch: 72,
+        fadeDuration: 120,
+        maxTileCacheSize: 64,
         attributionControl: false,
         cooperativeGestures: window.innerWidth < 960,
+        canvasContextAttributes: { antialias: true },
       });
     } catch (e) {
       box.append(h("p", { class: "warn", text: "WebGL unavailable in this browser. Context telemetry panels remain active." }));
       return;
     }
-    st.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    st.map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), "top-right");
 
     const coordEl = $("#cursor-coords");
-    const fmtCoord = (lat, lon, z) =>
+    const fmtCoord = (lat, lon, z, p) =>
       "LAT " + Math.abs(lat).toFixed(4) + "° " + (lat >= 0 ? "N" : "S") + " · LON " +
-      Math.abs(lon).toFixed(4) + "° " + (lon >= 0 ? "E" : "W") + " · Z " + z.toFixed(1);
-    st.map.on("mousemove", (e) => { if (coordEl) coordEl.textContent = fmtCoord(e.lngLat.lat, e.lngLat.lng, st.map.getZoom()); });
+      Math.abs(lon).toFixed(4) + "° " + (lon >= 0 ? "E" : "W") + " · Z " + z.toFixed(1) + " · P " + Math.round(p) + "°";
+    st.map.on("mousemove", (e) => { if (coordEl) coordEl.textContent = fmtCoord(e.lngLat.lat, e.lngLat.lng, st.map.getZoom(), st.map.getPitch()); });
     st.map.on("move", () => {
       const c = st.map.getCenter();
-      if (coordEl) coordEl.textContent = fmtCoord(c.lat, c.lng, st.map.getZoom());
+      if (coordEl) coordEl.textContent = fmtCoord(c.lat, c.lng, st.map.getZoom(), st.map.getPitch());
     });
+    st.map.on("moveend", () => {
+      if (!st.story.active) syncTerrainForViewport();
+      if (st.map.getZoom() >= 12.0 && !st.vectorLoaded) ensureVectorLayers();
+    });
+    ["mousedown", "touchstart", "wheel"].forEach((ev) => st.map.on(ev, () => { if (st.orbitOn) stopOrbit(); }));
 
     st.map.on("load", () => {
-      st.map.addLayer({ id: "void-base", type: "background", paint: { "background-color": "#020406" }, layout: { visibility: "none" } });
-      st.map.addSource("s2-base", { type: "raster", tiles: S2_TILES, tileSize: 256, maxzoom: 14 });
-      st.map.addLayer({ id: "s2-base", type: "raster", source: "s2-base", paint: { "raster-opacity": 0.92 }, layout: { visibility: "none" } });
+      const map = st.map;
+      st.mapLoaded = true;
 
-      const geo = st.riverGeo || fallbackRiverLines();
-      st.map.addSource("river", { type: "geojson", data: geo });
-      st.map.addLayer({ id: "river-upper", type: "line", source: "river",
-        filter: ["all", ["==", ["get", "kind"], "river"], ["==", ["get", "part"], "upper"]],
-        paint: { "line-color": "#4fd8ff", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 1.8, 12, 3.8], "line-opacity": 0.9 } });
-      st.map.addLayer({ id: "river-delhi-glow", type: "line", source: "river",
-        filter: ["all", ["==", ["get", "kind"], "river"], ["==", ["get", "part"], "delhi"]],
-        paint: { "line-color": "#ff3b3b", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 6, 12, 14], "line-blur": 5, "line-opacity": 0.45 } });
-      st.map.addLayer({ id: "river-delhi", type: "line", source: "river",
-        filter: ["all", ["==", ["get", "kind"], "river"], ["==", ["get", "part"], "delhi"]],
-        paint: { "line-color": "#ff4b4b", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 2.4, 12, 4.2] } });
-      st.map.addLayer({ id: "river-downstream", type: "line", source: "river",
-        filter: ["all", ["==", ["get", "kind"], "river"], ["==", ["get", "part"], "downstream"]],
-        paint: { "line-color": "#d9433d", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 1.8, 12, 3.6], "line-opacity": 0.9 } });
-      st.map.addLayer({ id: "canals", type: "line", source: "river",
-        filter: ["==", ["get", "kind"], "canal"],
-        paint: { "line-color": "#4fa0a8", "line-width": 1.8, "line-dasharray": [4, 2], "line-opacity": 0.78 } });
-      st.map.addLayer({ id: "drains", type: "line", source: "river",
-        filter: ["==", ["get", "kind"], "drain"],
-        paint: { "line-color": "#d96bff", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.8, 13, 3.2], "line-dasharray": [3, 2], "line-opacity": 0.92 } });
+      try {
+        if (typeof map.setSky === "function") {
+          map.setSky({
+            "sky-color": "#091522",
+            "sky-horizon-blend": 0.6,
+            "horizon-color": "#1a3047",
+            "horizon-fog-blend": 0.55,
+            "fog-color": "#060e16",
+            "fog-ground-blend": 0.45,
+          });
+        }
+      } catch (_) {}
 
-      applyBasemap();
-      rebuildMarkers();
-      syncOverlayVisibility();
       const zoomClass = () => {
-        const z = st.map.getZoom();
+        const z = map.getZoom();
         box.classList.toggle("far", z < 9.2);
         box.classList.toggle("close", z >= 12.6);
       };
-      st.map.on("zoom", zoomClass); zoomClass();
-      fitDelhi(false);
-      if (st.sat.pending) applySatellite();
+      map.on("zoom", zoomClass); zoomClass();
+
+      // Defer 3D buildings & OSM labels until right after first satellite paint finishes!
+      map.once("idle", () => { ensureVectorLayers(); });
+
+      hydrateMapData();
     });
+
     st.map.on("error", (e) => {
       if (e && e.sourceId === "sat") satStatus("NASA GIBS tiles unavailable for this date. Try an earlier pass.", true);
     });
+  }
+
+  function hydrateMapData() {
+    if (!st.mapLoaded || !st.dataLoaded || !st.map) return;
+    const map = st.map;
+    if (map.getSource("river")) return;
+    const beforeLabels = map.getLayer("place-labels") ? "place-labels" : undefined;
+
+    // 22 km Monitoring Blind Spot Zone
+    map.addSource("blindspot", { type: "geojson", data: buildBlindspotGeoJSON() });
+    map.addLayer({
+      id: "blindspot-fill", type: "fill", source: "blindspot",
+      layout: { visibility: "none" },
+      paint: { "fill-color": "#ff3b3b", "fill-opacity": 0.14 },
+    }, beforeLabels);
+    map.addLayer({
+      id: "blindspot-line", type: "line", source: "blindspot",
+      layout: { visibility: "none" },
+      paint: { "line-color": "#ff5a5a", "line-width": 2.2, "line-dasharray": [4, 3], "line-opacity": 0.9 },
+    }, beforeLabels);
+
+    // River, Canals, Major Drains & STP Outfalls
+    const geo = st.riverGeo || fallbackRiverLines();
+    map.addSource("river", { type: "geojson", data: geo });
+    map.addLayer({ id: "river-upper-glow", type: "line", source: "river",
+      filter: ["all", ["==", ["get", "kind"], "river"], ["==", ["get", "part"], "upper"]],
+      paint: { "line-color": "#4fd8ff", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 4.5, 12, 12], "line-blur": 4, "line-opacity": 0.34 } }, beforeLabels);
+    map.addLayer({ id: "river-upper", type: "line", source: "river",
+      filter: ["all", ["==", ["get", "kind"], "river"], ["==", ["get", "part"], "upper"]],
+      paint: { "line-color": "#4fd8ff", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 2.0, 12, 4.2], "line-opacity": 0.95 } }, beforeLabels);
+    map.addLayer({ id: "river-delhi-glow", type: "line", source: "river",
+      filter: ["all", ["==", ["get", "kind"], "river"], ["==", ["get", "part"], "delhi"]],
+      paint: { "line-color": "#ff3b3b", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 7, 12, 18], "line-blur": 6, "line-opacity": 0.52 } }, beforeLabels);
+    map.addLayer({ id: "river-delhi", type: "line", source: "river",
+      filter: ["all", ["==", ["get", "kind"], "river"], ["==", ["get", "part"], "delhi"]],
+      paint: { "line-color": "#ff4b4b", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 2.6, 12, 4.8] } }, beforeLabels);
+    map.addLayer({ id: "river-downstream", type: "line", source: "river",
+      filter: ["all", ["==", ["get", "kind"], "river"], ["==", ["get", "part"], "downstream"]],
+      paint: { "line-color": "#d9433d", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 2.0, 12, 3.8], "line-opacity": 0.9 } }, beforeLabels);
+    map.addLayer({ id: "canals", type: "line", source: "river",
+      filter: ["==", ["get", "kind"], "canal"],
+      paint: { "line-color": "#4fa0a8", "line-width": 1.8, "line-dasharray": [4, 2], "line-opacity": 0.8 } }, beforeLabels);
+    map.addLayer({ id: "drains-glow", type: "line", source: "river",
+      filter: ["all", ["==", ["get", "kind"], "drain"], ["!=", ["get", "drain"], "stp_outfall"]],
+      paint: { "line-color": "#d96bff", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 5, 13, 12], "line-blur": 4, "line-opacity": 0.42 } }, beforeLabels);
+    map.addLayer({ id: "drains", type: "line", source: "river",
+      filter: ["all", ["==", ["get", "kind"], "drain"], ["!=", ["get", "drain"], "stp_outfall"]],
+      paint: { "line-color": "#e580ff", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 2.0, 13, 3.6], "line-dasharray": [3, 2], "line-opacity": 0.95 } }, beforeLabels);
+    map.addLayer({ id: "stp-outfalls-glow", type: "line", source: "river",
+      filter: ["all", ["==", ["get", "kind"], "drain"], ["==", ["get", "drain"], "stp_outfall"]],
+      paint: { "line-color": "#52ffc8", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 4.5, 13, 11], "line-blur": 4, "line-opacity": 0.45 } }, beforeLabels);
+    map.addLayer({ id: "stp-outfalls", type: "line", source: "river",
+      filter: ["all", ["==", ["get", "kind"], "drain"], ["==", ["get", "drain"], "stp_outfall"]],
+      paint: { "line-color": "#52ffc8", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 2.0, 13, 3.4], "line-opacity": 0.95 } }, beforeLabels);
+
+    // Animated Directional Flow Particles
+    prepareFlowPaths(geo);
+    map.addSource("flow-particles", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+    map.addLayer({
+      id: "flow-particles-glow", type: "circle", source: "flow-particles",
+      paint: {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 5, 13, 11],
+        "circle-color": ["get", "color"],
+        "circle-blur": 0.85,
+        "circle-opacity": 0.55,
+      },
+    }, beforeLabels);
+    map.addLayer({
+      id: "flow-particles-core", type: "circle", source: "flow-particles",
+      paint: {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 2.2, 13, 4.4],
+        "circle-color": "#ffffff",
+        "circle-stroke-color": ["get", "color"],
+        "circle-stroke-width": 1.6,
+        "circle-opacity": 0.96,
+      },
+    }, beforeLabels);
+
+    // 3D STP Infrastructure Prisms (emerald by default; green/amber/crimson in GAPS LENS)
+    map.addSource("stp-3d", { type: "geojson", data: buildStpGeoJSON() });
+    map.addLayer({
+      id: "stp-3d", type: "fill-extrusion", source: "stp-3d",
+      paint: {
+        "fill-extrusion-color": ["coalesce", ["get", "color"], "#38e8b0"],
+        "fill-extrusion-height": ["get", "height"],
+        "fill-extrusion-base": ["get", "base"],
+        "fill-extrusion-opacity": 0.78,
+        "fill-extrusion-vertical-gradient": true,
+      },
+    }, beforeLabels);
+
+    // 3D 22 DPCC Monitored Drains (Sep 2026 — extruded by BOD or flat emerald NO FLOW pad)
+    map.addSource("gaps-drains-3d", { type: "geojson", data: buildGapDrainsGeoJSON() });
+    map.addLayer({
+      id: "gaps-drains-3d", type: "fill-extrusion", source: "gaps-drains-3d",
+      layout: { visibility: st.overlays.gapDrains ? "visible" : "none" },
+      paint: {
+        "fill-extrusion-color": ["get", "color"],
+        "fill-extrusion-height": ["get", "height"],
+        "fill-extrusion-base": ["get", "base"],
+        "fill-extrusion-opacity": 0.88,
+        "fill-extrusion-vertical-gradient": true,
+      },
+    }, beforeLabels);
+
+    // 3D Pollution Pillars + Floating Cyan Safe-Norm Collars
+    const built = buildPillarsGeoJSON();
+    map.addSource("pillars-3d", { type: "geojson", data: built.pillars });
+    map.addSource("pillars-rings", { type: "geojson", data: built.rings });
+    map.addLayer({
+      id: "pillars-3d", type: "fill-extrusion", source: "pillars-3d",
+      paint: {
+        "fill-extrusion-color": ["get", "color"],
+        "fill-extrusion-height": ["get", "height"],
+        "fill-extrusion-base": ["get", "base"],
+        "fill-extrusion-opacity": 0.84,
+        "fill-extrusion-vertical-gradient": true,
+      },
+    }, beforeLabels);
+    map.addLayer({
+      id: "pillars-rings", type: "fill-extrusion", source: "pillars-rings",
+      paint: {
+        "fill-extrusion-color": "#00f6ff",
+        "fill-extrusion-height": ["get", "height"],
+        "fill-extrusion-base": ["get", "base"],
+        "fill-extrusion-opacity": 0.82,
+      },
+    }, beforeLabels);
+
+    map.on("click", "pillars-3d", (e) => {
+      const f = e.features && e.features[0];
+      if (f && f.properties && f.properties.id) select(f.properties.id, true);
+    });
+    map.on("mouseenter", "pillars-3d", () => { map.getCanvas().style.cursor = "pointer"; });
+    map.on("mouseleave", "pillars-3d", () => { map.getCanvas().style.cursor = ""; });
+
+    const tip = document.body.appendChild(h("div", { id: "gap-tip", class: "gap-tip", hidden: true }));
+    map.on("click", "gaps-drains-3d", (e) => {
+      const f = e.features && e.features[0];
+      if (f && f.properties && f.properties.id) focusGapDrain(f.properties.id, true);
+    });
+    map.on("mousemove", "gaps-drains-3d", (e) => {
+      const f = e.features && e.features[0];
+      if (!f || !f.properties) return;
+      map.getCanvas().style.cursor = "pointer";
+      const p = f.properties;
+      const msg = p.status === "no_flow"
+        ? p.name + " (" + String(p.bank).toUpperCase() + ") · NO FLOW (TAPPED)"
+        : p.name + " (" + String(p.bank).toUpperCase() + ") · BOD " + p.bod + " MG/L · COD " + p.cod + " · TSS " + p.tss;
+      tip.textContent = msg;
+      tip.style.left = Math.min(window.innerWidth - 260, e.originalEvent.clientX + 12) + "px";
+      tip.style.top = Math.max(54, e.originalEvent.clientY - 34) + "px";
+      tip.hidden = false;
+    });
+    map.on("mouseleave", "gaps-drains-3d", () => {
+      map.getCanvas().style.cursor = "";
+      tip.hidden = true;
+    });
+
+    applyBasemap();
+    rebuildMarkers();
+    syncOverlayVisibility();
+    startFlowAnimation();
+
+    if (!handleInitialHash()) {
+      fitDelhi(false);
+    }
+    if (st.sat.pending) applySatellite();
   }
 
   function rebuildMarkers() {
@@ -356,16 +969,36 @@
       }, null, false);
       st.structMarkers.push({ group: "live", marker: mk });
     }
+    updatePillarsSource();
     syncOverlayVisibility();
   }
 
+  function setLayerVis(id, on) {
+    if (st.map && st.map.getLayer(id)) st.map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+  }
+
   function syncOverlayVisibility() {
-    if (st.map && st.map.getLayer("drains")) {
-      st.map.setLayoutProperty("drains", "visibility", st.overlays.drains ? "visible" : "none");
-    }
+    setLayerVis("drains", st.overlays.drains);
+    setLayerVis("drains-glow", st.overlays.drains);
+    setLayerVis("stp-outfalls", st.overlays.stps || st.overlays.drains);
+    setLayerVis("stp-outfalls-glow", st.overlays.stps || st.overlays.drains);
+    setLayerVis("pillars-3d", st.is3d && st.overlays.pillars);
+    setLayerVis("pillars-rings", st.is3d && st.overlays.pillars);
+    setLayerVis("gaps-drains-3d", st.is3d && st.overlays.gapDrains);
+    setLayerVis("stp-3d", st.is3d && st.overlays.stps);
+    setLayerVis("3d-buildings", st.is3d && st.overlays.buildings);
+    setLayerVis("flow-particles-glow", st.overlays.flow);
+    setLayerVis("flow-particles-core", st.overlays.flow);
+    setLayerVis("blindspot-fill", st.overlays.blindspot);
+    setLayerVis("blindspot-line", st.overlays.blindspot);
+
     for (const item of st.structMarkers) {
       item.marker.getElement().style.display = st.overlays[item.group] ? "" : "none";
     }
+    document.querySelectorAll(".lchip[data-layer]").forEach((b) => {
+      const k = b.dataset.layer;
+      if (k in st.overlays) b.setAttribute("aria-pressed", String(!!st.overlays[k]));
+    });
   }
 
   function setCamActive(id) {
@@ -376,25 +1009,334 @@
   }
   function fitDelhi(animate = true) {
     if (!st.map) return;
+    stopOrbit();
     setCamActive("zoom-delhi");
-    st.map.fitBounds([[77.12, 28.45], [77.42, 28.83]], { padding: mapPadding(), animate: !!animate, maxZoom: 11.4 });
+    if (st.is3d) {
+      const opts = { center: [77.268, 28.628], zoom: 11.5, pitch: 50, bearing: -16, padding: mapPadding() };
+      animate ? st.map.flyTo({ ...opts, duration: 1100 }) : st.map.jumpTo(opts);
+    } else {
+      st.map.fitBounds([[77.12, 28.45], [77.42, 28.83]], { padding: mapPadding(), animate: !!animate, maxZoom: 11.4 });
+    }
+    syncTerrainForViewport();
   }
   function fitUpper(animate = true) {
     if (!st.map) return;
+    stopOrbit();
     setCamActive("zoom-upper");
-    st.map.fitBounds([[76.90, 28.42], [77.65, 30.36]], { padding: mapPadding(), animate: !!animate, maxZoom: 9.2 });
+    syncTerrainForViewport(1.65);
+    if (st.is3d) {
+      const opts = { center: [77.26, 29.45], zoom: 8.4, pitch: 52, bearing: 12, padding: mapPadding() };
+      animate ? st.map.flyTo({ ...opts, duration: 1200 }) : st.map.jumpTo(opts);
+    } else {
+      st.map.fitBounds([[76.90, 28.42], [77.65, 30.36]], { padding: mapPadding(), animate: !!animate, maxZoom: 9.2 });
+    }
   }
   function fitFullBasin(animate = true) {
     if (!st.map) return;
+    stopOrbit();
     setCamActive("zoom-basin");
-    st.map.fitBounds([[76.90, 25.30], [82.00, 30.38]], { padding: mapPadding(), animate: !!animate, maxZoom: 7.4 });
+    syncTerrainForViewport(1.5);
+    if (st.is3d) {
+      const opts = { center: [78.65, 27.55], zoom: 6.3, pitch: 40, bearing: 8, padding: mapPadding() };
+      animate ? st.map.flyTo({ ...opts, duration: 1300 }) : st.map.jumpTo(opts);
+    } else {
+      st.map.fitBounds([[76.90, 25.30], [82.00, 30.38]], { padding: mapPadding(), animate: !!animate, maxZoom: 7.4 });
+    }
+  }
+
+  /* ---------- 3D Orbit & Clean Recording Mode ---------- */
+  function startOrbit() {
+    if (!st.map) return;
+    st.orbitOn = true;
+    const btn = $("#btn-orbit");
+    if (btn) { btn.classList.add("active"); btn.setAttribute("aria-pressed", "true"); }
+    if (st.map.getPitch() < 35) st.map.easeTo({ pitch: 58, duration: 600 });
+    st.orbitLastTs = 0;
+    const tick = (ts) => {
+      if (!st.orbitOn || !st.map) return;
+      if (!st.orbitLastTs) st.orbitLastTs = ts;
+      const dt = Math.min(0.08, (ts - st.orbitLastTs) / 1000);
+      st.orbitLastTs = ts;
+      st.map.rotateTo((st.map.getBearing() + dt * 7.5) % 360, { duration: 0 });
+      st.orbitRaf = requestAnimationFrame(tick);
+    };
+    st.orbitRaf = requestAnimationFrame(tick);
+  }
+  function stopOrbit() {
+    st.orbitOn = false;
+    if (st.orbitRaf) { cancelAnimationFrame(st.orbitRaf); st.orbitRaf = 0; }
+    const btn = $("#btn-orbit");
+    if (btn) { btn.classList.remove("active"); btn.setAttribute("aria-pressed", "false"); }
+  }
+  function setCleanMode(on) {
+    st.cleanMode = !!on;
+    document.body.classList.toggle("clean-mode", st.cleanMode);
+    const btn = $("#btn-clean");
+    if (btn) { btn.classList.toggle("active", st.cleanMode); btn.setAttribute("aria-pressed", String(st.cleanMode)); }
+    const ex = $("#exit-clean");
+    if (ex) ex.hidden = !st.cleanMode;
+    if (st.map) setTimeout(() => st.map.resize(), 60);
+  }
+
+  /* ---------- 6-Chapter Cinematic Story Flight Engine ---------- */
+  function buildStoryChapters() {
+    const palla = activeReading("palla");
+    const waz = activeReading("wazirabad");
+    const isbt = activeReading("isbt");
+    const okhla = activeReading("okhla_barrage");
+    const asg = activeReading("asgarpur");
+    const liveGroups = liveSensorGroups();
+    const thumb = latestSceneThumb();
+    const okhlaStruct = st.structures.structures.find((x) => x.id === "okhla_barrage_struct");
+    const njStruct = st.structures.structures.find((x) => x.id === "najafgarh_outfall");
+    const mStr = st.meta.latest_usable_month ? monthLabel(st.meta.latest_usable_month) : "latest";
+
+    return [
+      {
+        kicker: "01 · THE HIMALAYAN SOURCE",
+        shortLabel: "01 SOURCE",
+        title: "1,376 km begins clean in the Himalayas.",
+        text: "From Yamunotri glacier to Hathnikund Barrage (172 km), the Yamuna carries cold mountain water — until barrages divert most flow into the Western & Eastern Yamuna canals before the plains.",
+        camera: { center: [77.584, 30.314], zoom: 10.6, pitch: 65, bearing: 26 },
+        terrainExag: 1.85,
+        metric: "bod",
+        blindspot: false,
+        metrics: [
+          { text: "1,376 KM TOTAL LENGTH", cls: "sig" },
+          { text: "0–172 KM HIMALAYAN REACH", cls: "" },
+        ],
+        source: { title: "CWC / DDA Basin Profile", url: "https://cwc.gov.in/en/ybo/about_basin" },
+        evidence: null,
+      },
+      {
+        kicker: "02 · THE CUTOFF AT WAZIRABAD",
+        shortLabel: "02 CUTOFF",
+        title: "Delhi impounds the river behind one concrete wall.",
+        text: "At Palla, the river enters Delhi near bathing norms. At Wazirabad Barrage, Delhi withdraws the fresh flow for drinking water — leaving almost no dilution water downstream.",
+        camera: { center: [77.232, 28.714], zoom: 13.5, pitch: 64, bearing: 164 },
+        terrainExag: 1.3,
+        metric: "bod",
+        blindspot: false,
+        metrics: [
+          { text: "PALLA BOD " + (palla ? fmt(palla.bod) + " MG/L" : "–"), cls: "sig" },
+          { text: "WAZIRABAD BOD " + (waz ? fmt(waz.bod) + " MG/L" : "–"), cls: "warn" },
+          { text: "BATHING NORM ≤ 3 MG/L", cls: "" },
+        ],
+        source: { title: "CSE Agenda + DPCC " + mStr, url: "https://www.cseindia.org/content/downloadreports/12691" },
+        evidence: null,
+      },
+      {
+        kicker: "03 · THE 600-METER POLLUTION CLIFF",
+        shortLabel: "03 CLIFF",
+        title: "One drain flips the Yamuna biologically dead.",
+        text: "Just 600 meters below Wazirabad, the Najafgarh Drain pours in. Together with Shahdara Drain, just two drains carry 84% of Delhi's pollution load — launching 3D BOD pillars far past the cyan bathing ring.",
+        camera: { center: [77.234, 28.690], zoom: 13.2, pitch: 65, bearing: 150 },
+        terrainExag: 1.3,
+        metric: "bod",
+        blindspot: false,
+        metrics: [
+          { text: "ISBT BOD " + (isbt ? fmt(isbt.bod) + " MG/L" : "–"), cls: "crit" },
+          { text: "ISBT DO " + (isbt ? fmt(isbt.do, isbt.flags && isbt.flags.do) : "–"), cls: "crit" },
+          { text: "84% LOAD FROM 2 DRAINS", cls: "warn" },
+        ],
+        source: { title: "CSE Load Study & CPCB CEPI", url: njStruct && njStruct.facts[0] ? njStruct.facts[0].url : "https://cpcb.nic.in/" },
+        evidence: {
+          title: "NAJAFGARH BASIN · CEPI 79.54",
+          body: "Classed by CPCB as a Critically Polluted Area (Wazirpur, Naraina, Anand Parbat, Okhla). Animated magenta flow marks drain entry.",
+          url: "https://cpcb.nic.in/industrial_pollution/New_Action_Plans/CEPI_Action%20Plan_Delhi.pdf",
+          linkText: "READ CPCB CEPI PLAN →",
+        },
+      },
+      {
+        kicker: "04 · THE FOAM MACHINE AT OKHLA",
+        shortLabel: "04 FROTH",
+        title: "Sewage + detergents drop over the barrage into toxic froth.",
+        text: "At Okhla Barrage (Kalindi Kunj), water falling over the weir agitates surfactants into recurring foam — flanked by Okhla STP's outfall on the west and the massive East-bank Shahdara Drain entering immediately below.",
+        camera: { center: [77.305, 28.548], zoom: 13.7, pitch: 65, bearing: 122 },
+        terrainExag: 1.3,
+        metric: "bod",
+        blindspot: false,
+        metrics: [
+          { text: "OKHLA BOD " + (okhla ? fmt(okhla.bod) + " MG/L" : "–"), cls: "crit" },
+          { text: "DO " + (okhla ? fmt(okhla.do, okhla.flags && okhla.flags.do) : "–") + " (ANOXIC)", cls: "crit" },
+          { text: "FC " + (okhla ? METRICS.fc.short(okhla.fc) + " MPN" : "–"), cls: "warn" },
+        ],
+        source: { title: "Rajya Sabha / CPCB Froth Reply", url: okhlaStruct && okhlaStruct.facts[0] ? okhlaStruct.facts[0].url : "https://theprint.in/" },
+        evidence: {
+          title: "GEOLOCATED EVIDENCE // KALINDI KUNJ",
+          img: thumb ? thumb.thumbnail : null,
+          body: "CPCB monitored froth 2022–2024; Rajya Sabha reply confirms sudden barrage fall agitates detergent surfactants.",
+          url: okhla && okhla.source_url ? okhla.source_url : "https://dpcc.delhi.gov.in/",
+          linkText: "OPEN DPCC " + mStr.toUpperCase() + " PDF →",
+        },
+      },
+      {
+        kicker: "05 · THE 22 KM MONITORING BLIND SPOT",
+        shortLabel: "05 BLIND SPOT",
+        title: "Live probes outside Delhi. Silence inside its deadliest 22 km.",
+        text: "CPCB's public RTWQMS feed streams hourly live sensors upstream (Mohana/Sonipat) and downstream — yet zero live public sensors appear inside Delhi's 22 km corridor, which relies on months-old scanned PDFs.",
+        camera: { center: [77.38, 28.54], zoom: 9.0, pitch: 48, bearing: -8 },
+        terrainExag: 1.4,
+        metric: "bod",
+        blindspot: true,
+        metrics: [
+          { text: liveGroups.length + " LIVE CPCB BASIN PROBES", cls: "sig" },
+          { text: "0 LIVE IN DELHI 22 KM", cls: "crit" },
+          { text: "LAB DATA: " + mStr.toUpperCase(), cls: "warn" },
+        ],
+        source: { title: "CPCB RTWQMS Public Feed", url: "https://rtwqmsdb1.cpcb.gov.in/" },
+        evidence: null,
+      },
+      {
+        kicker: "06 · 560 KM DEAD ZONE & WHAT COMES NEXT",
+        shortLabel: "06 RECOVERY",
+        title: "No fresh water enters for 560 km until the Chambal.",
+        text: "Below Okhla (Asgarpur BOD " + (asg ? fmt(asg.bod) + " mg/L" : "high") + "), the river stays critically degraded for 560 km until the Chambal confluence dilutes it. Exposing the cliff and blind spot is Phase 1 — mapping treatment & sensor gaps comes next.",
+        camera: { center: [78.65, 27.45], zoom: 6.4, pitch: 42, bearing: 10 },
+        terrainExag: 1.5,
+        metric: "bod",
+        blindspot: true,
+        metrics: [
+          { text: "< 2% LENGTH · > 80% LOAD", cls: "crit" },
+          { text: "560 KM TO CHAMBAL RECOVERY", cls: "warn" },
+        ],
+        source: { title: "Inspect All Verified Data & Sources", url: null, action: () => { exitStory(); openDrawer(); setTab("river"); } },
+        evidence: null,
+      },
+    ];
+  }
+
+  function renderStoryDots() {
+    const root = $("#story-dots");
+    if (!root) return;
+    fill(root, st.story.chapters.map((ch, idx) => h("button", {
+      type: "button", role: "tab",
+      "aria-selected": String(idx === st.story.index),
+      text: ch.shortLabel,
+      onclick: () => goStoryChapter(idx, st.story.playing),
+    })));
+  }
+
+  function goStoryChapter(idx, keepPlaying) {
+    const chs = st.story.chapters;
+    if (!chs.length) return;
+    idx = (idx + chs.length) % chs.length;
+    st.story.index = idx;
+    st.story.startedAt = performance.now();
+    if (typeof keepPlaying === "boolean") st.story.playing = keepPlaying;
+
+    const ch = chs[idx];
+    $("#story-num").textContent = String(idx + 1).padStart(2, "0") + " / " + String(chs.length).padStart(2, "0");
+    $("#story-kicker").textContent = ch.kicker;
+    $("#story-title").textContent = ch.title;
+    $("#story-text").textContent = ch.text;
+
+    const mRoot = $("#story-metrics");
+    const srcEl = ch.source ? (ch.source.action
+      ? h("button", { type: "button", class: "linkbtn story-src", text: ch.source.title + " →", onclick: ch.source.action })
+      : h("a", { class: "story-src", href: ch.source.url, target: "_blank", rel: "noopener", text: "SOURCE: " + ch.source.title + " ↗" })) : null;
+    fill(mRoot, ch.metrics.map((m) => h("span", { class: "smetric " + (m.cls || ""), text: m.text })), srcEl);
+
+    const evBox = $("#story-evidence");
+    if (ch.evidence) {
+      evBox.hidden = false;
+      fill(evBox,
+        ch.evidence.img ? h("img", { src: ch.evidence.img, alt: ch.evidence.title, loading: "lazy" }) : null,
+        h("b", { text: ch.evidence.title }),
+        h("div", { text: ch.evidence.body }),
+        ch.evidence.url ? h("a", { href: ch.evidence.url, target: "_blank", rel: "noopener", text: ch.evidence.linkText || "OPEN SOURCE →" }) : null);
+    } else {
+      evBox.hidden = true;
+    }
+
+    $("#story-play").textContent = st.story.playing ? "PAUSE" : "PLAY";
+    renderStoryDots();
+
+    // Sync 3D visual state for this chapter
+    if (!st.is3d) { st.is3d = true; apply3DMode(false); }
+    st.overlays.blindspot = !!ch.blindspot;
+    st.overlays.pillars = true;
+    st.overlays.flow = true;
+    if (ch.metric && st.metric !== ch.metric) {
+      st.metric = ch.metric;
+      document.querySelectorAll("#metric-pills button").forEach((x) => x.classList.toggle("active", x.dataset.metric === st.metric));
+      renderLegend(); rebuildMarkers(); renderStations();
+    } else {
+      syncOverlayVisibility();
+    }
+
+    if (st.map) {
+      stopOrbit();
+      if (ch.camera.zoom >= 12.0 && !st.vectorLoaded) ensureVectorLayers();
+      syncTerrainForViewport(ch.camera.center[1] > 29.0 ? (ch.terrainExag || 1.8) : null, ch.camera.center[1]);
+      st.map.flyTo({ ...ch.camera, padding: mapPadding(), duration: 2200, essential: true });
+    }
+    try { history.replaceState(null, "", "#chapter=" + (idx + 1)); } catch (_) {}
+  }
+
+  function tickStory(ts) {
+    if (!st.story.active) return;
+    st.story.raf = requestAnimationFrame(tickStory);
+    const bar = $("#story-progress-fill");
+    if (!st.story.playing) return;
+    const elapsed = ts - st.story.startedAt;
+    const pct = Math.min(100, (elapsed / st.story.durationMs) * 100);
+    if (bar) bar.style.width = pct.toFixed(1) + "%";
+    if (elapsed >= st.story.durationMs) {
+      if (st.story.index < st.story.chapters.length - 1) {
+        goStoryChapter(st.story.index + 1, true);
+      } else {
+        st.story.playing = false;
+        $("#story-play").textContent = "REPLAY";
+        if (bar) bar.style.width = "100%";
+      }
+    }
+  }
+
+  function startStory(startIndex = 0) {
+    stopTimePlay();
+    if (st.gapsMode) setGapsMode(false, false);
+    st.story.chapters = buildStoryChapters();
+    st.story.active = true;
+    st.story.playing = true;
+    closeDrawer();
+    document.body.classList.add("story-active");
+    $("#story-dock").hidden = false;
+    $("#btn-story").classList.add("active");
+    $("#btn-story").textContent = "■ EXIT FLIGHT";
+    goStoryChapter(startIndex, true);
+    if (st.story.raf) cancelAnimationFrame(st.story.raf);
+    st.story.raf = requestAnimationFrame(tickStory);
+  }
+
+  function exitStory() {
+    st.story.active = false;
+    st.story.playing = false;
+    if (st.story.raf) { cancelAnimationFrame(st.story.raf); st.story.raf = 0; }
+    document.body.classList.remove("story-active");
+    $("#story-dock").hidden = true;
+    $("#btn-story").classList.remove("active");
+    $("#btn-story").textContent = "▶ FLY THE CLIFF";
+    st.overlays.blindspot = false;
+    syncOverlayVisibility();
+    syncTerrainForViewport();
+    try { if (location.hash.startsWith("#chapter=")) history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
   }
 
   function openDrawer() {
+    if (st.cleanMode) setCleanMode(false);
+    $("#hero-card").hidden = true;
     $("#context-drawer").classList.remove("collapsed");
     document.body.classList.remove("drawer-closed");
     const btn = $("#toggle-drawer");
-    if (btn) { btn.setAttribute("aria-expanded", "true"); btn.textContent = "CONTEXT ▸"; }
+    if (btn) { btn.setAttribute("aria-expanded", "true"); btn.textContent = "DATA CONSOLE ▸"; }
+    if (window.innerWidth < 960) $("#context-drawer").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function closeDrawer() {
+    $("#context-drawer").classList.add("collapsed");
+    document.body.classList.add("drawer-closed");
+    const btn = $("#toggle-drawer");
+    if (btn) { btn.setAttribute("aria-expanded", "false"); btn.textContent = "◂ DATA CONSOLE"; }
   }
 
   /* ---------- stations tab + longitudinal cliff SVG ---------- */
@@ -466,7 +1408,7 @@
     const M = METRICS[st.metric];
     fill(root,
       h("h2", { text: "Monitoring Stations" }),
-      h("p", { class: "lede", text: "Active metric: " + M.label + " (" + M.unit + "). Select any station to inspect historical lab records and source PDFs." }),
+      h("p", { class: "lede", text: "Active metric: " + M.label + " (" + M.unit + "). Click any station or 3D pillar to inspect lab records and source PDFs." }),
       cliffChart(),
       h("div", { class: "cards" }, st.stations.map((stn) => {
         const r = activeReading(stn.id);
@@ -496,13 +1438,21 @@
 
   function select(id, fly) {
     st.selected = id;
+    if (st.story.active) exitStory();
     openDrawer();
     document.querySelectorAll("#tab-stations .card").forEach((c) => c.classList.toggle("sel", c.dataset.id === id));
     Object.entries(st.stationMarkers).forEach(([sid, m]) => m.getElement().classList.toggle("selmk", sid === id));
     setTab("stations");
     const stn = st.stations.find((x) => x.id === id);
     if (fly && st.map && stn && stn.lat != null) {
-      st.map.flyTo({ center: [stn.lon, stn.lat], zoom: Math.max(st.map.getZoom(), 11.8), padding: mapPadding(), duration: 700 });
+      stopOrbit();
+      st.map.flyTo({
+        center: [stn.lon, stn.lat],
+        zoom: Math.max(st.map.getZoom(), 12.6),
+        pitch: st.is3d ? 62 : 0,
+        padding: mapPadding(),
+        duration: 850,
+      });
     }
     if (stn) renderDetail(stn);
     const d = $("#detail");
@@ -589,13 +1539,17 @@
 
   function showStructure(id) {
     st.structFilter = "all";
+    if (st.story.active) exitStory();
     openDrawer();
     renderRiver();
     setTab("river");
     const el = document.getElementById("s-" + id);
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     const x = st.structures.structures.find((q) => q.id === id);
-    if (x && st.map && x.lat != null) st.map.flyTo({ center: [x.lon, x.lat], zoom: Math.max(st.map.getZoom(), 11.4), padding: mapPadding(), duration: 700 });
+    if (x && st.map && x.lat != null) {
+      stopOrbit();
+      st.map.flyTo({ center: [x.lon, x.lat], zoom: Math.max(st.map.getZoom(), 12.6), pitch: st.is3d ? 62 : 0, padding: mapPadding(), duration: 850 });
+    }
   }
 
   /* ---------- river & flow tab ---------- */
@@ -696,8 +1650,9 @@
         factBlock({ ...x, name: "", summary: x.summary }),
         h("div", { class: "cardfoot" },
           h("span", { class: "note mono", text: (x.approx ? "APPROX · " : "") + x.coords_source }),
-          x.lat != null ? h("button", { type: "button", class: "linkbtn", text: "LOCATE →", onclick: () => {
-            if (st.map) st.map.flyTo({ center: [x.lon, x.lat], zoom: 12.2, padding: mapPadding(), duration: 700 });
+          x.lat != null ? h("button", { type: "button", class: "linkbtn", text: "LOCATE 3D →", onclick: () => {
+            stopOrbit();
+            if (st.map) st.map.flyTo({ center: [x.lon, x.lat], zoom: 13.0, pitch: st.is3d ? 62 : 0, padding: mapPadding(), duration: 900 });
           } }) : null))),
       h("h3", { text: "Basin-Wide Loads" }),
       st.structures.loads.map((x) => h("div", { class: "card", style: "margin-bottom:6px" }, h("b", { class: "mono", style: "font-size:11.5px", text: x.name.toUpperCase() }), factBlock({ ...x, name: "" }))),
@@ -720,11 +1675,11 @@
     st.sat.pending = false;
     if (map.getLayer("sat")) map.removeLayer("sat");
     if (map.getSource("sat")) map.removeSource("sat");
-    if (!st.sat.on) { satStatus("NASA GIBS TIME-SERIES OVERLAY OFF · USE TOP BAR FOR SENTINEL-2 10M CLOUDLESS."); return; }
+    if (!st.sat.on) { satStatus("NASA GIBS TIME-SERIES OVERLAY OFF · SENTINEL-2 10M HYBRID IS ACTIVE BY DEFAULT."); return; }
     const layer = st.layers.find((l) => l.id === st.sat.layerId) || st.layers[0];
     const date = st.sat.date;
     map.addSource("sat", { type: "raster", tiles: [satUrl(layer, date)], tileSize: 256, maxzoom: layer.maxzoom });
-    map.addLayer({ id: "sat", type: "raster", source: "sat", paint: { "raster-opacity": st.sat.opacity } }, "river-upper");
+    map.addLayer({ id: "sat", type: "raster", source: "sat", paint: { "raster-opacity": st.sat.opacity } }, "river-upper-glow");
     satStatus("ACTIVE: " + layer.label.toUpperCase() + " // " + dayLabel(date).toUpperCase());
   }
 
@@ -743,11 +1698,7 @@
       onchange: (e) => { st.sat.date = e.target.value; if (st.sat.on) applySatellite(); } });
     const btn = h("button", { type: "button", class: "hud-btn" + (st.sat.on ? " primary" : ""), id: "satbtn", "aria-pressed": String(st.sat.on),
       text: st.sat.on ? "HIDE GIBS OVERLAY" : "ENGAGE GIBS OVERLAY",
-      onclick: () => {
-        st.sat.on = !st.sat.on;
-        renderSatellite();
-        applySatellite();
-      } });
+      onclick: () => { st.sat.on = !st.sat.on; renderSatellite(); applySatellite(); } });
     const op = h("input", { type: "range", min: "20", max: "100", value: String(Math.round(st.sat.opacity * 100)), "aria-label": "Satellite opacity",
       oninput: (e) => {
         st.sat.opacity = Number(e.target.value) / 100;
@@ -780,7 +1731,7 @@
 
     fill(root,
       h("h2", { text: "Orbital Imagery" }),
-      h("p", { class: "lede", text: "Toggle SENTINEL-2 10M in the top bar for crisp cloudless river & barrage detail, or overlay date-selectable NASA GIBS passes below." }),
+      h("p", { class: "lede", text: "EOX Sentinel-2 10m Cloudless is draped onto 3D terrain by default. Overlay date-selectable NASA GIBS passes below." }),
       h("div", { class: "chartbox" },
         h("div", { class: "field", style: "margin-top:0" }, sel),
         h("div", { class: "field" }, date, btn),
@@ -789,6 +1740,245 @@
       scenesBlock,
       h("h3", { text: "Optical Validation Discipline" }),
       h("p", { class: "note", text: "Automated froth or water hyacinth detection is intentionally withheld from the public console until validated against ground truth. Experimental index helpers stay offline in pipeline/sources/satellite.py." }));
+  }
+
+  /* ---------- Phase 2: 3D GAPS LENS + Seasonal Time-Scrub ---------- */
+  function setGapsMode(on, openConsoleTab = false) {
+    st.gapsMode = !!on;
+    document.body.classList.toggle("gaps-active", st.gapsMode);
+    const btn = $("#btn-gaps");
+    if (btn) btn.setAttribute("aria-pressed", String(st.gapsMode));
+    const hud = $("#gaps-hud");
+    if (hud) hud.hidden = !st.gapsMode;
+
+    if (st.gapsMode) {
+      if (st.story.active) exitStory();
+      if (!st.is3d) { st.is3d = true; apply3DMode(false); }
+      st.overlays.gapDrains = true;
+      st.overlays.blindspot = true;
+      st.overlays.stps = true;
+      const sum = st.gaps && st.gaps.summary;
+      const txt = $("#gaps-hud-txt");
+      if (txt && sum) {
+        txt.textContent = sum.drains_exceeding_bod + "/" + sum.drains_total + " DRAINS OVER NORM · " +
+          sum.stp_sheets_non_compliant + "/" + sum.stp_sheets_total + " STP SHEETS FAILING · 0 LIVE DELHI SENSORS";
+      }
+      if (openConsoleTab) {
+        openDrawer();
+        setTab("gaps");
+      }
+    } else {
+      st.overlays.gapDrains = false;
+      st.overlays.blindspot = false;
+      const tip = $("#gap-tip");
+      if (tip) tip.hidden = true;
+    }
+    updateStpColors();
+    syncOverlayVisibility();
+  }
+
+  function focusGapDrain(id, openTab = true) {
+    const d = ((st.gaps && st.gaps.drains) || []).find((x) => x.id === id);
+    if (!d) return;
+    st.highlightGapId = id;
+    if (!st.gapsMode) setGapsMode(true, false);
+    if (openTab) {
+      openDrawer();
+      renderGaps();
+      setTab("gaps");
+      const el = document.getElementById("gd-" + id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    if (st.map && d.lat != null) {
+      stopOrbit();
+      if (!st.vectorLoaded) ensureVectorLayers();
+      st.map.flyTo({ center: [d.lon, d.lat], zoom: 13.5, pitch: st.is3d ? 58 : 0, padding: mapPadding(), duration: 900 });
+    }
+  }
+
+  function stopTimePlay() {
+    if (st.timePlayTimer) {
+      clearInterval(st.timePlayTimer);
+      st.timePlayTimer = 0;
+    }
+    const pb = $("#ts-play");
+    if (pb) { pb.textContent = "▶"; pb.classList.remove("active"); }
+  }
+
+  function setActiveMonth(m, fromPlay = false) {
+    if (!fromPlay) stopTimePlay();
+    st.month = m;
+    const msel = $("#month-sel");
+    if (msel) msel.value = m;
+    rebuildMarkers();
+    renderStations();
+    renderHeroCard();
+    syncTimeScrub();
+  }
+
+  function syncTimeScrub() {
+    const months = allMonths().slice().reverse();
+    const range = $("#ts-range");
+    const lbl = $("#ts-label");
+    const delta = $("#ts-delta");
+    const dryBtn = $("#ts-dry");
+    const monBtn = $("#ts-monsoon");
+    if (!range || !months.length) return;
+
+    range.min = "0";
+    range.max = String(months.length - 1);
+    const activeMo = st.month === "latest" ? months[months.length - 1] : st.month;
+    const idx = Math.max(0, months.indexOf(activeMo));
+    range.value = String(idx);
+    if (lbl) lbl.textContent = st.month === "latest" ? monthLabel(activeMo).toUpperCase() + " ★" : monthLabel(activeMo).toUpperCase();
+    if (dryBtn) dryBtn.classList.toggle("active", activeMo === "2026-06");
+    if (monBtn) monBtn.classList.toggle("active", activeMo === "2026-09");
+
+    if (delta) {
+      const ok = readingForMonth("okhla_barrage", activeMo);
+      const asg = readingForMonth("asgarpur", activeMo);
+      if (ok) {
+        delta.textContent = "OKHLA BOD " + fmt(ok.bod) + " · DO " + fmt(ok.do, ok.flags && ok.flags.do) +
+          (asg ? " · ASG DO " + fmt(asg.do, asg.flags && asg.flags.do) : "");
+      } else {
+        delta.textContent = "SELECT MONTH TO COMPARE DRY VS MONSOON";
+      }
+    }
+  }
+
+  function toggleTimePlay() {
+    if (st.timePlayTimer) { stopTimePlay(); return; }
+    const months = allMonths().slice().reverse();
+    if (months.length < 2) return;
+    const pb = $("#ts-play");
+    if (pb) { pb.textContent = "❚❚"; pb.classList.add("active"); }
+    let idx = months.indexOf(st.month === "latest" ? months[months.length - 1] : st.month);
+    if (idx < 0 || idx >= months.length - 1) idx = 0;
+    else idx++;
+    setActiveMonth(months[idx], true);
+    st.timePlayTimer = setInterval(() => {
+      idx = (idx + 1) % months.length;
+      setActiveMonth(months[idx], true);
+    }, 1150);
+  }
+
+  function renderGaps() {
+    const root = $("#tab-gaps");
+    if (!root) return;
+    if (!st.gaps) {
+      fill(root, h("h2", { text: "Verified Gaps Audit" }), h("p", { class: "note", text: "No gaps.json loaded." }));
+      return;
+    }
+    const G = st.gaps;
+    const S = G.summary || {};
+    const liveCount = liveSensorGroups().length;
+
+    const score = h("div", { class: "gap-score" },
+      h("div", { class: "gstat bad" },
+        h("small", { text: "22 DPCC DRAINS" }),
+        h("b", { text: (S.drains_exceeding_bod ?? "–") + " / " + (S.drains_total ?? 22) }),
+        h("span", { text: "EXCEED 30 MG/L BOD · " + (S.drains_no_flow ?? 0) + " NO FLOW" })),
+      h("div", { class: "gstat warn" },
+        h("small", { text: "30 DPCC STP SHEETS" }),
+        h("b", { text: (S.stp_sheets_non_compliant ?? "–") + " / " + (S.stp_sheets_total ?? 30) }),
+        h("span", { text: "NON-COMPLIANT · " + (S.stp_sheets_rehab ?? 0) + " REHAB" })),
+      h("div", { class: "gstat sig" },
+        h("small", { text: "22 KM BLIND SPOT" }),
+        h("b", { text: "0 / " + liveCount }),
+        h("span", { text: "LIVE CPCB SENSORS IN DELHI" })));
+
+    // Seasonal e-Flow Proof Box (Dry Jun 2026 vs Monsoon Sep 2026)
+    const compIds = [["palla", "Palla"], ["isbt", "ISBT Bridge"], ["okhla_barrage", "Okhla Barrage"], ["asgarpur", "Asgarpur"]];
+    const seasonal = h("div", { class: "chartbox" },
+      h("div", { class: "chhead" },
+        h("b", { text: "SEASONAL E-FLOW PROOF // JUN (DRY) VS SEP (MONSOON)" }),
+        h("button", {
+          type: "button", class: "linkbtn",
+          text: st.month === "2026-06" ? "SWITCH TO SEP '26 →" : "SWITCH TO JUN '26 →",
+          onclick: () => { setActiveMonth(st.month === "2026-06" ? "2026-09" : "2026-06"); renderGaps(); },
+        })),
+      h("p", { class: "note", text: "Monsoon flow dilutes Okhla BOD from 48 to 10 mg/L, yet 15/22 drains still fail norms and Asgarpur (below Shahdara Drain) remains anoxic (DO NIL)." }),
+      h("div", { class: "tablewrap" }, h("table", null,
+        h("thead", null, h("tr", null, ["Station", "Jun BOD", "Sep BOD", "Jun DO", "Sep DO"].map((c) => h("th", { text: c })))),
+        h("tbody", null, compIds.map(([sid, lbl]) => {
+          const j = readingForMonth(sid, "2026-06");
+          const sp = readingForMonth(sid, "2026-09");
+          return h("tr", null,
+            h("td", { text: lbl }),
+            h("td", { class: j && j.bod > 3 ? "crit" : "", text: j ? fmt(j.bod) : "–" }),
+            h("td", { class: sp && sp.bod > 3 ? "over" : "", text: sp ? fmt(sp.bod) : "–" }),
+            h("td", { class: j && ((j.flags && j.flags.do === "NIL") || j.do < 5) ? "crit" : "", text: j ? fmt(j.do, j.flags && j.flags.do) : "–" }),
+            h("td", { class: sp && ((sp.flags && sp.flags.do === "NIL") || sp.do < 5) ? "crit" : "", text: sp ? fmt(sp.do, sp.flags && sp.flags.do) : "–" }));
+        })))));
+
+    // 22 DPCC Monitored Drains (Sep 2026)
+    const dFilters = [["all", "ALL (22)"], ["over", "OVER NORM (15)"], ["no_flow", "NO FLOW (7)"], ["east", "EAST BANK"], ["west", "WEST BANK"]];
+    const drains = (G.drains || []).filter((d) => {
+      if (st.gapDrainFilter === "over") return d.status === "flowing" && !d.compliant;
+      if (st.gapDrainFilter === "no_flow") return d.status === "no_flow";
+      if (st.gapDrainFilter === "east" || st.gapDrainFilter === "west") return d.bank === st.gapDrainFilter;
+      return true;
+    });
+
+    const drainTable = h("div", { class: "chartbox" },
+      h("div", { class: "chhead" },
+        h("b", { text: "22 DRAINS OUTFALLING TO YAMUNA (DPCC SEP 2026)" }),
+        h("a", { href: G.sources[0].url, target: "_blank", rel: "noopener", text: "DPCC PDF" })),
+      h("div", { class: "filterbar" }, dFilters.map(([val, lbl]) => h("button", {
+        type: "button", class: st.gapDrainFilter === val ? "active" : "", text: lbl,
+        onclick: () => { st.gapDrainFilter = val; renderGaps(); },
+      }))),
+      h("div", { class: "tablewrap gap-table" }, h("table", null,
+        h("thead", null, h("tr", null, ["Drain", "Bank", "BOD", "COD", "TSS", "Status", "3D"].map((c) => h("th", { text: c })))),
+        h("tbody", null, drains.map((d) => {
+          const isNo = d.status === "no_flow";
+          const stTag = isNo ? ["NO FLOW", "ok"] : d.bod > 90 ? [">90 CRIT", "fail"] : d.bod > 30 ? ["OVER 30", "rev"] : ["OK", "ok"];
+          return h("tr", { id: "gd-" + d.id, class: st.highlightGapId === d.id ? "gap-row-hl" : "" },
+            h("td", { text: d.name }),
+            h("td", { text: d.bank.toUpperCase() }),
+            h("td", { class: !isNo && d.bod > 90 ? "crit" : (!isNo && d.bod > 30 ? "over" : ""), text: isNo ? "–" : String(d.bod) }),
+            h("td", { class: !isNo && d.cod > 250 ? "over" : "", text: isNo ? "–" : String(d.cod) }),
+            h("td", { class: !isNo && d.tss > 100 ? "over" : "", text: isNo ? "–" : String(d.tss) }),
+            h("td", null, h("span", { class: "tag " + stTag[1], text: stTag[0] })),
+            h("td", null, d.lat != null ? h("button", { type: "button", class: "linkbtn", text: "FLY", onclick: () => focusGapDrain(d.id, false) }) : "–"));
+        })))));
+
+    // DPCC Sep 2026 STP Audit
+    const stpList = G.stps || [];
+    const stpTable = h("div", { class: "chartbox" },
+      h("div", { class: "chhead" },
+        h("b", { text: "STP COMPLIANCE AUDIT (DPCC SEP 2026 · " + stpList.length + " VERIFIED UNITS)" }),
+        h("a", { href: G.sources[1].url, target: "_blank", rel: "noopener", text: "DPCC PDF" })),
+      h("p", { class: "note", text: "Standard: BOD ≤ 10 mg/L, TSS ≤ 10 mg/L, Faecal Coliform ≤ 230 MPN/100ml. Flagship mapped plants + all 7 non-compliant/rehab sheets verified." }),
+      h("div", { class: "tablewrap gap-table" }, h("table", null,
+        h("thead", null, h("tr", null, ["STP Unit", "MGD", "In→Out BOD", "FC", "Result", "Go"].map((c) => h("th", { text: c })))),
+        h("tbody", null, stpList.map((u) => {
+          const badge = u.compliant === true ? ["PASS", "ok"] : u.compliant === false ? ["FAIL", "fail"] : ["REHAB", "rev"];
+          const bodTxt = u.inlet_bod != null ? u.inlet_bod + "→" + u.outlet_bod : "–";
+          return h("tr", { title: u.remarks || "" },
+            h("td", { text: u.name }),
+            h("td", { text: String(u.capacity_mgd) }),
+            h("td", { class: u.compliant === false ? "crit" : "", text: bodTxt }),
+            h("td", { class: u.outlet_fc != null && u.outlet_fc > 230 ? "crit" : "", text: u.outlet_fc != null ? fmt(u.outlet_fc) : "–" }),
+            h("td", null, h("span", { class: "tag " + badge[1], text: badge[0], title: u.remarks })),
+            h("td", null, u.structure_id ? h("button", { type: "button", class: "linkbtn", text: "FLY", onclick: () => {
+              if (!st.gapsMode) setGapsMode(true, false);
+              const sObj = st.structures.structures.find((q) => q.id === u.structure_id);
+              if (sObj && st.map && sObj.lat != null) {
+                stopOrbit();
+                if (!st.vectorLoaded) ensureVectorLayers();
+                st.map.flyTo({ center: [sObj.lon, sObj.lat], zoom: 13.5, pitch: st.is3d ? 58 : 0, padding: mapPadding(), duration: 900 });
+              }
+            } }) : h("a", { href: u.source_url + "#page=" + u.pdf_page, target: "_blank", rel: "noopener", text: "P" + u.pdf_page })));
+        })))));
+
+    fill(root,
+      h("h2", { text: "Verified Gaps Audit" }),
+      h("p", { class: "lede", text: "Every gap figure below comes from visually verified September 2026 DPCC lab sheets and live CPCB telemetry — zero simulated values." }),
+      score,
+      seasonal,
+      drainTable,
+      stpTable);
   }
 
   /* ---------- sources tab ---------- */
@@ -812,7 +2002,8 @@
           h("td", { text: g.params.ph ? g.params.ph.value.toFixed(1) : "–" }),
           h("td", { text: g.ts ? g.ts.slice(11, 16) : "–" }),
           h("td", null, g.lat != null ? h("button", { type: "button", class: "linkbtn", text: "FLY", onclick: () => {
-            if (st.map) st.map.flyTo({ center: [g.lon, g.lat], zoom: 10.6, padding: mapPadding(), duration: 700 });
+            stopOrbit();
+            if (st.map) st.map.flyTo({ center: [g.lon, g.lat], zoom: 11.2, pitch: st.is3d ? 55 : 0, padding: mapPadding(), duration: 850 });
           } }) : "–"))))))) : null;
 
     fill(root,
@@ -835,9 +2026,10 @@
           x.url ? h("a", { href: x.url, target: "_blank", rel: "noopener", text: "SOURCE" }) : null)))),
       h("h3", { text: "Methodological Caveats" }),
       h("ul", { class: "facts" },
+        h("li", { text: "Animated flow droplets illustrate verified river/drain flow direction and CSE load zones — not live flow-meter sensors." }),
         h("li", { text: "Monthly grab samples at fixed Delhi points miss short-lived foam, ammonia, or industrial discharge spikes." }),
-        h("li", { text: "CPCB RTWQMS sensors publish automated probe readings directly (including occasional probe drift such as HR56 pH 2.29); values are shown verbatim." }),
-        h("li", { text: "River, drain, and STP footprints come from OpenStreetMap (ODbL); industrial cluster markers denote district centres." })),
+        h("li", { text: "CPCB RTWQMS sensors publish automated probe readings directly (including occasional probe drift); values are shown verbatim." }),
+        h("li", { text: "3D terrain uses open AWS Terrarium DEM tiles; 3D buildings and river/drain footprints come from OpenStreetMap (ODbL)." })),
       h("p", { class: "note mono", text: "BUILD " + (st.meta.generated_at ? st.meta.generated_at.slice(0, 10) : "–") + " · REVIEW QUEUE " + (st.meta.needs_review || 0) }));
   }
 
@@ -851,10 +2043,12 @@
       const out = [];
       for (const s of st.stations) if (s.lat != null) out.push({ name: s.name, kind: "LAB STATION", go: () => select(s.id, true) });
       for (const g of liveSensorGroups()) if (g.lat != null) out.push({ name: g.station_no + " · " + g.station_name, kind: "LIVE CPCB", go: () => {
-        if (st.map) st.map.flyTo({ center: [g.lon, g.lat], zoom: 10.6, padding: mapPadding(), duration: 700 });
+        stopOrbit();
+        if (st.map) st.map.flyTo({ center: [g.lon, g.lat], zoom: 11.2, pitch: st.is3d ? 55 : 0, padding: mapPadding(), duration: 850 });
         openDrawer(); setTab("sources");
       } });
       for (const x of st.structures.structures) if (x.lat != null) out.push({ name: x.name, kind: x.type.toUpperCase(), go: () => showStructure(x.id) });
+      for (const d of ((st.gaps && st.gaps.drains) || [])) if (d.lat != null) out.push({ name: d.name, kind: "DPCC DRAIN", go: () => focusGapDrain(d.id, true) });
       return out;
     }
 
@@ -872,6 +2066,38 @@
     document.addEventListener("click", (e) => { if (!inp.contains(e.target) && !drop.contains(e.target)) drop.hidden = true; });
   }
 
+  function handleInitialHash() {
+    const hash = (location.hash || "").slice(1);
+    if (!hash) return false;
+    const params = new URLSearchParams(hash);
+    if (params.has("chapter")) {
+      const idx = Math.max(0, Math.min(5, (parseInt(params.get("chapter"), 10) || 1) - 1));
+      startStory(idx);
+      return true;
+    }
+    if (params.has("station")) {
+      select(params.get("station"), true);
+      return true;
+    }
+    if (params.has("structure")) {
+      showStructure(params.get("structure"));
+      return true;
+    }
+    if (params.get("view") === "gaps") {
+      setGapsMode(true, true);
+      fitDelhi(false);
+      return true;
+    }
+    if (params.get("view") === "analyst") {
+      openDrawer();
+      $("#left-rail").classList.remove("collapsed");
+      $("#rail-reopen").hidden = true;
+      fitDelhi(false);
+      return true;
+    }
+    return false;
+  }
+
   /* ---------- tabs & controls ---------- */
   function setTab(name) {
     document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
@@ -882,16 +2108,78 @@
 
   function wireControls() {
     document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
-    $("#brand-reset").addEventListener("click", () => fitDelhi(true));
-    $("#zoom-delhi").addEventListener("click", () => fitDelhi(true));
-    $("#zoom-upper").addEventListener("click", () => fitUpper(true));
-    $("#zoom-basin").addEventListener("click", () => fitFullBasin(true));
+    $("#brand-reset").addEventListener("click", () => { if (st.story.active) exitStory(); fitDelhi(true); });
+    $("#zoom-delhi").addEventListener("click", () => { if (st.story.active) exitStory(); fitDelhi(true); });
+    $("#zoom-upper").addEventListener("click", () => { if (st.story.active) exitStory(); fitUpper(true); });
+    $("#zoom-basin").addEventListener("click", () => { if (st.story.active) exitStory(); fitFullBasin(true); });
 
     document.querySelectorAll("[data-base]").forEach((b) => b.addEventListener("click", () => {
       st.basemap = b.dataset.base;
       document.querySelectorAll("[data-base]").forEach((x) => x.classList.toggle("active", x === b));
       applyBasemap();
     }));
+
+    $("#btn-3d").addEventListener("click", () => { st.is3d = !st.is3d; apply3DMode(true); });
+    $("#btn-orbit").addEventListener("click", () => { st.orbitOn ? stopOrbit() : startOrbit(); });
+    $("#btn-clean").addEventListener("click", () => setCleanMode(!st.cleanMode));
+    $("#exit-clean").addEventListener("click", () => setCleanMode(false));
+
+    // Story, Gaps Lens & Hero controls
+    $("#btn-story").addEventListener("click", () => { st.story.active ? exitStory() : startStory(0); });
+    $("#btn-gaps").addEventListener("click", () => setGapsMode(!st.gapsMode, false));
+    $("#gaps-hud-open").addEventListener("click", () => { openDrawer(); setTab("gaps"); });
+    $("#hero-fly").addEventListener("click", () => startStory(0));
+    $("#hero-gaps").addEventListener("click", () => setGapsMode(true, true));
+    $("#hero-explore").addEventListener("click", () => {
+      openDrawer();
+      if (window.innerWidth >= 960) {
+        $("#left-rail").classList.remove("collapsed");
+        $("#rail-reopen").hidden = true;
+      }
+    });
+    $("#hero-dismiss").addEventListener("click", () => { $("#hero-card").hidden = true; });
+
+    // Seasonal Time-Scrub controls
+    $("#ts-dry").addEventListener("click", () => setActiveMonth("2026-06"));
+    $("#ts-monsoon").addEventListener("click", () => setActiveMonth("2026-09"));
+    $("#ts-play").addEventListener("click", () => toggleTimePlay());
+    $("#ts-range").addEventListener("input", (e) => {
+      const months = allMonths().slice().reverse();
+      const m = months[parseInt(e.target.value, 10)];
+      if (m) setActiveMonth(m);
+    });
+
+    $("#story-prev").addEventListener("click", () => goStoryChapter(st.story.index - 1, st.story.playing));
+    $("#story-next").addEventListener("click", () => goStoryChapter(st.story.index + 1, st.story.playing));
+    $("#story-exit").addEventListener("click", () => exitStory());
+    $("#story-play").addEventListener("click", () => {
+      if (!st.story.playing && st.story.index === st.story.chapters.length - 1) {
+        goStoryChapter(0, true);
+      } else {
+        st.story.playing = !st.story.playing;
+        if (st.story.playing) st.story.startedAt = performance.now();
+        $("#story-play").textContent = st.story.playing ? "PAUSE" : "PLAY";
+      }
+    });
+    $("#story-share").addEventListener("click", () => {
+      const btn = $("#story-share");
+      const url = location.origin + location.pathname + "#chapter=" + (st.story.index + 1);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+      btn.textContent = "COPIED ✓";
+      setTimeout(() => { btn.textContent = "SHARE"; }, 1600);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA")) return;
+      if (e.key === "h" || e.key === "H") setCleanMode(!st.cleanMode);
+      else if (e.key === "Escape") {
+        if (st.cleanMode) setCleanMode(false);
+        else if (st.story.active) exitStory();
+      } else if (st.story.active && e.key === "ArrowRight") goStoryChapter(st.story.index + 1, st.story.playing);
+      else if (st.story.active && e.key === "ArrowLeft") goStoryChapter(st.story.index - 1, st.story.playing);
+    });
 
     document.querySelectorAll("#metric-pills button").forEach((b) => b.addEventListener("click", () => {
       st.metric = b.dataset.metric;
@@ -903,52 +2191,55 @@
 
     const msel = $("#month-sel");
     allMonths().forEach((m) => msel.append(h("option", { value: m, text: monthLabel(m).toUpperCase() })));
-    msel.addEventListener("change", () => {
-      st.month = msel.value;
-      rebuildMarkers();
-      renderStations();
-    });
+    msel.addEventListener("change", () => setActiveMonth(msel.value));
 
     document.querySelectorAll(".lchip[data-layer]").forEach((b) => b.addEventListener("click", () => {
       const k = b.dataset.layer;
       st.overlays[k] = !st.overlays[k];
-      b.setAttribute("aria-pressed", String(st.overlays[k]));
       syncOverlayVisibility();
     }));
 
     // Collapsible HUD panels
     const drawer = $("#context-drawer");
-    const tbtn = $("#toggle-drawer");
-    tbtn.addEventListener("click", () => {
-      const closed = drawer.classList.toggle("collapsed");
-      document.body.classList.toggle("drawer-closed", closed);
-      tbtn.setAttribute("aria-expanded", String(!closed));
-      tbtn.textContent = closed ? "◂ CONTEXT" : "CONTEXT ▸";
+    $("#toggle-drawer").addEventListener("click", () => {
+      drawer.classList.contains("collapsed") ? openDrawer() : closeDrawer();
     });
     const rail = $("#left-rail");
     const reopen = $("#rail-reopen");
-    $("#toggle-rail").addEventListener("click", () => { rail.classList.add("collapsed"); reopen.hidden = false; });
-    reopen.addEventListener("click", () => { rail.classList.remove("collapsed"); reopen.hidden = true; });
+    $("#toggle-rail").addEventListener("click", () => {
+      rail.classList.add("collapsed");
+      reopen.hidden = false;
+      $("#toggle-rail").setAttribute("aria-expanded", "false");
+    });
+    reopen.addEventListener("click", () => {
+      rail.classList.remove("collapsed");
+      reopen.hidden = true;
+      $("#toggle-rail").setAttribute("aria-expanded", "true");
+    });
 
     wireSearch();
   }
 
   async function main() {
     startClock();
+    // Boot MapLibre immediately in parallel so Hi-Res Satellite tiles stream at t=0ms!
+    initMap();
     try {
-      const [stations, readings, structures, profile, sources, meta, flow, layers, auto, autoReadings, scenesDoc, riverGeo] = await Promise.all([
+      const [stations, readings, structures, profile, sources, meta, flow, layers, auto, autoReadings, scenesDoc, riverGeo, gaps] = await Promise.all([
         load("stations.json"), load("readings.json"), load("structures.json"), load("river_profile.json"),
         load("sources.json"), load("meta.json"), loadOpt("flow.json", []), load("satellite_layers.json"),
         loadOpt("automatic_wqm_status.json", {}), loadOpt("automatic_readings.json", []), loadOpt("scenes.json", null), loadOpt("river_geometry.geojson", null),
+        loadOpt("gaps.json", null),
       ]);
-      Object.assign(st, { stations, readings, structures, profile, sources, meta, flow, layers, auto, autoReadings, scenesDoc, riverGeo });
+      Object.assign(st, { stations, readings, structures, profile, sources, meta, flow, layers, auto, autoReadings, scenesDoc, riverGeo, gaps });
+      st.dataLoaded = true;
     } catch (e) {
       $("#fresh").textContent = "DATA LOAD ERROR (" + e.message + ") · SERVE OVER HTTP";
       return;
     }
     wireControls();
-    renderTelemetry(); renderLegend(); renderStations(); renderRiver(); renderSatellite(); renderSources();
-    initMap();
+    renderTelemetry(); renderLegend(); renderStations(); renderGaps(); renderRiver(); renderSatellite(); renderSources(); syncTimeScrub();
+    hydrateMapData();
   }
   main();
 })();

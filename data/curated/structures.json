@@ -128,6 +128,28 @@
       ]
     },
     {
+      "id": "shahdara_outfall",
+      "type": "drain",
+      "name": "Shahdara drain outfall (East bank)",
+      "lat": 28.54104,
+      "lon": 77.3196,
+      "approx": false,
+      "coords_source": "OpenStreetMap way/31395303 Shahdara Outfall Drain confluence with Yamuna below Okhla barrage",
+      "summary": "East Delhi's primary trunk wastewater drain (collecting Yamuna Vihar, Ghazipur, Kondli, and Sahibabad/Trans-Yamuna flows), discharging into the Yamuna immediately below Okhla barrage.",
+      "facts": [
+        {
+          "text": "Together with Najafgarh drain, Shahdara drain contributes 84% of the pollution load in Delhi's stretch of the Yamuna.",
+          "source_title": "CSE, Yamuna can be cleaned, it just needs a plan and action with a difference",
+          "url": "https://www.cseindia.org/yamuna-can-be-cleaned-just-needs-a-plan-and-action-with-a-difference-cse-12909"
+        },
+        {
+          "text": "Carries Trans-Yamuna and adjoining Ghaziabad/UP wastewater past Kondli and Yamuna Vihar STP catchments into the Yamuna downstream of Okhla barrage toward Asgarpur.",
+          "source_title": "DPCC / NMCG Monthly Yamuna & Drain Progress Reports",
+          "url": "https://dpcc.delhi.gov.in/"
+        }
+      ]
+    },
+    {
       "id": "okhla_barrage_struct",
       "type": "barrage",
       "name": "Okhla barrage",
@@ -239,7 +261,7 @@
     {
       "id": "delhi_two_drains",
       "name": "Najafgarh and Shahdara drains",
-      "summary": "Together they carry 84% of Delhi's pollution load. Najafgarh outfall is now plotted below Wazirabad; Shahdara enters downstream of Okhla toward Asgarpur.",
+      "summary": "Together they carry 84% of Delhi's pollution load. Najafgarh enters from the west bank below Wazirabad; Shahdara enters from the east bank immediately below Okhla toward Asgarpur.",
       "facts": [
         {
           "text": "Najafgarh and Shahdara contribute 84% of the pollution load in Delhi's stretch of the river.",
