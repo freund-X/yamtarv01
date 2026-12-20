@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>YAMTAR — Solutions &amp; Field Notes</title>
+<meta name="description" content="Explore Yamuna solutions progressively — Sewage & Flow Engineering vs. Ritual-First Collection Design — and share field notes on what works, what has been tried, and current blockers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="solutions.css">
+</head>
+<body>
+
+<header class="ed-nav">
+  <div class="ed-nav-inner">
+    <a href="index.html" class="ed-brand">
+      <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+        <circle cx="16" cy="16" r="13.5" fill="none" stroke="#0e6f6b" stroke-width="1.4" opacity="0.35"/>
+        <path d="M16 4 C13 10, 20 13, 15 19 C12 22, 17 25, 16 28" fill="none" stroke="#0e6f6b" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>YAMTAR</span>
+      <small>Solutions</small>
+    </a>
+
+    <div class="ed-pill-switch" role="tablist" aria-label="Pollution solution tracks">
+      <button id="tab-sewage" type="button" role="tab" data-track="sewage" aria-selected="true" aria-controls="panel-sewage">Sewage &amp; Flow</button>
+      <button id="tab-ritual" type="button" role="tab" data-track="ritual" aria-selected="false" aria-controls="panel-ritual">Visarjan &amp; Bridges</button>
+    </div>
+
+    <a href="index.html" class="ed-back">← 3D Map</a>
+  </div>
+</header>
+
+<main class="ed-main">
+  <!-- TRACK 1: SEWAGE & FLOW -->
+  <section id="panel-sewage" class="ed-panel" role="tabpanel" aria-labelledby="tab-sewage">
+    <div class="ed-hero">
+      <span class="ed-kicker sew">Track 1 · Year-Round Liquid Pollution</span>
+      <h1>Stop raw sewage from entering, and let the river flow again.</h1>
+      <p>Two drains carry most of Delhi's organic load while Wazirabad holds back fresh water. Click any pillar below to read the focused intervention.</p>
+      <div class="ed-chips">
+        <span class="ed-chip"><i class="dot red"></i><b>15 / 22</b> drains exceed BOD norms</span>
+        <span class="ed-chip"><i class="dot amber"></i><b>7 / 30</b> STP sheets non-compliant</span>
+        <span class="ed-chip"><i class="dot teal"></i><b>0 / 7</b> live sensors in Delhi</span>
+      </div>
+    </div>
+
+    <div class="ed-sec-label">Tap a pillar to inspect</div>
+    <div id="grid-sewage" class="ed-grid"></div>
+    <div id="bp-sewage" class="ed-blueprint" hidden aria-live="polite"></div>
+  </section>
+
+  <!-- TRACK 2: VISARJAN, NIRMALYA & BRIDGES -->
+  <section id="panel-ritual" class="ed-panel" role="tabpanel" aria-labelledby="tab-ritual" hidden>
+    <div class="ed-hero">
+      <span class="ed-kicker rit">Track 2 · Ritual-First Civic Design (Proposed)</span>
+      <h1>Preserve the dignity of water immersion — off the bridge.</h1>
+      <p>Bans exist on paper, but static roadside drop boxes fail. Durable adoption needs civic spaces that feel sacred, keep flowing water, and beat a 20-second bridge stop.</p>
+      <div class="ed-chips">
+        <span class="ed-chip"><i class="dot red"></i><b>Dustbin stigma</b> kills drop-box adoption</span>
+        <span class="ed-chip"><i class="dot amber"></i><b>No flowing water</b> breaks ritual closure</span>
+        <span class="ed-chip"><i class="dot teal"></i><b>20-sec stop</b> beats roadside bins</span>
+      </div>
+    </div>
+
+    <div class="ed-sec-label">Tap a concept to inspect</div>
+    <div id="grid-ritual" class="ed-grid"></div>
+    <div id="bp-ritual" class="ed-blueprint" hidden aria-live="polite"></div>
+
+    <!-- Track 2 Only: Visual Circular Loop -->
+    <div class="ed-loop-band" aria-label="Closing the circular loop">
+      <div class="ed-loop-head">
+        <h3>Closing the Loop — Zero-Landfill Trust</h3>
+        <span>Offerings are visibly processed, never sent to municipal dumps</span>
+      </div>
+      <div class="ed-loop-steps">
+        <div class="ed-loop-step">
+          <small>01 · Flowers</small>
+          <strong>Compost &amp; Incense</strong>
+          <span>Organic garlands turned into manure &amp; incense.</span>
+        </div>
+        <div class="ed-loop-step">
+          <small>02 · Clay</small>
+          <strong>Artisan Recovery</strong>
+          <span>Unbaked clay returned to makers for new idols.</span>
+        </div>
+        <div class="ed-loop-step">
+          <small>03 · Textiles</small>
+          <strong>SHG Upcycling</strong>
+          <span>Sacred cloth cleaned &amp; repurposed by women's SHGs.</span>
+        </div>
+        <div class="ed-loop-step">
+          <small>04 · Devotees</small>
+          <strong>Reverse Prasad</strong>
+          <span>Sacred compost packets gifted back to citizens.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIVATE IDEAS & FIELD NOTES INBOX -->
+  <section class="ed-disc" aria-label="Private ideas and field notes inbox">
+    <div class="ed-disc-bar">
+      <div>
+        <h2 id="disc-heading">Share an Idea or Field Note · Sewage &amp; Flow</h2>
+        <p>No sign-in required. Submissions go privately to the YAMTAR team and are not posted publicly.</p>
+      </div>
+      <div class="ed-disc-btns">
+        <button id="disc-toggle-form" class="ed-btn primary" type="button">+ Share Idea / Note</button>
+        <button id="disc-export" class="ed-btn" type="button" hidden>Export My Copies</button>
+      </div>
+    </div>
+
+    <div class="ed-inbox-banner" role="note">
+      <div class="ed-inbox-badge">Private Inbox · No Sign-In</div>
+      <p>Have a practical solution idea, ground observation, or local contact who could help? Share it privately below — only the YAMTAR team can view submissions, so you can safely include your contact details for follow-up. <strong>Shortlisted ideas may be shared with relevant government bodies or NGO projects working on the Yamuna.</strong></p>
+    </div>
+
+    <div id="disc-status" class="ed-status" role="status" aria-live="polite" hidden></div>
+
+    <form id="disc-form" class="ed-form" hidden>
+      <div class="ed-kind-row" role="group" aria-label="Submission type">
+        <button type="button" data-kind="idea" class="active">Solution idea</button>
+        <button type="button" data-kind="blocker">Why it stalls / Blocker</button>
+        <button type="button" data-kind="tried">Already tried</button>
+        <button type="button" data-kind="works">Why it works</button>
+      </div>
+
+      <div class="ed-form-grid">
+        <div class="ed-field">
+          <label for="disc-topic">Topic</label>
+          <select id="disc-topic"></select>
+        </div>
+        <div class="ed-field">
+          <label for="disc-author">Your name or role (optional)</label>
+          <input id="disc-author" type="text" maxlength="80" placeholder="e.g. Citizen, Engineer, RWA, NGO">
+        </div>
+      </div>
+
+      <div class="ed-field">
+        <label for="disc-body">Solution idea or ground observation</label>
+        <textarea id="disc-body" required maxlength="1500" placeholder="Share a practical idea, what happened on the ground, why something worked or stalled, or what support it needs..."></textarea>
+      </div>
+
+      <div class="ed-form-grid">
+        <div class="ed-field">
+          <label for="disc-contact">Private contact for follow-up (optional · never public)</label>
+          <input id="disc-contact" type="text" maxlength="140" placeholder="Email, phone/WhatsApp, or LinkedIn">
+        </div>
+        <div class="ed-field">
+          <label for="disc-ref">Public link or reference (optional)</label>
+          <input id="disc-ref" type="url" maxlength="300" placeholder="https://...">
+        </div>
+      </div>
+
+      <div class="ed-hp" aria-hidden="true">
+        <label for="disc-hp">Leave this field empty</label>
+        <input id="disc-hp" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="ed-form-foot">
+        <span id="disc-hint" class="ed-note-hint">Sent privately to the YAMTAR team · Never shown to other visitors.</span>
+        <div class="ed-disc-btns">
+          <button id="disc-cancel" class="ed-btn" type="button">Cancel</button>
+          <button id="disc-submit" type="submit" class="ed-btn primary">Send Privately</button>
+        </div>
+      </div>
+    </form>
+
+    <div id="disc-list" class="ed-notes" aria-live="polite"></div>
+  </section>
+
+  <footer class="ed-footer">
+    <span>YAMTAR Solutions · Separate from observed monitoring data on the 3D map</span>
+    <a href="index.html">← Return to 3D Evidence Map</a>
+  </footer>
+</main>
+
+<script src="modules/solutions.js"></script>
+</body>
+</html>

@@ -141,7 +141,7 @@ def build() -> dict:
         seed_flows += json.loads(path.read_text("utf-8"))
     flows = merge_flows(seed_flows, parsed_flows)
 
-    for name in ("stations", "structures", "river_profile", "satellite_layers", "gaps", "hotspots", "visual_evidence"):
+    for name in ("stations", "structures", "river_profile", "satellite_layers", "gaps", "hotspots", "visual_evidence", "ritual_waste"):
         src = REPO / "data" / "curated" / f"{name}.json"
         if not src.exists():
             continue

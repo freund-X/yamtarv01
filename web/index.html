@@ -30,7 +30,7 @@
     </button>
 
     <div class="searchwrap">
-      <input id="quick-search" type="search" placeholder="Search bridge, drain, STP…" autocomplete="off" aria-label="Search stations, STPs, drains, and sensors">
+      <input id="quick-search" type="search" placeholder="Search river, drain, STP" autocomplete="off" aria-label="Search stations, STPs, drains, and sensors">
       <div id="search-results" class="search-drop" hidden></div>
     </div>
   </div>
@@ -43,6 +43,7 @@
 
   <div class="top-right">
     <button id="btn-story" class="hud-btn story-pill" type="button" title="Watch 60-second guided 3D tour along the Yamuna">▶ 60s Tour</button>
+    <a href="solutions.html" class="hud-btn" style="text-decoration:none" title="Solutions &amp; field notes workspace">Solutions ↗</a>
     <button id="toggle-drawer" class="hud-btn" type="button" aria-expanded="false" aria-controls="context-drawer">Full Data</button>
     <div class="toolswrap">
       <button id="btn-tools" class="hud-btn" type="button" aria-expanded="false" aria-controls="tools-popover" title="Map settings & researcher tools">⚙ Tools</button>
@@ -130,6 +131,11 @@
 
       <div id="season-verdict" class="sd-verdict"></div>
 
+      <details id="season-table-wrap" class="sd-details">
+        <summary>▸ 4-Station Lab Numbers (Palla → Asgarpur)</summary>
+        <div id="season-table-box" class="tablewrap"></div>
+      </details>
+
       <div class="sd-foot">
         <button id="season-drape-toggle" type="button" class="linkbtn" aria-pressed="true">10 m Satellite Drape: ON</button>
         <span id="season-sat-meta" class="mono sd-sat-meta">Sentinel-2 L2A</span>
@@ -211,6 +217,7 @@
             <button type="button" class="lchip" data-layer="live" aria-pressed="true"><i class="sq-sw sw-live"></i><span>LIVE CPCB SENSORS</span><b id="cnt-live">0</b></button>
             <button type="button" class="lchip" data-layer="drains" aria-pressed="true"><i class="sq-sw sw-drain"></i><span>MAJOR DRAINS</span><b>OSM</b></button>
             <button type="button" class="lchip" data-layer="stps" aria-pressed="true"><i class="sq-sw sw-stp"></i><span>SEWAGE PLANTS</span><b id="cnt-stp">11</b></button>
+            <button type="button" class="lchip" data-layer="ritualSites" aria-pressed="false"><i class="sq-sw sw-ritual"></i><span>BRIDGES &amp; RITUAL WASTE</span><b id="cnt-ritual">7</b></button>
             <button type="button" class="lchip" data-layer="structures" aria-pressed="true"><i class="sq-sw sw-struct"></i><span>BARRAGES &amp; CLUSTERS</span><b id="cnt-struct">6</b></button>
           </div>
         </div>
@@ -224,7 +231,7 @@
       <div class="coord-strip">
         <span id="fresh" class="fresh-inline">Loading public water-quality data…</span>
         <span class="sep">·</span>
-        <a href="../DATA_LICENSES.md" target="_blank" rel="noopener">Sources &amp; Licenses</a>
+        <button id="open-sources-link" class="linkbtn" type="button">Sources &amp; Licenses</button>
       </div>
     </div>
   </section>
@@ -245,8 +252,6 @@
       </div>
     </div>
 
-    <div id="telemetry-strip" class="tstrip" aria-label="Basin telemetry summary"></div>
-
     <div class="drawer-scroll">
       <section id="tab-stations" class="panel" role="tabpanel"></section>
       <section id="tab-gaps" class="panel" role="tabpanel" hidden></section>
@@ -262,6 +267,7 @@
 <script src="modules/optical.js"></script>
 <script src="modules/wayback.js"></script>
 <script src="modules/evidence.js"></script>
+<script src="modules/ritual.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

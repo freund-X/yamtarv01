@@ -166,3 +166,27 @@ def test_real_curated_and_verified_data_completeness():
         assert sid in structs, f"Unlinked STP in gaps.json: {stp['id']}"
         assert structs[sid]["lat"] is not None and structs[sid]["lon"] is not None
         assert structs[sid].get("coords_source")
+
+    # 4. Curated ritual_waste.json covers Delhi 22 km bridges/ghats with mandatory dated public source URLs
+    stations = {s["id"] for s in json.loads((REAL / "data/curated/stations.json").read_text("utf-8"))}
+    rw = json.loads((REAL / "data/curated/ritual_waste.json").read_text("utf-8"))
+    assert len(rw["sites"]) >= 7
+    assert len(rw["rules"]) >= 3
+    assert rw["enforcement_gap"]["source_url"].startswith("https://")
+    assert rw["solution_brief"]["why_current_measures_fail"] and rw["solution_brief"]["ritual_first_direction"]
+    for site in rw["sites"]:
+        assert site["station_id"] in stations, f"Unknown station_id on ritual site: {site['id']}"
+        assert 28.50 <= site["lat"] <= 28.75 and 77.20 <= site["lon"] <= 77.35, f"Out-of-corridor coords: {site['id']}"
+        assert site["coords_source"]
+        assert site["source_url"].startswith("https://")
+        assert site["source_date"]
+    for rule in rw["rules"]:
+        assert rule["source_url"].startswith("https://") and rule["date"]
+
+
+def test_curated_ritual_waste_copied_when_present(tmp_repo):
+    sample = {"schema_version": 1, "sites": [{"id": "ito_vikas_marg_bridge", "name": "ITO Bridge"}]}
+    (tmp_repo / "data/curated/ritual_waste.json").write_text(json.dumps(sample), encoding="utf-8")
+    B.build()
+    out = json.loads((tmp_repo / "web/data/ritual_waste.json").read_text("utf-8"))
+    assert out["sites"][0]["id"] == "ito_vikas_marg_bridge"

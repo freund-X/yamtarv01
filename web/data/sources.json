@@ -50,6 +50,16 @@
   "readings": 0
  },
  {
+  "id": "dpcc_cpcb_ritual_waste",
+  "name": "CPCB / DPCC / NGT Visarjan, Nirmalya & bridge dumping directives",
+  "publisher": "CPCB, DPCC, and National Green Tribunal",
+  "url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/important-news/ganeshotsav_and_durga_pooja.pdf",
+  "status": "seeded",
+  "cadence": "policy / seasonal directives",
+  "notes": "Curated Delhi 22 km bridge & ghat registry (data/curated/ritual_waste.json) covering CPCB May 2020 Revised Idol Immersion Guidelines, DPCC Sec 33A directions (₹50,000 fine, PoP/heavy-metal paint ban), NGT ₹5,000 puja-waste fine, bridge wire-mesh barriers, and off-bridge Arpan Kalash/composting alternatives. Monthly DPCC lab sheets do not track plastics or heavy metals.",
+  "readings": 0
+ },
+ {
   "id": "delhi_ifc_bulletin",
   "name": "Delhi Irrigation and Flood Control daily bulletin",
   "publisher": "Government of NCT of Delhi",

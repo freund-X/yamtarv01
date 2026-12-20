@@ -24,6 +24,27 @@
       decorateExpandableFrames(root);
     }
   }
+  function progSection(id, title, subtitle, badge, bodyKids, { open = false, tone = "" } = {}) {
+    const isOpen = st.openSections.has(id) || open;
+    if (isOpen) st.openSections.add(id);
+    const det = h("details", {
+      class: "prog-sec" + (tone ? " " + tone : ""),
+      "data-prog-id": id,
+      open: isOpen,
+    },
+      h("summary", { class: "prog-sum" },
+        h("span", { class: "prog-caret", "aria-hidden": "true", text: "▸" }),
+        h("span", { class: "prog-sum-txt" },
+          h("strong", { text: title }),
+          subtitle ? h("small", { text: subtitle }) : null),
+        badge ? h("span", { class: "tag", text: badge }) : null),
+      h("div", { class: "prog-body" }, bodyKids));
+    det.addEventListener("toggle", () => {
+      if (det.open) st.openSections.add(id);
+      else st.openSections.delete(id);
+    });
+    return det;
+  }
   const svgNS = "http://www.w3.org/2000/svg";
   function s(tag, attrs, text) {
     const el = document.createElementNS(svgNS, tag);
@@ -90,6 +111,7 @@
   };
 
   const SECONDARY_STATIONS = new Set(["agra_canal_madanpur", "hindon_cut"]);
+  const CLOSE_ONLY_STATIONS = new Set(["agra_canal_madanpur"]);
   const LEFT_LABEL_STATIONS = new Set(["nizamuddin", "asgarpur", "okhla_barrage"]);
   const BASIN_BOUNDS = [75.8, 24.8, 82.8, 31.6];
   const HIMALAYA_BOUNDS = [76.2, 28.95, 79.4, 31.6];
@@ -101,14 +123,14 @@
 
   const st = {
     stations: [], readings: [], structures: null, profile: null, sources: [], meta: {}, flow: [],
-    auto: {}, autoReadings: [], layers: [], scenesDoc: null, chipsDoc: null, waybackDoc: null, visualEvidence: null, hotspots: [], riverGeo: null, gaps: null,
+    auto: {}, autoReadings: [], layers: [], scenesDoc: null, chipsDoc: null, waybackDoc: null, visualEvidence: null, ritualWaste: null, hotspots: [], riverGeo: null, gaps: null,
     map: null, mapLoaded: false, dataLoaded: false, vectorLoaded: false, terrainActive: false,
     stationMarkers: {}, structMarkers: [],
     selected: null, metric: "bod", month: "latest", basemap: "esri",
-    is3d: true, orbitOn: false, cleanMode: false, gapsMode: false,
+    is3d: true, orbitOn: false, cleanMode: false, gapsMode: false, pollutedView: "overview",
     citizenMode: "health", seasonMonth: "2026-09", seasonHotspot: "okhla_kalindi_kunj", seasonDrape: true,
-    overlays: { live: true, drains: true, stps: true, structures: true, pillars: true, flow: true, buildings: true, blindspot: false, gapDrains: false },
-    structFilter: "all", gapDrainFilter: "all", highlightGapId: null,
+    overlays: { live: true, drains: true, stps: true, structures: true, pillars: true, flow: true, buildings: true, blindspot: false, gapDrains: false, ritualSites: false },
+    structFilter: "all", gapDrainFilter: "all", highlightGapId: null, openSections: new Set(),
     drawerSize: "normal", drawerPx: 416, expandedFrameKey: null,
     sat: { on: false, opacity: 0.85 },
     story: { active: false, playing: false, index: 0, startedAt: 0, durationMs: 10500, raf: 0, chapters: [] },
@@ -118,6 +140,7 @@
   let optical = null;
   let wayback = null;
   let evidence = null;
+  let ritual = null;
 
   const monthLabel = (m) => {
     if (!m) return "NO DATE";
@@ -677,7 +700,10 @@
     const desk = window.innerWidth >= 960;
     const drawerOpen = desk && !document.body.classList.contains("drawer-closed") && !st.cleanMode;
     const railOpen = desk && !$("#left-rail").classList.contains("collapsed") && !st.cleanMode;
-    let left = railOpen ? ($("#left-rail").classList.contains("rail-expanded") ? 340 : 236) : 36;
+    const heroOpen = desk && !$("#hero-card").hidden && !st.cleanMode && !st.story.active;
+    let left = railOpen
+      ? ($("#left-rail").classList.contains("rail-expanded") ? 340 : 236)
+      : (heroOpen ? Math.min(Math.round(w * 0.36), 376) : 36);
     let right = drawerOpen ? Math.min(Math.round(w * 0.65), (st.drawerPx || 416) + 20) : 36;
     const maxHoriz = Math.floor(w * 0.68);
     if (left + right > maxHoriz) {
@@ -968,7 +994,7 @@
       const val = r ? r[st.metric] : null;
       const flag = r && r.flags ? r.flags[st.metric] : null;
       const clsIdx = M.cls(val, flag);
-      const cls = (stn.approx ? "approx " : "") + (SECONDARY_STATIONS.has(stn.id) ? "secondary " : "") + (st.selected === stn.id ? "selmk" : "");
+      const cls = (stn.approx ? "approx " : "") + (SECONDARY_STATIONS.has(stn.id) ? "secondary " : "") + (CLOSE_ONLY_STATIONS.has(stn.id) ? "close-only " : "") + (st.selected === stn.id ? "selmk" : "");
       const ttl = stn.name + " · " + M.label + " " + (r ? fmt(val, flag) + " " + M.unit + " (" + monthLabel(r.month) + ")" : "no reading");
       const mk = makeMarker(cls, [stn.lon, stn.lat], M.short(val, flag), stn.name, ttl, () => select(stn.id, true), COLORS[clsIdx], LEFT_LABEL_STATIONS.has(stn.id));
       st.stationMarkers[stn.id] = mk;
@@ -998,6 +1024,19 @@
         if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
       }, null, false);
       st.structMarkers.push({ group: "live", marker: mk });
+    }
+
+    const rSites = ritual ? ritual.allSites() : [];
+    const cntRit = $("#cnt-ritual");
+    if (cntRit) cntRit.textContent = String(rSites.length);
+    for (const site of rSites) {
+      if (site.lat == null || site.lon == null) continue;
+      const badge = site.kind === "ghat" ? "G" : "B";
+      const ttl = site.name + " · " + (site.kind === "ghat" ? "Festival ghat & ritual waste" : "Bridge dumping & traffic bottleneck");
+      const mk = makeMarker("rit", [site.lon, site.lat], badge, site.short_name || site.name, ttl, () => {
+        if (ritual) ritual.focusSite(site.id, true);
+      }, null, false);
+      st.structMarkers.push({ group: "ritualSites", marker: mk });
     }
     updatePillarsSource();
     syncOverlayVisibility();
@@ -1179,8 +1218,31 @@
         },
       },
       {
-        kicker: "04 · THE FOAM MACHINE AT OKHLA",
-        shortLabel: "04 FROTH",
+        kicker: "04 · BRIDGES, POLYTHENE & VISARJAN",
+        shortLabel: "04 BRIDGES",
+        title: "A second pollution drops off Delhi's bridges every day.",
+        text: "Sewage is only part of the story. Commuters routinely stop mid-span on busy Yamuna bridges (Geeta Colony, ITO, Nizamuddin, DND) to toss polythene-wrapped flowers and Nirmalya — causing traffic bottlenecks and plastic buildup, while Sep–Nov PoP idols leach heavy metals (Pb, Cr, Cd, Hg) unmeasured by monthly BOD sheets.",
+        camera: { center: [77.258, 28.626], zoom: 13.4, pitch: 62, bearing: 142 },
+        terrainExag: 1.3,
+        metric: "bod",
+        blindspot: false,
+        ritualSites: true,
+        metrics: [
+          { text: "BANNED ON PAPER · LAX ENFORCEMENT", cls: "crit" },
+          { text: "NGT FINE ₹5K–50K (FLOUTED)", cls: "warn" },
+          { text: "7 DELHI BRIDGES & GHATS", cls: "sig" },
+        ],
+        source: { title: "DPCC Sec 33A Directions (CPCB 2020)", url: "https://dpcc.delhi.gov.in/sites/default/files/DPCC/important-news/ganeshotsav_and_durga_pooja.pdf" },
+        evidence: {
+          title: "GOVERNANCE GAP & RITUAL-FIRST DESIGN",
+          body: "Statutory bans and static roadside drop boxes have seen only partial compliance — wire mesh is often cut and metal bins carry a dustbin stigma. Durable change requires consistent enforcement paired with dignified, off-bridge flowing-water collection.",
+          url: "https://cpcb.nic.in/openpdffile.php?id=TGF0ZXN0RmlsZS8yOTVfMTU4OTI3Mzk4Nl9tZWRpYXBob3RvMjI0MzY1LnBkZg",
+          linkText: "READ CPCB 2020 GUIDELINES →",
+        },
+      },
+      {
+        kicker: "05 · THE FOAM MACHINE AT OKHLA",
+        shortLabel: "05 FROTH",
         title: "Sewage + detergents drop over the barrage into toxic froth.",
         text: "At Okhla Barrage (Kalindi Kunj), water falling over the weir agitates surfactants into recurring foam — flanked by Okhla STP's outfall on the west and the massive East-bank Shahdara Drain entering immediately below.",
         camera: { center: [77.305, 28.548], zoom: 13.7, pitch: 65, bearing: 122 },
@@ -1204,8 +1266,8 @@
         },
       },
       {
-        kicker: "05 · THE 22 KM MONITORING BLIND SPOT",
-        shortLabel: "05 BLIND SPOT",
+        kicker: "06 · THE 22 KM MONITORING BLIND SPOT",
+        shortLabel: "06 BLIND SPOT",
         title: "Live probes outside Delhi. Silence inside its deadliest 22 km.",
         text: "CPCB's public RTWQMS feed streams hourly live sensors upstream (Mohana/Sonipat) and downstream — yet zero live public sensors appear inside Delhi's 22 km corridor, which relies on months-old scanned PDFs.",
         camera: { center: [77.38, 28.54], zoom: 9.0, pitch: 48, bearing: -8 },
@@ -1221,10 +1283,10 @@
         evidence: null,
       },
       {
-        kicker: "06 · 560 KM DEAD ZONE & WHAT COMES NEXT",
-        shortLabel: "06 RECOVERY",
+        kicker: "07 · 560 KM DEAD ZONE & WHAT COMES NEXT",
+        shortLabel: "07 RECOVERY",
         title: "No fresh water enters for 560 km until the Chambal.",
-        text: "Below Okhla (Asgarpur BOD " + (asg ? fmt(asg.bod) + " mg/L" : "high") + "), the river stays critically degraded for 560 km until the Chambal confluence dilutes it. Use GAPS LENS to audit the 22 drains and STP compliance sheets, or open SATELLITE for 10 m Sentinel-2 hotspot passes.",
+        text: "Below Okhla (Asgarpur BOD " + (asg ? fmt(asg.bod) + " mg/L" : "high") + "), the river stays critically degraded for 560 km until the Chambal confluence dilutes it. Open Why It's Polluted to audit both the 22 drains/STPs and the Delhi bridge & Visarjan solutions.",
         camera: { center: [78.65, 27.45], zoom: 6.4, pitch: 42, bearing: 10 },
         terrainExag: 1.5,
         metric: "bod",
@@ -1233,7 +1295,7 @@
           { text: "< 2% LENGTH · > 80% LOAD", cls: "crit" },
           { text: "560 KM TO CHAMBAL RECOVERY", cls: "warn" },
         ],
-        source: { title: "Inspect All Verified Data & Sources", url: null, action: () => { exitStory(); openDrawer(); setTab("river"); } },
+        source: { title: "Inspect Both Pollution Tracks", url: null, action: () => { exitStory(); setCitizenMode("polluted", { fly: true }); } },
         evidence: null,
       },
     ];
@@ -1288,6 +1350,7 @@
     // Sync 3D visual state for this chapter
     if (!st.is3d) { st.is3d = true; apply3DMode(false); }
     st.overlays.blindspot = !!ch.blindspot;
+    st.overlays.ritualSites = !!ch.ritualSites;
     st.overlays.pillars = true;
     st.overlays.flow = true;
     if (ch.metric && st.metric !== ch.metric) {
@@ -1353,6 +1416,7 @@
     $("#btn-story").classList.remove("active");
     $("#btn-story").textContent = "▶ 60s Tour";
     st.overlays.blindspot = false;
+    st.overlays.ritualSites = false;
     syncOverlayVisibility();
     syncTerrainForViewport();
     try { if (location.hash.startsWith("#chapter=")) history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
@@ -1562,10 +1626,10 @@
 
     const latestR = activeReading(stn.id);
     const cv = citizenVerdict(latestR);
+    const evBlock = evidence ? evidence.renderForStation(stn.id) : null;
     fill(root,
       h("div", { class: "detailhead" },
-        h("h3", { text: stn.name + (stn.cpcb_code ? " // CPCB " + stn.cpcb_code : "") }),
-        rs.length ? h("button", { type: "button", class: "hud-btn", text: "EXPORT CSV", onclick: () => downloadCsv(stn, rs) }) : null),
+        h("h3", { text: stn.name + (stn.cpcb_code ? " // CPCB " + stn.cpcb_code : "") })),
       h("div", { class: "verdict-box " + cv.cls },
         h("b", { text: cv.badge }),
         h("span", { text: cv.detail }),
@@ -1573,10 +1637,34 @@
           ? h("a", { href: latestR.source_url, target: "_blank", rel: "noopener", text: "Verify in Govt PDF ↗" })
           : null),
       h("p", { class: "lede", text: stn.role + "." }),
-      h("p", { class: "note mono", text: "POS: " + (stn.lat != null ? stn.lat.toFixed(5) + "°N, " + stn.lon.toFixed(5) + "°E" : "UNVERIFIED") + " · " + stn.coords_source }),
-      bars, table,
-      evidence ? evidence.renderForStation(stn.id) : null,
-      struct ? factBlock(struct) : null);
+      ritual ? ritual.renderStationCallout(stn.id) : null,
+      bars,
+      rs.length ? progSection(
+        "stn-table-" + stn.id,
+        "Full Monthly Lab Table & CSV",
+        rs.length + " verified readings · DO, pH, BOD, COD, NH₄, FC + source PDFs",
+        rs.length + " ROWS",
+        [
+          h("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 6px;flex-wrap:wrap" },
+            h("span", { class: "note mono", text: "POS: " + (stn.lat != null ? stn.lat.toFixed(5) + "°N, " + stn.lon.toFixed(5) + "°E" : "UNVERIFIED") }),
+            h("button", { type: "button", class: "hud-btn", text: "EXPORT CSV", onclick: () => downloadCsv(stn, rs) })),
+          table,
+        ]
+      ) : null,
+      evBlock ? progSection(
+        "stn-ev-" + stn.id,
+        "Ground Photos & Linked Reports",
+        "Dated visual evidence and agency reports for this stretch",
+        "PROOF",
+        [evBlock]
+      ) : null,
+      struct ? progSection(
+        "stn-struct-" + stn.id,
+        "Barrage & Infrastructure Facts",
+        struct.name || "Verified engineering context",
+        "FACTS",
+        [factBlock(struct)]
+      ) : null);
   }
 
   function factBlock(x) {
@@ -1586,6 +1674,7 @@
 
   function showStructure(id) {
     st.structFilter = "all";
+    st.openSections.add("river-infra");
     if (st.story.active) exitStory();
     openDrawer();
     renderRiver();
@@ -1689,23 +1778,37 @@
       h("div", { class: "seg" }, P.segments.flatMap((sg) => [h("i", { style: "background:" + SEGCOL[sg.state] }),
         h("div", null, h("b", { class: "mono", style: "font-size:11px", text: sg.label.toUpperCase() + " (" + sg.from + "–" + sg.to + " KM) " }), h("span", { class: "note", text: sg.note }))])),
       flowHydrograph(),
-      h("h3", { text: "Infrastructure, Drains & Pressure Points" }),
-      h("div", { class: "filterbar" }, filters.map(([val, lbl]) => h("button", {
-        type: "button", class: st.structFilter === val ? "active" : "", text: lbl,
-        onclick: () => { st.structFilter = val; renderRiver(); },
-      }))),
-      items.map((x) => h("div", { id: "s-" + x.id, class: "card", style: "margin-bottom:6px" },
-        h("div", { class: "nm" }, h("b", { text: x.name }), h("span", { class: "tag " + x.type, text: x.type })),
-        factBlock({ ...x, name: "", summary: x.summary }),
-        h("div", { class: "cardfoot" },
-          h("span", { class: "note mono", text: (x.approx ? "APPROX · " : "") + x.coords_source }),
-          x.lat != null ? h("button", { type: "button", class: "linkbtn", text: "LOCATE 3D →", onclick: () => {
-            stopOrbit();
-            if (st.map) st.map.flyTo({ center: [x.lon, x.lat], zoom: 13.0, pitch: st.is3d ? 62 : 0, padding: mapPadding(), duration: 900 });
-          } }) : null))),
-      h("h3", { text: "Basin-Wide Loads" }),
-      st.structures.loads.map((x) => h("div", { class: "card", style: "margin-bottom:6px" }, h("b", { class: "mono", style: "font-size:11.5px", text: x.name.toUpperCase() }), factBlock({ ...x, name: "" }))),
-      h("p", { class: "warn", text: "Every claim cites a dated public source. Yamtar never attributes a drain's pollution load to a named company without a dated regulator order." }));
+      progSection(
+        "river-infra",
+        "Infrastructure, Drains & Pressure Points",
+        "Filter barrages, drains, STPs, and industrial clusters along the corridor",
+        items.length + " ITEMS",
+        [
+          h("div", { class: "filterbar", style: "margin-top:8px" }, filters.map(([val, lbl]) => h("button", {
+            type: "button", class: st.structFilter === val ? "active" : "", text: lbl,
+            onclick: () => { st.structFilter = val; renderRiver(); },
+          }))),
+          items.map((x) => h("div", { id: "s-" + x.id, class: "card", style: "margin-bottom:6px" },
+            h("div", { class: "nm" }, h("b", { text: x.name }), h("span", { class: "tag " + x.type, text: x.type })),
+            factBlock({ ...x, name: "", summary: x.summary }),
+            h("div", { class: "cardfoot" },
+              h("span", { class: "note mono", text: (x.approx ? "APPROX · " : "") + x.coords_source }),
+              x.lat != null ? h("button", { type: "button", class: "linkbtn", text: "LOCATE 3D →", onclick: () => {
+                stopOrbit();
+                if (st.map) st.map.flyTo({ center: [x.lon, x.lat], zoom: 13.0, pitch: st.is3d ? 62 : 0, padding: mapPadding(), duration: 900 });
+              } }) : null))),
+        ]
+      ),
+      progSection(
+        "river-loads",
+        "Basin-Wide Pollution Loads & Attribution Rule",
+        "CSE/CPCB load share summaries and attribution discipline",
+        st.structures.loads.length + " NOTES",
+        [
+          st.structures.loads.map((x) => h("div", { class: "card", style: "margin:8px 0 6px" }, h("b", { class: "mono", style: "font-size:11.5px", text: x.name.toUpperCase() }), factBlock({ ...x, name: "" }))),
+          h("p", { class: "warn", text: "Every claim cites a dated public source. Yamtar never attributes a drain's pollution load to a named company without a dated regulator order." }),
+        ]
+      ));
   }
 
   /* ---------- satellite tab ---------- */
@@ -1782,23 +1885,41 @@
     const waybackPanel = wayback ? wayback.renderWaybackPanel(renderSatellite) : null;
     const evidenceTimeline = evidence ? evidence.renderTimeline(renderSatellite) : null;
 
+    const gibsBox = h("div", { class: "chartbox" },
+      h("div", { class: "chhead" }, h("b", { text: "NASA GIBS DAILY SATELLITE OVERLAY" })),
+      h("div", { class: "field", style: "margin-top:0" }, sel),
+      h("div", { class: "field" }, date, btn),
+      h("div", { class: "field", style: "margin-bottom:4px" }, h("span", { class: "micro", text: "OPACITY" }), op),
+      h("p", { id: "satstatus", class: "status", style: "margin:0", text: st.sat.on ? "ACTIVE: " + dayLabel(st.sat.date).toUpperCase() : "NASA GIBS TIME-SERIES OVERLAY OFF." }));
+
+    const validationNote = h("p", { class: "note", style: "margin-top:8px" },
+      "Optical validation: offline Sentinel-2 L2A tests (Jun/Sep/Dec 2026) confirmed ~88–100% of naive bright-white froth hits are SWIR-bright bridges/shoals while narrow foam bands blur inside 10 m pixels; automated froth/hyacinth alerts therefore remain withheld.");
+
     fill(root,
-      h("h2", { text: "Orbital Imagery & Ground Proof" }),
-      h("p", { class: "lede", text: "Esri World Imagery is active by default (switch to S2 in Tools for open EOX Sentinel-2 10m Cloudless). Inspect 10 m Sentinel-2 hotspot chips, sub-meter Esri Wayback history (2011–2025), verified ground photos, or NASA GIBS passes below." }),
+      h("h2", { text: "Satellite & Ground Proof" }),
+      h("p", { class: "lede", text: "Inspect 10 m Sentinel-2 passes over Delhi's hotspots below, or expand historical sub-meter Wayback imagery, ground photos, and NASA GIBS tools." }),
       chipInspector,
-      waybackPanel,
-      evidenceTimeline,
-      h("div", { class: "chartbox" },
-        h("div", { class: "chhead" }, h("b", { text: "NASA GIBS DAILY SATELLITE OVERLAY" })),
-        h("div", { class: "field", style: "margin-top:0" }, sel),
-        h("div", { class: "field" }, date, btn),
-        h("div", { class: "field", style: "margin-bottom:4px" }, h("span", { class: "micro", text: "OPACITY" }), op),
-        h("p", { id: "satstatus", class: "status", style: "margin:0", text: st.sat.on ? "ACTIVE: " + dayLabel(st.sat.date).toUpperCase() : "NASA GIBS TIME-SERIES OVERLAY OFF." })),
-      scenesBlock,
-      h("h3", { text: "Optical Validation Discipline" }),
-      h("p", { class: "note" },
-        "Offline Sentinel-2 L2A tests (Jun/Sep/Dec 2026) confirmed that ~88–100% of naive bright-white froth hits are SWIR-bright bridges/shoals while narrow foam bands blur inside 10 m pixels; automated froth/hyacinth alerts therefore remain withheld. ",
-        h("a", { href: "../docs/OPTICAL_VALIDATION.md", target: "_blank", rel: "noopener", text: "Read validation note ↗" })));
+      waybackPanel ? progSection(
+        "sat-wayback",
+        "Historical Sub-Meter Imagery (2011–2025)",
+        "10 dated Esri World Imagery Wayback captures streamed directly with attribution",
+        "WAYBACK",
+        [waybackPanel]
+      ) : null,
+      evidenceTimeline ? progSection(
+        "sat-evidence",
+        "Ground-Truth Photos & Reports Timeline",
+        "CC-licensed field photos and dated agency/news reports aligned with lab data",
+        "EVIDENCE",
+        [evidenceTimeline]
+      ) : null,
+      progSection(
+        "sat-gibs",
+        "NASA GIBS & Sentinel-2 Pass Catalog",
+        "Researcher tools: daily GIBS tile overlays, STAC scene list & validation note",
+        uniqScenes.length + " PASSES",
+        [gibsBox, scenesBlock, validationNote]
+      ));
   }
 
   /* ---------- Phase 3B: Citizen Modes, Why Polluted & Synchronized Dry vs Monsoon ---------- */
@@ -1823,6 +1944,7 @@
       st.overlays.gapDrains = true;
       st.overlays.blindspot = true;
       st.overlays.stps = true;
+      st.overlays.ritualSites = true;
       if (openConsoleTab) {
         openDrawer();
         setTab("gaps");
@@ -1830,6 +1952,7 @@
     } else {
       st.overlays.gapDrains = false;
       st.overlays.blindspot = false;
+      st.overlays.ritualSites = false;
       const tip = $("#gap-tip");
       if (tip) tip.hidden = true;
     }
@@ -1841,7 +1964,12 @@
     const d = ((st.gaps && st.gaps.drains) || []).find((x) => x.id === id);
     if (!d) return;
     st.highlightGapId = id;
+    st.pollutedView = "sewage";
+    st.openSections.add("gaps-drains");
     if (!st.gapsMode) setGapsMode(true, false);
+    st.overlays.gapDrains = true;
+    st.overlays.ritualSites = false;
+    syncOverlayVisibility();
     if (openTab) {
       openDrawer();
       renderGaps();
@@ -1924,9 +2052,49 @@
           sub = "Wazirabad enters near safe (BOD " + fmt(waz && waz.bod) + ", DO " + fmt(waz && waz.do) + "). Even in peak monsoon, Najafgarh Drain pushes ISBT to BOD " + fmt(isbt && isbt.bod) + " mg/L (DO " + fmt(isbt && isbt.do) + ").";
         }
       }
+      const festNote = !isDry && st.seasonHotspot === "okhla_kalindi_kunj"
+        ? h("div", { class: "sd-fest" },
+            "Sep–Nov Festival Collision: Ganesh Chaturthi, Durga Puja & Chhath arrive just as monsoon flow recedes — compounding ghat sewage contact with polythene & PoP paint load. ",
+            h("button", { type: "button", class: "linkbtn", text: "Visarjan & Bridges →", onclick: () => ritual && ritual.openRitualView("kalindi_kunj_bridge") }))
+        : null;
       fill(verdictEl,
         h("div", { class: "sd-v-head " + cls, text: headline }),
-        h("p", { class: "sd-v-sub", text: sub }));
+        h("p", { class: "sd-v-sub", text: sub }),
+        festNote);
+    }
+
+    const tblBox = $("#season-table-box");
+    if (tblBox) {
+      const compIds = [["palla", "Palla"], ["isbt", "ISBT Bridge"], ["okhla_barrage", "Okhla Barrage"], ["asgarpur", "Asgarpur"]];
+      const otherMo = isDry ? "2026-09" : "2026-06";
+      fill(tblBox, h("table", null,
+        h("thead", null, h("tr", null, [
+          "Station",
+          isDry ? "Jun BOD" : "Sep BOD",
+          isDry ? "Jun O₂" : "Sep O₂",
+          "Limit",
+          isDry ? "vs Sep" : "vs Jun",
+        ].map((c) => h("th", { text: c })))),
+        h("tbody", null, compIds.map(([sid, lbl]) => {
+          const cur = readingForMonth(sid, st.seasonMonth);
+          const oth = readingForMonth(sid, otherMo);
+          const cb = cur ? cur.bod : null;
+          const ob = oth ? oth.bod : null;
+          const mult = cb != null ? (cb <= STD.bod ? "OK" : (cb / STD.bod).toFixed(cb >= 30 ? 0 : 1).replace(/\.0$/, "") + "×") : "–";
+          let dTxt = "–", dCls = "season-delta";
+          if (cb != null && ob != null && ob > 0) {
+            const pct = Math.round(((cb - ob) / ob) * 100);
+            dTxt = (pct > 0 ? "+" : "") + pct + "%";
+            dCls += pct < 0 ? " better" : pct > 0 ? " worse" : "";
+          }
+          const doBad = cur && ((cur.flags && cur.flags.do === "NIL") || (cur.do != null && cur.do < 5));
+          return h("tr", null,
+            h("td", { text: lbl }),
+            h("td", { class: cb > 30 ? "crit" : cb > 3 ? "over" : "", text: cur ? fmt(cur.bod) : "–" }),
+            h("td", { class: doBad ? "crit" : "", text: cur ? fmt(cur.do, cur.flags && cur.flags.do) : "–" }),
+            h("td", { class: cb > 30 ? "crit" : cb > 3 ? "over" : "", text: mult }),
+            h("td", { class: dCls, text: dTxt }));
+        }))));
     }
 
     const metaEl = $("#season-sat-meta");
@@ -1966,8 +2134,10 @@
       $("#hero-card").hidden = true;
       if (seasonDock) seasonDock.hidden = true;
       if (optical) optical.clearChipLayer();
+      st.pollutedView = "overview";
       setActiveMonth("2026-09");
       setGapsMode(true, true);
+      renderGaps();
       if (fly) fitDelhi(true);
     } else if (mode === "season") {
       $("#hero-card").hidden = true;
@@ -2002,30 +2172,6 @@
         h("small", { text: "22 KM BLIND SPOT" }),
         h("b", { text: "0 / " + liveCount }),
         h("span", { text: "LIVE CPCB SENSORS IN DELHI" })));
-
-    // Seasonal e-Flow Proof Box (Dry Jun 2026 vs Monsoon Sep 2026)
-    const compIds = [["palla", "Palla"], ["isbt", "ISBT Bridge"], ["okhla_barrage", "Okhla Barrage"], ["asgarpur", "Asgarpur"]];
-    const seasonal = h("div", { class: "chartbox" },
-      h("div", { class: "chhead" },
-        h("b", { text: "SEASONAL E-FLOW PROOF // JUN (DRY) VS SEP (MONSOON)" }),
-        h("button", {
-          type: "button", class: "linkbtn",
-          text: st.month === "2026-06" ? "SWITCH TO SEP '26 →" : "SWITCH TO JUN '26 →",
-          onclick: () => { setActiveMonth(st.month === "2026-06" ? "2026-09" : "2026-06"); renderGaps(); },
-        })),
-      h("p", { class: "note", text: "Monsoon flow dilutes Okhla BOD from 48 to 10 mg/L, yet 15/22 drains still fail norms and Asgarpur (below Shahdara Drain) remains anoxic (DO NIL)." }),
-      h("div", { class: "tablewrap" }, h("table", null,
-        h("thead", null, h("tr", null, ["Station", "Jun BOD", "Sep BOD", "Jun DO", "Sep DO"].map((c) => h("th", { text: c })))),
-        h("tbody", null, compIds.map(([sid, lbl]) => {
-          const j = readingForMonth(sid, "2026-06");
-          const sp = readingForMonth(sid, "2026-09");
-          return h("tr", null,
-            h("td", { text: lbl }),
-            h("td", { class: j && j.bod > 3 ? "crit" : "", text: j ? fmt(j.bod) : "–" }),
-            h("td", { class: sp && sp.bod > 3 ? "over" : "", text: sp ? fmt(sp.bod) : "–" }),
-            h("td", { class: j && ((j.flags && j.flags.do === "NIL") || j.do < 5) ? "crit" : "", text: j ? fmt(j.do, j.flags && j.flags.do) : "–" }),
-            h("td", { class: sp && ((sp.flags && sp.flags.do === "NIL") || sp.do < 5) ? "crit" : "", text: sp ? fmt(sp.do, sp.flags && sp.flags.do) : "–" }));
-        })))));
 
     // 22 DPCC Monitored Drains (Sep 2026)
     const dFilters = [["all", "ALL (22)"], ["over", "OVER NORM (15)"], ["no_flow", "NO FLOW (7)"], ["east", "EAST BANK"], ["west", "WEST BANK"]];
@@ -2088,23 +2234,126 @@
             } }) : h("a", { href: u.source_url + "#page=" + u.pdf_page, target: "_blank", rel: "noopener", text: "P" + u.pdf_page })));
         })))));
 
-    const quickJumps = h("div", { class: "quick-jumps" },
-      h("button", { type: "button", class: "hud-btn", text: "↗ Worst Drain: Barapulla (BOD 125)", onclick: () => focusGapDrain("barapulla_drain", false) }),
-      h("button", { type: "button", class: "hud-btn", text: "↗ Najafgarh Outfall (Biggest Load)", onclick: () => focusGapDrain("najafgarh_drain", false) }),
-      h("button", { type: "button", class: "hud-btn primary", text: "↗ Compare Dry vs. Monsoon at Okhla", onclick: () => {
-        st.seasonHotspot = "okhla_kalindi_kunj";
-        st.seasonMonth = "2026-06";
-        setCitizenMode("season", { fly: true });
-      } }));
+    const setPollutedTrack = (key) => {
+      st.pollutedView = key;
+      if (key === "sewage") {
+        st.overlays.gapDrains = true;
+        st.overlays.ritualSites = false;
+      } else if (key === "ritual") {
+        st.overlays.gapDrains = false;
+        st.overlays.ritualSites = true;
+      } else {
+        st.overlays.gapDrains = true;
+        st.overlays.ritualSites = true;
+      }
+      syncOverlayVisibility();
+      renderGaps();
+    };
+
+    const subTabs = h("div", { class: "poll-subtabs", role: "tablist", "aria-label": "Pollution cause tracks" },
+      [
+        ["overview", "Overview"],
+        ["sewage", "Sewage & Drains"],
+        ["ritual", "Visarjan & Bridges"],
+      ].map(([key, lbl]) => h("button", {
+        type: "button",
+        role: "tab",
+        "data-sub": key,
+        "aria-selected": String(st.pollutedView === key),
+        class: st.pollutedView === key ? "active" : "",
+        text: lbl,
+        onclick: () => setPollutedTrack(key),
+      })));
+
+    if (st.pollutedView === "ritual" && ritual) {
+      fill(root,
+        h("h2", { text: "Why the Yamuna Is Polluted" }),
+        h("p", { class: "lede", text: "Track 2 — Polythene-wrapped Nirmalya, PoP idols, heavy-metal paints, and mid-span bridge dumping along Delhi's 22 km corridor." }),
+        subTabs,
+        ...ritual.renderRitualPanel());
+      return;
+    }
+
+    if (st.pollutedView === "sewage") {
+      const sewJumps = h("div", { class: "quick-jumps" },
+        h("button", { type: "button", class: "hud-btn", text: "↗ Najafgarh Outfall (Biggest Load)", onclick: () => focusGapDrain("najafgarh_drain", false) }),
+        h("button", { type: "button", class: "hud-btn", text: "↗ Barapulla Drain (BOD 125)", onclick: () => focusGapDrain("barapulla_drain", false) }),
+        h("button", { type: "button", class: "hud-btn primary", text: "↗ See Dry vs. Monsoon Proof", onclick: () => {
+          st.seasonHotspot = "okhla_kalindi_kunj";
+          st.seasonMonth = "2026-06";
+          setCitizenMode("season", { fly: true });
+        } }));
+
+      const sewSolHandoff = h("div", { class: "sol-handoff" },
+        h("span", null, h("b", { text: "Sewage & E-Flow Solutions: " }), "Drain interception, STP 10/10 upgrades, e-flow & public telemetry live on the dedicated Solutions page."),
+        h("a", { href: "solutions.html#sewage-solutions", class: "hud-btn", style: "text-decoration:none", text: "Open Solutions Page ↗" }));
+
+      fill(root,
+        h("h2", { text: "Why the Yamuna Is Polluted" }),
+        h("p", { class: "lede", text: "Track 1 (Diagnosis) — Wazirabad stops fresh water while 15 of 22 drains discharge high-BOD sewage. Expand the DPCC engineering tables below if you want the raw numbers." }),
+        subTabs,
+        score,
+        sewJumps,
+        progSection(
+          "gaps-drains",
+          "22 Delhi Drains Audit Table (DPCC Sep 2026)",
+          (S.drains_exceeding_bod ?? 15) + " of " + (S.drains_total ?? 22) + " drains exceed 30 mg/L BOD · filter by bank or fly to outfall",
+          "22 DRAINS",
+          [drainTable]
+        ),
+        progSection(
+          "gaps-stps",
+          "Sewage Treatment Plants Audit (DPCC Sep 2026)",
+          stpList.length + " verified STP units · " + (S.stp_sheets_non_compliant ?? 7) + " failing 10/10 BOD/TSS or coliform norms",
+          stpList.length + " STPs",
+          [stpTable]
+        ),
+        sewSolHandoff);
+      return;
+    }
+
+    const rSitesCount = ritual ? ritual.allSites().length : 7;
+    const overviewCards = h("div", { class: "cause-cards" },
+      h("article", { class: "cause-card sew" },
+        h("div", { class: "cause-card-head" },
+          h("span", { class: "cause-card-kicker", text: "TRACK 1 · 365 DAYS / YEAR" }),
+          h("span", { class: "tag fail", text: "LIQUID SEWAGE" })),
+        h("h3", { text: "Untreated Sewage, Drains & No Flow" }),
+        h("p", { text: "Wazirabad Barrage halts fresh river water, while urban drains pour raw sewage into the 22 km stretch — stripping dissolved oxygen to zero and creating Okhla's toxic foam." }),
+        h("div", { class: "cause-chips" },
+          h("span", { class: "tag fail", text: (S.drains_exceeding_bod ?? 15) + "/22 drains fail norms" }),
+          h("span", { class: "tag rev", text: (S.stp_sheets_non_compliant ?? 7) + "/30 STP sheets fail" })),
+        h("div", { class: "cause-cta" },
+          h("span", { class: "note", text: "Diagnose drains & STP audits" }),
+          h("button", { type: "button", class: "hud-btn primary", text: "Explore Sewage →", onclick: () => setPollutedTrack("sewage") }))),
+      h("article", { class: "cause-card rit" },
+        h("div", { class: "cause-card-head" },
+          h("span", { class: "cause-card-kicker", text: "TRACK 2 · DAILY + SEP–NOV PEAKS" }),
+          h("span", { class: "tag rit", text: "SOLID & BEHAVIORAL" })),
+        h("h3", { text: "Visarjan, Nirmalya & Bridge Dumping" }),
+        h("p", { text: "Polythene-wrapped flowers, Plaster of Paris idols with heavy-metal paints, and commuters stopping mid-span on busy bridges add plastics, toxins, and traffic bottlenecks — untracked by lab PDFs." }),
+        h("div", { class: "cause-chips" },
+          h("span", { class: "tag rit", text: rSitesCount + " Delhi bridges & ghats" }),
+          h("span", { class: "tag fail", text: "Banned on paper · lax enforcement" })),
+        h("div", { class: "cause-cta" },
+          h("span", { class: "note", text: "Diagnose bridges, rules & enforcement gap" }),
+          h("button", { type: "button", class: "hud-btn", text: "Explore Bridges →", onclick: () => setPollutedTrack("ritual") }))));
+
+    const blindspotStrip = h("div", { class: "blindspot-strip" },
+      h("span", null, h("b", { text: "0 OF " + liveCount + " LIVE SENSORS " }), "are inside Delhi's 22 km stretch."),
+      h("button", { type: "button", class: "linkbtn", text: "SEE LIVE SENSORS →", onclick: () => { openDrawer(); setTab("sources"); } }));
+
+    const overviewSolutions = h("div", { class: "sol-handoff" },
+      h("span", null, h("b", { text: "What Fixes This? " }), "Explore proposed solutions and log field notes on a dedicated page."),
+      h("a", { href: "solutions.html", class: "hud-btn", style: "text-decoration:none", text: "Solutions Hub ↗" }));
 
     fill(root,
       h("h2", { text: "Why the Yamuna Is Polluted" }),
-      h("p", { class: "lede", text: "Every figure below comes directly from signed September 2026 DPCC lab sheets and live CPCB sensors — zero simulated values." }),
-      quickJumps,
-      score,
-      seasonal,
-      drainTable,
-      stpTable);
+      h("p", { class: "lede", text: "Diagnosis only: two separate pollution tracks degrade Delhi's 22 km Yamuna. Pick a track below, or open the dedicated Solutions page for interventions." }),
+      subTabs,
+      overviewCards,
+      blindspotStrip,
+      overviewSolutions);
   }
 
   /* ---------- sources tab ---------- */
@@ -2132,31 +2381,73 @@
             if (st.map) st.map.flyTo({ center: [g.lon, g.lat], zoom: 11.2, pitch: st.is3d ? 55 : 0, padding: mapPadding(), duration: 850 });
           } }) : "–"))))))) : null;
 
+    const m = st.meta.latest_usable_month;
+    const scCount = (st.scenesDoc && st.scenesDoc.scenes && st.scenesDoc.scenes.length) || 0;
+    const buildStats = h("div", { class: "gap-score" },
+      h("div", { class: "gstat warn" },
+        h("small", { text: "VERIFIED LAB ROWS" }),
+        h("b", { text: String(st.meta.readings || 0) }),
+        h("span", { text: m ? "LATEST: " + monthLabel(m).toUpperCase() : "–" })),
+      h("div", { class: "gstat sig" },
+        h("small", { text: "LIVE CPCB SENSORS" }),
+        h("b", { text: String(liveGroups.length) }),
+        h("span", { text: "0 INSIDE DELHI 22 KM" })),
+      h("div", { class: "gstat" },
+        h("small", { text: "FLOOD + S2 PASSES" }),
+        h("b", { text: (st.flow.length || 0) + " / " + scCount }),
+        h("span", { text: "REVIEW QUEUE: " + (st.meta.needs_review || 0) })));
+
+    const activeSources = st.sources.filter((x) => !(x.id in st.auto));
     fill(root,
-      h("h2", { text: "Provenance & Telemetry" }),
-      h("p", { class: "lede", text: "Every number links to its dated public source and check tier. Scanned DPCC PDFs are visually verified into data/manual/ rather than trusting noisy OCR." }),
-      liveTable,
-      h("h3", { text: "Automatic Monitoring · Second Sweep Status" }),
-      h("div", { class: "cards" }, auto.map(([id, x]) => h("div", { class: "card" },
-        h("div", { class: "nm" }, h("b", { text: x.name }), h("span", { class: "tag " + (x.connected ? "live" : "ph"), text: x.connected ? "LIVE" : "OFFLINE" })),
-        h("div", { class: "note", style: "margin-top:4px", text: x.notes }),
-        h("div", { class: "cardfoot" },
-          h("span", { class: "note mono", text: "CHK " + (x.last_checked ? x.last_checked.slice(0, 10) : "NEVER") }),
-          x.url ? h("a", { href: x.url, target: "_blank", rel: "noopener", text: "PORTAL" }) : null)))),
-      h("h3", { text: "Active & Seeded Registries" }),
-      h("div", { class: "cards" }, st.sources.filter((x) => !(x.id in st.auto)).map((x) => h("div", { class: "card" },
-        h("div", { class: "nm" }, h("b", { text: x.name }), h("span", { class: "tag " + tagFor(x.status), text: x.status })),
-        h("div", { class: "note", style: "margin-top:3px", text: x.publisher + (x.cadence ? " · " + x.cadence : "") }),
-        h("div", { class: "cardfoot" },
-          h("span", { class: "note mono", text: x.readings + " ROWS" }),
-          x.url ? h("a", { href: x.url, target: "_blank", rel: "noopener", text: "SOURCE" }) : null)))),
-      h("h3", { text: "Methodological Caveats" }),
-      h("ul", { class: "facts" },
-        h("li", { text: "Animated flow droplets illustrate verified river/drain flow direction and CSE load zones — not live flow-meter sensors." }),
-        h("li", { text: "Monthly grab samples at fixed Delhi points miss short-lived foam, ammonia, or industrial discharge spikes." }),
-        h("li", { text: "CPCB RTWQMS sensors publish automated probe readings directly (including occasional probe drift); values are shown verbatim." }),
-        h("li", { text: "3D terrain uses open AWS Terrarium DEM tiles; 3D buildings and river/drain footprints come from OpenStreetMap (ODbL)." })),
-      h("p", { class: "note mono", text: "BUILD " + (st.meta.generated_at ? st.meta.generated_at.slice(0, 10) : "–") + " · REVIEW QUEUE " + (st.meta.needs_review || 0) }));
+      h("h2", { text: "Sources & Data Freshness" }),
+      h("p", { class: "lede", text: "Every number links to its dated public source and verification tier. Scanned DPCC PDFs are visually checked into data/manual/ rather than trusting noisy OCR." }),
+      buildStats,
+      liveTable ? progSection(
+        "src-live",
+        "Live CPCB Basin Sensors (" + liveGroups.length + " stations)",
+        "Hourly RTWQMS telemetry outside Delhi (HR56 Mohana upstream → Prayagraj)",
+        "LIVE FEED",
+        [liveTable],
+        { open: true }
+      ) : null,
+      progSection(
+        "src-auto",
+        "Automatic Monitoring · Second Sweep Audit",
+        "Connection status of CPCB, DPCC OLMS, DJB OCEMS STPs & India-WRIS",
+        auto.length + " PORTALS",
+        [h("div", { class: "cards", style: "margin-top:8px" }, auto.map(([id, x]) => h("div", { class: "card" },
+          h("div", { class: "nm" }, h("b", { text: x.name }), h("span", { class: "tag " + (x.connected ? "live" : "ph"), text: x.connected ? "LIVE" : "OFFLINE" })),
+          h("div", { class: "note", style: "margin-top:4px", text: x.notes }),
+          h("div", { class: "cardfoot" },
+            h("span", { class: "note mono", text: "CHK " + (x.last_checked ? x.last_checked.slice(0, 10) : "NEVER") }),
+            x.url ? h("a", { href: x.url, target: "_blank", rel: "noopener", text: "PORTAL" }) : null))))]
+      ),
+      progSection(
+        "src-reg",
+        "Active & Seeded Source Registries",
+        "Full list of public PDFs, curated audits, and open satellite feeds",
+        activeSources.length + " SOURCES",
+        [h("div", { class: "cards", style: "margin-top:8px" }, activeSources.map((x) => h("div", { class: "card" },
+          h("div", { class: "nm" }, h("b", { text: x.name }), h("span", { class: "tag " + tagFor(x.status), text: x.status })),
+          h("div", { class: "note", style: "margin-top:3px", text: x.publisher + (x.cadence ? " · " + x.cadence : "") }),
+          h("div", { class: "cardfoot" },
+            h("span", { class: "note mono", text: x.readings + " ROWS" }),
+            x.url ? h("a", { href: x.url, target: "_blank", rel: "noopener", text: "SOURCE" }) : null))))]
+      ),
+      progSection(
+        "src-caveats",
+        "Methodological Caveats & Open Licenses",
+        "What animated flow shows, grab-sample limits & MIT/ODbL/CC attribution",
+        "NOTES",
+        [
+          h("ul", { class: "facts", style: "margin-top:8px" },
+            h("li", { text: "Animated flow droplets illustrate verified river/drain flow direction and CSE load zones — not live flow-meter sensors." }),
+            h("li", { text: "Monthly grab samples at fixed Delhi points miss short-lived foam, ammonia, or industrial discharge spikes." }),
+            h("li", { text: "CPCB RTWQMS sensors publish automated probe readings directly (including occasional probe drift); values are shown verbatim." }),
+            h("li", { text: "3D terrain uses open AWS Terrarium DEM tiles; 3D buildings and river/drain footprints come from OpenStreetMap (ODbL); code is MIT." })),
+          h("p", { class: "note mono", style: "margin-top:6px", text: "BUILD " + (st.meta.generated_at ? st.meta.generated_at.slice(0, 10) : "–") + " · REVIEW QUEUE " + (st.meta.needs_review || 0) }),
+        ]
+      ));
   }
 
   /* ---------- quick search jump ---------- */
@@ -2175,6 +2466,11 @@
       } });
       for (const x of st.structures.structures) if (x.lat != null) out.push({ name: x.name, kind: x.type.toUpperCase(), go: () => showStructure(x.id) });
       for (const d of ((st.gaps && st.gaps.drains) || [])) if (d.lat != null) out.push({ name: d.name, kind: "DPCC DRAIN", go: () => focusGapDrain(d.id, true) });
+      for (const site of (ritual ? ritual.allSites() : [])) if (site.lat != null) out.push({
+        name: site.name,
+        kind: site.kind === "ghat" ? "YAMUNA GHAT" : "YAMUNA BRIDGE",
+        go: () => ritual.focusSite(site.id, true),
+      });
       return out;
     }
 
@@ -2484,9 +2780,11 @@
     // Dry vs. Monsoon Visual Proof Dock controls
     $("#season-dry").addEventListener("click", () => applySeasonComparison("2026-06", st.seasonHotspot, { fly: false }));
     $("#season-monsoon").addEventListener("click", () => applySeasonComparison("2026-09", st.seasonHotspot, { fly: false }));
-    document.querySelectorAll(".sd-hs-btns button").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".sd-hs-btns button[data-hs]").forEach((b) => b.addEventListener("click", () => {
       applySeasonComparison(st.seasonMonth, b.dataset.hs, { fly: true });
     }));
+    const srcLink = $("#open-sources-link");
+    if (srcLink) srcLink.addEventListener("click", () => { openDrawer(); setTab("sources"); });
     $("#season-drape-toggle").addEventListener("click", () => {
       st.seasonDrape = !st.seasonDrape;
       applySeasonComparison(st.seasonMonth, st.seasonHotspot, { fly: false });
@@ -2563,14 +2861,14 @@
     // Boot MapLibre immediately in parallel so Hi-Res Satellite tiles stream at t=0ms!
     initMap();
     try {
-      const [stations, readings, structures, profile, sources, meta, flow, layers, auto, autoReadings, scenesDoc, chipsDoc, waybackDoc, visualEvidence, hotspots, riverGeo, gaps] = await Promise.all([
+      const [stations, readings, structures, profile, sources, meta, flow, layers, auto, autoReadings, scenesDoc, chipsDoc, waybackDoc, visualEvidence, ritualWaste, hotspots, riverGeo, gaps] = await Promise.all([
         load("stations.json"), load("readings.json"), load("structures.json"), load("river_profile.json"),
         load("sources.json"), load("meta.json"), loadOpt("flow.json", []), load("satellite_layers.json"),
         loadOpt("automatic_wqm_status.json", {}), loadOpt("automatic_readings.json", []), loadOpt("scenes.json", null),
-        loadOpt("chips.json", null), loadOpt("wayback.json", null), loadOpt("visual_evidence.json", null), loadOpt("hotspots.json", []), loadOpt("river_geometry.geojson", null),
+        loadOpt("chips.json", null), loadOpt("wayback.json", null), loadOpt("visual_evidence.json", null), loadOpt("ritual_waste.json", null), loadOpt("hotspots.json", []), loadOpt("river_geometry.geojson", null),
         loadOpt("gaps.json", null),
       ]);
-      Object.assign(st, { stations, readings, structures, profile, sources, meta, flow, layers, auto, autoReadings, scenesDoc, chipsDoc, waybackDoc, visualEvidence, hotspots, riverGeo, gaps });
+      Object.assign(st, { stations, readings, structures, profile, sources, meta, flow, layers, auto, autoReadings, scenesDoc, chipsDoc, waybackDoc, visualEvidence, ritualWaste, hotspots, riverGeo, gaps });
       st.dataLoaded = true;
       if (window.YAMTAR_OPTICAL) {
         optical = window.YAMTAR_OPTICAL.create({ st, h, dayLabel, monthLabel, fmt, readingForMonth, stopOrbit, mapPadding });
@@ -2580,6 +2878,12 @@
       }
       if (window.YAMTAR_EVIDENCE) {
         evidence = window.YAMTAR_EVIDENCE.create({ st, h, dayLabel, monthLabel, fmt, readingForMonth, optical, selectStation: select });
+      }
+      if (window.YAMTAR_RITUAL) {
+        ritual = window.YAMTAR_RITUAL.create({
+          st, h, stopOrbit, mapPadding, openDrawer, setTab,
+          selectStation: select, syncOverlayVisibility, renderGaps, setGapsMode, progSection,
+        });
       }
     } catch (e) {
       $("#fresh").textContent = "DATA LOAD ERROR (" + e.message + ") · SERVE OVER HTTP";

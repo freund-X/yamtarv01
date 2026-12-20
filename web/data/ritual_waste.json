@@ -1,0 +1,242 @@
+{
+  "schema_version": 1,
+  "scope": "Delhi 22 km Yamuna corridor (Wazirabad to Okhla / Kalindi Kunj)",
+  "framing": "Devotion is not the problem — polythene bags, Plaster of Paris (PoP), heavy-metal paints, and stopping mid-span on busy bridges are. Sewage and ritual solid waste are two distinct pathways that require different interventions.",
+  "enforcement_gap": {
+    "headline": "Strong rules on paper; lax governance and compliance on the ground.",
+    "summary": "Despite statutory bans under CPCB May 2020 guidelines, DPCC Section 33A directions, and NGT penalties (₹5,000–₹50,000), on-ground implementation remains weak and intermittent. Bridge wire-mesh barriers are routinely cut or left unrepaired, enforcement drives are largely seasonal, and unmonitored Visarjan and bridge dumping persist into 2026.",
+    "source_title": "Hindustan Times (2025) & The Indian Express — riverbed idols & bridge mesh tampering",
+    "source_url": "https://www.hindustantimes.com/cities/delhi-news/receding-yamuna-reveals-idols-waste-along-riverbed-101779907860230.html",
+    "source_date": "2025-10-15"
+  },
+  "summary": {
+    "bridges_and_ghats_mapped": 7,
+    "pop_and_heavy_metal_paint_banned": true,
+    "ngt_puja_waste_fine_inr": 5000,
+    "dpcc_illegal_immersion_fine_inr": 50000,
+    "enforcement_status": "Lax / sporadic on-ground compliance",
+    "dpcc_monthly_tracks_plastics": false,
+    "dpcc_monthly_tracks_heavy_metals": false,
+    "festival_peak_months": ["2026-09", "2026-10", "2026-11"],
+    "festival_window_label": "Sep–Nov (Ganesh Chaturthi, Durga Puja, Chhath)"
+  },
+  "two_pollutions": {
+    "sewage": {
+      "label": "Track 1 · Liquid Sewage & Flow Cutoff",
+      "cadence": "Continuous — 365 days/year",
+      "what_enters": "Untreated domestic sewage, industrial effluent, and detergent surfactants via 22 urban drains",
+      "river_impact": "Zero dissolved oxygen (anoxia), extreme BOD & faecal coliform, toxic foam below Okhla Barrage",
+      "city_impact": "Unsafe ghat water contact and ammonia spikes disrupting Delhi water-treatment plants",
+      "lab_visibility": "Tracked monthly by DPCC river lab sheets (BOD, DO, FC, NH₄-N)",
+      "solution_track": "Engineering & telemetry: tap 15 failing drains, fix 7 non-compliant STPs, restore e-flow, publish live OCEMS/OLMS data"
+    },
+    "ritual_solid": {
+      "label": "Track 2 · Visarjan, Nirmalya & Bridge Dumping",
+      "cadence": "Daily commuter bridge tossing + Sep–Nov festival peaks",
+      "what_enters": "Polythene-wrapped flowers/garlands/textiles, framed photos, Plaster of Paris (PoP) idols, and heavy-metal paints (Hg, Pb, Cr, Cd, ZnO)",
+      "river_impact": "Plastic buildup, riverbed silting/smothering, heavy-metal leaching, and post-immersion turbidity/conductivity spikes",
+      "city_impact": "Commuters stopping mid-span on busy bridges create chronic traffic bottlenecks and rear-end safety hazards",
+      "lab_visibility": "Not tracked in monthly DPCC Yamuna lab sheets (second monitoring blind spot)",
+      "solution_track": "Consistent governance + ritual-first off-bridge infrastructure (closed-loop flowing-water collection lay-bys, maintained bridge fencing, circular composting/clay recovery)"
+    }
+  },
+  "rules": [
+    {
+      "id": "cpcb_2020_guidelines",
+      "agency": "CPCB (MoEFCC)",
+      "date": "2020-05-12",
+      "badge": "BANNED ON PAPER",
+      "title": "CPCB Revised Guidelines for Idol Immersion (May 2020)",
+      "detail": "Strictly prohibits Plaster of Paris (PoP), single-use plastics, thermocol, and chemical paints containing heavy metals (lead, mercury, chromium, cadmium). Mandates natural unbaked clay, organic dyes, pre-immersion floral segregation, and lined temporary immersion ponds — though compliance remains uneven on the ground.",
+      "source_url": "https://cpcb.nic.in/openpdffile.php?id=TGF0ZXN0RmlsZS8yOTVfMTU4OTI3Mzk4Nl9tZWRpYXBob3RvMjI0MzY1LnBkZg"
+    },
+    {
+      "id": "dpcc_33a_directions",
+      "agency": "DPCC (Govt. of NCT of Delhi)",
+      "date": "2023-09-14",
+      "badge": "₹50,000 FINE (LAX ENFORCEMENT)",
+      "title": "DPCC Directions u/s 33A of the Water Act on Idol Immersion",
+      "detail": "Prohibits idol immersion directly in the River Yamuna and enforces CPCB May 2020 guidelines across Delhi, citing leaching of mercury, zinc oxide, chromium, lead, and cadmium alongside silting. Sets ₹50,000 environmental compensation, yet post-monsoon riverbed surveys continue to document widespread violations.",
+      "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/important-news/ganeshotsav_and_durga_pooja.pdf"
+    },
+    {
+      "id": "ngt_5000_puja_waste",
+      "agency": "National Green Tribunal (NGT)",
+      "date": "2015-08-21",
+      "badge": "₹5,000 FINE (WIDELY FLOUTED)",
+      "title": "NGT Ban on Throwing Puja Waste, Flowers & Polythene into Yamuna",
+      "detail": "Prohibits tossing religious offerings, garlands, textiles, or polythene bags into the Yamuna from bridges or ghats, imposing a ₹5,000 environmental compensation fine per violation — routinely flouted daily on Delhi bridges due to weak surveillance and lack of dignified off-bridge alternatives.",
+      "source_url": "https://www.thehindu.com/news/national/other-states/yamuna-continues-to-bear-the-brunt/article7563541.ece"
+    }
+  ],
+  "sites": [
+    {
+      "id": "signature_wazirabad_bridge",
+      "name": "Signature Bridge & Wazirabad Crossing",
+      "short_name": "Signature / Wazirabad",
+      "kind": "bridge",
+      "station_id": "wazirabad",
+      "lat": 28.7053,
+      "lon": 77.2340,
+      "coords_source": "OSM / Wikimedia georeferenced span crossing Yamuna centerline below Wazirabad Barrage",
+      "ecological_hazard": "Daily polythene-wrapped Nirmalya (flowers, garlands, cloth, framed photos) tossed immediately where impounded clean flow ends and Najafgarh sewage begins.",
+      "traffic_hazard": "High-speed arterial approaches and commuter stops along the bridge shoulder create sudden braking bottlenecks and pedestrian risk.",
+      "mitigation": "Physical bridge railings exist, but on-ground enforcement is sporadic; needs dignified off-carriageway collection lay-bys ahead of the ramp rather than mid-span stops.",
+      "camera": { "center": [77.234, 28.706], "zoom": 14.2, "pitch": 58, "bearing": 145 },
+      "source_title": "The Indian Express — Yamuna bridge fencing & puja waste",
+      "source_date": "2018-09-12",
+      "source_url": "https://indianexpress.com/article/cities/delhi/plant-on-anvil-to-recycle-yamunas-puja-waste/"
+    },
+    {
+      "id": "vasudev_kudsia_ghat",
+      "name": "Vasudev / Qudsia Ghat Belt",
+      "short_name": "Vasudev / Qudsia Ghat",
+      "kind": "ghat",
+      "station_id": "isbt",
+      "lat": 28.6728,
+      "lon": 77.2314,
+      "coords_source": "DDA riverfront ghat belt on west bank north of ISBT Kashmere Gate",
+      "ecological_hazard": "Concentrated festival congregation and floral offerings along low-velocity bank margins; receding post-monsoon water exposes submerged PoP idols, cloth, and polythene mats.",
+      "traffic_hazard": "Heavy festive approach congestion off Outer Ring Road / Kashmere Gate during Navratri, Dussehra, and Chhath evenings.",
+      "mitigation": "Temporary seasonal ponds and standard ghat bins have achieved only partial adoption; unmonitored bank dumping continues when festival enforcement tapers off.",
+      "camera": { "center": [77.233, 28.672], "zoom": 14.4, "pitch": 56, "bearing": 120 },
+      "source_title": "Hindustan Times — Receding Yamuna reveals idols and ritual waste along riverbed",
+      "source_date": "2025-10-15",
+      "source_url": "https://www.hindustantimes.com/cities/delhi-news/receding-yamuna-reveals-idols-waste-along-riverbed-101779907860230.html"
+    },
+    {
+      "id": "geeta_colony_bridge",
+      "name": "Geeta Colony Bridge",
+      "short_name": "Geeta Colony Bridge",
+      "kind": "bridge",
+      "station_id": "isbt",
+      "lat": 28.6518,
+      "lon": 77.2629,
+      "coords_source": "OSM bridge span crossing Yamuna between Shantivan Ring Road and East Delhi",
+      "ecological_hazard": "Chronic daily tossing of polythene bags packed with garlands, coconut shells, cloth, and old framed idols directly onto the floodplain and shallow water channel.",
+      "traffic_hazard": "Heavy East–Central Delhi commuter corridor where two-wheelers and cars abruptly pull over mid-span to drop bags over the parapet, causing morning/evening tailbacks.",
+      "mitigation": "Wire-mesh barrier fencing has repeatedly been cut or left gapped; static roadside bins carry a dustbin stigma and rarely beat 20-second bridge-stop convenience.",
+      "camera": { "center": [77.262, 28.652], "zoom": 14.4, "pitch": 58, "bearing": 135 },
+      "source_title": "The Indian Express — Wire mesh barriers & recycling plan for Yamuna puja waste",
+      "source_date": "2018-09-12",
+      "source_url": "https://indianexpress.com/article/cities/delhi/plant-on-anvil-to-recycle-yamunas-puja-waste/"
+    },
+    {
+      "id": "ito_vikas_marg_bridge",
+      "name": "ITO / Vikas Marg Bridge",
+      "short_name": "ITO Bridge",
+      "kind": "bridge",
+      "station_id": "ito",
+      "lat": 28.6285,
+      "lon": 77.2546,
+      "coords_source": "DPCC ITO Bridge monitoring span & Vikas Marg crossing over Yamuna centerline",
+      "ecological_hazard": "One of Delhi's highest-exposure intersections of bridge-tossed plastic puja waste and festival ghat contact (Chhath & post-monsoon rituals) over anoxic central-Delhi water.",
+      "traffic_hazard": "Major ITO–Laxmi Nagar arterial bottleneck where unscheduled mid-span stops to toss offerings compound peak-hour congestion and pedestrian-vehicle conflicts.",
+      "mitigation": "High wire-mesh screens and ₹5,000 NGT fines remain weakly enforced year-round; requires sustained barrier upkeep paired with dignified off-bridge approach collection.",
+      "camera": { "center": [77.255, 28.628], "zoom": 14.5, "pitch": 60, "bearing": 140 },
+      "source_title": "The Hindu — Yamuna continues to bear brunt of puja waste despite ₹5,000 NGT fine",
+      "source_date": "2015-08-21",
+      "source_url": "https://www.thehindu.com/news/national/other-states/yamuna-continues-to-bear-the-brunt/article7563541.ece"
+    },
+    {
+      "id": "nizamuddin_nh24_bridge",
+      "name": "Nizamuddin Bridge (NH-24 / NH-9)",
+      "short_name": "Nizamuddin Bridge",
+      "kind": "bridge",
+      "station_id": "nizamuddin",
+      "lat": 28.6008,
+      "lon": 77.2615,
+      "coords_source": "OSM Indo-Japanese Friendship / NH-24 span crossing Yamuna centerline",
+      "ecological_hazard": "Steady year-round dumping of plastic-wrapped household Nirmalya and synthetic garlands onto sensitive floodplain restoration stretches below central Delhi.",
+      "traffic_hazard": "Multi-lane highway span carrying fast Delhi–Ghaziabad/Noida traffic — stopping vehicles mid-span to fling offerings poses severe rear-end collision risk.",
+      "mitigation": "Anti-litter mesh fencing suffers recurring tampering and delayed maintenance; lacks convenient, ritual-first off-highway drop-off infrastructure.",
+      "camera": { "center": [77.264, 28.598], "zoom": 14.2, "pitch": 58, "bearing": 130 },
+      "source_title": "The Indian Express — Wire mesh barriers & puja waste management on Yamuna bridges",
+      "source_date": "2018-09-12",
+      "source_url": "https://indianexpress.com/article/cities/delhi/plant-on-anvil-to-recycle-yamunas-puja-waste/"
+    },
+    {
+      "id": "dnd_flyway_bridge",
+      "name": "DND Flyway Yamuna Span",
+      "short_name": "DND Flyway",
+      "kind": "bridge",
+      "station_id": "nizamuddin",
+      "lat": 28.5813,
+      "lon": 77.2885,
+      "coords_source": "OSM DND Flyway crossing over Yamuna centerline between Ashram/Maharani Bagh and Noida",
+      "ecological_hazard": "High-volume commuter corridor where bags of ritual offerings and framed idols are discarded onto the floodplain edge when drivers slow on the outer lane.",
+      "traffic_hazard": "Expressway-speed crossing with zero safe stopping shoulders — mid-span halts create acute high-speed collision hazards and sudden lane merges.",
+      "mitigation": "Statutory prohibition exists under DPCC directives, but active corridor monitoring is minimal; needs tall intact fencing plus safe off-ramp approach pavilions.",
+      "camera": { "center": [77.289, 28.581], "zoom": 14.3, "pitch": 58, "bearing": 138 },
+      "source_title": "DPCC Directions u/s 33A — Prohibition of dumping & idol immersion in Yamuna",
+      "source_date": "2023-09-14",
+      "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/important-news/ganeshotsav_and_durga_pooja.pdf"
+    },
+    {
+      "id": "kalindi_kunj_bridge",
+      "name": "Kalindi Kunj / Okhla Barrage Bridge",
+      "short_name": "Kalindi Kunj Bridge",
+      "kind": "bridge",
+      "station_id": "okhla_barrage",
+      "lat": 28.5458,
+      "lon": 77.3118,
+      "coords_source": "DPCC Okhla Barrage / Kalindi Kunj crossing between South-East Delhi and Noida",
+      "ecological_hazard": "Acute collision of both pollutions: toxic sewage foam below the barrage gates combines with festival-season offerings, plastic bags, and PoP/paint debris when low post-monsoon flow returns in Oct–Nov.",
+      "traffic_hazard": "Notorious Delhi–Noida arterial chokepoint where daily bridge-side stops and festival ghat crowds trigger severe multi-kilometer gridlocks.",
+      "mitigation": "Despite ₹50,000 DPCC immersion fines and temporary seasonal ponds, uncontrolled dumping and ghat congregation continue each year due to lax enforcement and limited permanent alternatives.",
+      "camera": { "center": [77.311, 28.546], "zoom": 14.4, "pitch": 60, "bearing": 148 },
+      "source_title": "The Tribune — DPCC bans Yamuna idol immersion, sets ₹50,000 fine",
+      "source_date": "2024-09-06",
+      "source_url": "https://www.tribuneindia.com/news/delhi/dpcc-bans-yamuna-idol-immersion-sets-50k-fine/"
+    }
+  ],
+  "solution_brief": {
+    "why_current_measures_fail": "Temporary festival drives (such as 2023 seasonal campaigns) and roadside drop boxes have achieved only partial success, and unmonitored Visarjan persists into 2026. Standard metal/plastic bins fail because they treat a sacred ritual as municipal waste — creating a 'dustbin stigma', removing the sensory closure of flowing water, and losing to the 20-second convenience of slowing down on a bridge.",
+    "ritual_first_direction": "Durable change requires ritual-first civic infrastructure paired with consistent bridge-fencing governance: e.g., off-bridge drive-thru closed-loop flowing-water lay-bys (Jal-Pravah Pavilions) 200–500 m before bridge ramps, temple/RWA elemental kiosks (Panch-Tatva), water-flushed chutes, mobile collection vans (Nirmalya Raths), and transparent circular processing (compost/incense, clay recovery, textile upcycling) so offerings never reach landfills.",
+    "dedicated_page_note": "Detailed civic-design concepts and circular-economy workflows for both sewage and ritual-first collection are planned for a dedicated Solutions page."
+  },
+  "sources": [
+    {
+      "id": "cpcb_2020",
+      "title": "CPCB Revised Guidelines for Idol Immersion (12 May 2020)",
+      "publisher": "Central Pollution Control Board (MoEFCC)",
+      "date": "2020-05-12",
+      "url": "https://cpcb.nic.in/openpdffile.php?id=TGF0ZXN0RmlsZS8yOTVfMTU4OTI3Mzk4Nl9tZWRpYXBob3RvMjI0MzY1LnBkZg"
+    },
+    {
+      "id": "dpcc_33a_2023",
+      "title": "DPCC Directions u/s 33A of the Water Act for Ganeshotsav & Durga Pooja",
+      "publisher": "Delhi Pollution Control Committee",
+      "date": "2023-09-14",
+      "url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/important-news/ganeshotsav_and_durga_pooja.pdf"
+    },
+    {
+      "id": "tribune_dpcc_50k",
+      "title": "DPCC bans Yamuna idol immersion, sets ₹50,000 environmental fine",
+      "publisher": "The Tribune",
+      "date": "2024-09-06",
+      "url": "https://www.tribuneindia.com/news/delhi/dpcc-bans-yamuna-idol-immersion-sets-50k-fine/"
+    },
+    {
+      "id": "hindu_ngt_5000",
+      "title": "Yamuna continues to bear the brunt (NGT ₹5,000 puja-waste fine)",
+      "publisher": "The Hindu",
+      "date": "2015-08-21",
+      "url": "https://www.thehindu.com/news/national/other-states/yamuna-continues-to-bear-the-brunt/article7563541.ece"
+    },
+    {
+      "id": "ie_bridge_mesh",
+      "title": "Wire mesh on Yamuna bridges & plant to recycle puja waste",
+      "publisher": "The Indian Express",
+      "date": "2018-09-12",
+      "url": "https://indianexpress.com/article/cities/delhi/plant-on-anvil-to-recycle-yamunas-puja-waste/"
+    },
+    {
+      "id": "ht_riverbed_idols",
+      "title": "Receding Yamuna reveals idols and ritual waste along riverbed",
+      "publisher": "Hindustan Times",
+      "date": "2025-10-15",
+      "url": "https://www.hindustantimes.com/cities/delhi-news/receding-yamuna-reveals-idols-waste-along-riverbed-101779907860230.html"
+    }
+  ]
+}
