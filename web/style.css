@@ -154,15 +154,29 @@ button,input,select{font:inherit;color:inherit}
   background:radial-gradient(ellipse at center,transparent 56%,rgba(0,0,0,0.52) 100%);
 }
 
-/* Left floating rail */
+/* Left floating rail (draggable & collapsible) */
 .rail{
-  position:absolute;top:14px;left:14px;width:222px;z-index:12;max-height:calc(100% - 84px);overflow-y:auto;overflow-x:hidden;
+  position:absolute;top:14px;left:14px;width:228px;z-index:13;max-height:calc(100% - 84px);overflow-y:auto;overflow-x:hidden;
   background:var(--hud);backdrop-filter:blur(16px) saturate(135%);
   border:1px solid var(--line);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.22) transparent;
 }
 .rail.collapsed{display:none}
+.rail.is-minimized{max-height:none;overflow:visible}
+.rail.is-minimized .rail-body{display:none}
+.rail.is-minimized .rail-head{border-bottom:0}
 .rail-reopen{position:absolute;top:14px;left:14px;z-index:12}
-.rail-head{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+.rail-head{
+  display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px;
+  border-bottom:1px solid var(--line);cursor:grab;touch-action:none;user-select:none;
+}
+.rail-title-wrap{display:inline-flex;align-items:center;gap:5px;min-width:0}
+.drag-grip{
+  color:var(--ink-3);font:700 11px/1 var(--mono);letter-spacing:-2px;padding-right:3px;
+  user-select:none;opacity:.75;flex:none;
+}
+.rail-head:hover .drag-grip,.hero-drag-head:hover .drag-grip{color:var(--signal);opacity:1}
+body.panel-dragging,body.panel-dragging *{cursor:grabbing!important;user-select:none!important}
+body.panel-dragging .rail,body.panel-dragging .hero-card{transition:none!important}
 .rail-body{padding:10px;display:grid;gap:12px}
 .rail-sec{display:grid;gap:6px}
 
@@ -251,18 +265,28 @@ button,input,select{font:inherit;color:inherit}
 }
 .gap-tip[hidden]{display:none}
 
-/* Cinema-First Hero Intro Card */
+/* Cinema-First Hero Intro Card (draggable & collapsible) */
 .hero-card{
   position:absolute;left:14px;bottom:68px;z-index:14;width:min(388px,calc(100% - 28px));
-  background:rgba(4,8,12,0.84);backdrop-filter:blur(20px) saturate(150%);
-  border:1px solid rgba(255,255,255,0.2);padding:16px 18px;
+  background:rgba(4,8,12,0.86);backdrop-filter:blur(20px) saturate(150%);
+  border:1px solid rgba(255,255,255,0.2);padding:0;
   box-shadow:0 20px 56px rgba(0,0,0,0.72),0 0 40px rgba(0,246,255,0.06);
-  transition:opacity .22s ease,transform .22s ease;
+  transition:left .18s ease,opacity .22s ease,transform .22s ease;
 }
 .hero-card[hidden]{display:none}
-.hero-eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.hero-card.is-minimized{width:auto;min-width:248px;max-width:calc(100% - 28px)}
+.hero-card.is-minimized .hero-body{display:none}
+.hero-card.is-minimized .hero-drag-head{border-bottom:0}
+.hero-drag-head{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:8px 10px 8px 12px;border-bottom:1px solid var(--line);
+  cursor:grab;touch-action:none;user-select:none;background:rgba(0,0,0,0.34);
+}
+.hero-head-left{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.hero-body{padding:13px 16px 15px}
+.hero-eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
 .hero-badge{
-  font:600 9.5px/1 var(--mono);letter-spacing:.14em;padding:3px 6px;
+  font:600 9.5px/1 var(--mono);letter-spacing:.14em;padding:3px 6px;white-space:nowrap;
   background:rgba(255,59,59,0.22);border:1px solid rgba(255,90,90,0.55);color:#ff8686;
 }
 .hero-stat{font-size:9.5px;letter-spacing:.1em;color:var(--ink-2)}
@@ -660,7 +684,7 @@ input[type=range]{accent-color:var(--signal);width:120px}
 .tpop-sec{display:grid;gap:5px}
 .tpop-sec .seggrp{display:flex;width:100%}
 .tpop-sec .seggrp button{flex:1;padding:6px 5px;font-size:10px;text-align:center}
-.tpop-foot{padding-top:6px;border-top:1px solid var(--line-dim)}
+.tpop-foot{display:grid;gap:6px;padding-top:6px;border-top:1px solid var(--line-dim)}
 .tpop-foot .hud-btn{width:100%;justify-content:center}
 
 .season-dock{

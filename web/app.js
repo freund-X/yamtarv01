@@ -316,7 +316,7 @@
     };
   }
 
-  /* ---------- animated flow particles along real OSM river & drains ---------- */
+  /* ---------- animated fluid current ribbons along real OSM river & drains ---------- */
   function prepareFlowPaths(geo) {
     const paths = [];
     const njOutfall = [77.23214, 28.70689];
@@ -359,16 +359,38 @@
 
     const particles = [];
     for (const path of paths) {
-      const density = path.role === "stp" ? 130 : path.role === "drain" ? 72 : path.role === "polluted" ? 80 : path.role === "canal" ? 45 : 30;
-      const count = Math.max(2, Math.min(14, Math.round(path.total * density)));
-      const speed = path.role === "stp" ? 0.032 : path.role === "drain" ? 0.04 : path.role === "clean" ? 0.036 : 0.026;
+      const density = path.role === "stp" ? 50 : path.role === "drain" ? 28 : path.role === "polluted" ? 28 : path.role === "canal" ? 20 : 14;
+      const count = Math.max(1, Math.min(7, Math.round(path.total * density)));
+      // Calm, legible hydrological flow speeds (~5x slower than raw particles; polluted Delhi stretch flows visibly sluggishly)
+      const speed = path.role === "clean" ? 0.0085
+        : path.role === "drain" ? 0.0072
+        : path.role === "stp" ? 0.0068
+        : path.role === "canal" ? 0.0058
+        : 0.0048;
+      const streakDist = path.role === "stp" ? 0.006 : path.role === "drain" ? 0.012 : 0.017;
+      const len = Math.min(0.28, Math.max(0.07, streakDist / Math.max(0.025, path.total)));
       const color = path.role === "clean" ? "#4fd8ff"
         : path.role === "stp" ? "#52ffc8"
         : path.role === "canal" ? "#77c7cf"
-        : path.role === "drain" ? "#e86bff"
-        : "#ff4b4b";
+        : path.role === "drain" ? "#e06bff"
+        : "#ff5555";
+      const coreColor = path.role === "clean" ? "#c8f6ff"
+        : path.role === "stp" ? "#c2ffec"
+        : path.role === "canal" ? "#c9f0f4"
+        : path.role === "drain" ? "#f5c7ff"
+        : "#ffb8b8";
+      const span = 1 + len;
       for (let i = 0; i < count; i++) {
-        particles.push({ path, t: i / count, speed: speed / Math.max(0.04, path.total), color, role: path.role });
+        particles.push({
+          path,
+          t: (i / count) * span,
+          len,
+          span,
+          speed: speed / Math.max(0.05, path.total),
+          color,
+          coreColor,
+          role: path.role,
+        });
       }
     }
     st.flowAnim.paths = paths;
@@ -376,7 +398,8 @@
   }
 
   function pointAlong(path, t) {
-    const target = (t % 1 + 1) % 1 * path.total;
+    const clamped = Math.max(0, Math.min(1, t));
+    const target = clamped * path.total;
     const cum = path.cum;
     let lo = 0, hi = cum.length - 1;
     while (lo + 1 < hi) {
@@ -389,6 +412,21 @@
     return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
   }
 
+  function sliceAlong(path, t0, t1) {
+    const s = Math.max(0, t0);
+    const e = Math.min(1, t1);
+    if (e - s < 0.002) return null;
+    const d0 = s * path.total;
+    const d1 = e * path.total;
+    const pts = [pointAlong(path, s)];
+    const cum = path.cum;
+    for (let i = 1; i < cum.length - 1; i++) {
+      if (cum[i] > d0 && cum[i] < d1) pts.push(path.coords[i]);
+    }
+    pts.push(pointAlong(path, e));
+    return pts;
+  }
+
   function startFlowAnimation() {
     if (st.flowAnim.raf) cancelAnimationFrame(st.flowAnim.raf);
     const step = (ts) => {
@@ -398,16 +436,22 @@
       if (!src) return;
       if (!st.flowAnim.lastTs) st.flowAnim.lastTs = ts;
       const dt = ts - st.flowAnim.lastTs;
-      if (dt < 36) return;
+      if (dt < 28) return;
       st.flowAnim.lastTs = ts;
-      const dtSec = Math.min(0.12, dt / 1000);
+      const dtSec = Math.min(0.1, dt / 1000);
       const features = [];
       for (const p of st.flowAnim.particles) {
-        p.t = (p.t + p.speed * dtSec) % 1;
+        p.t = (p.t + p.speed * dtSec) % p.span;
+        const coords = sliceAlong(p.path, p.t - p.len, p.t);
+        if (!coords) continue;
+        const fadeIn = Math.min(1, p.t / Math.max(0.08, p.len));
+        const fadeOut = Math.min(1, (p.span - p.t) / Math.max(0.1, p.len));
+        const alpha = Number((fadeIn * fadeOut).toFixed(3));
+        if (alpha <= 0.02) continue;
         features.push({
           type: "Feature",
-          properties: { color: p.color, role: p.role },
-          geometry: { type: "Point", coordinates: pointAlong(p.path, p.t) },
+          properties: { color: p.color, coreColor: p.coreColor, alpha, role: p.role },
+          geometry: { type: "LineString", coordinates: coords },
         });
       }
       src.setData({ type: "FeatureCollection", features });
@@ -852,37 +896,37 @@
       paint: { "line-color": "#4fa0a8", "line-width": 1.8, "line-dasharray": [4, 2], "line-opacity": 0.8 } }, beforeLabels);
     map.addLayer({ id: "drains-glow", type: "line", source: "river",
       filter: ["all", ["==", ["get", "kind"], "drain"], ["!=", ["get", "drain"], "stp_outfall"]],
-      paint: { "line-color": "#d96bff", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 5, 13, 12], "line-blur": 4, "line-opacity": 0.42 } }, beforeLabels);
+      paint: { "line-color": "#d96bff", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 5, 13, 12], "line-blur": 4, "line-opacity": 0.3 } }, beforeLabels);
     map.addLayer({ id: "drains", type: "line", source: "river",
       filter: ["all", ["==", ["get", "kind"], "drain"], ["!=", ["get", "drain"], "stp_outfall"]],
-      paint: { "line-color": "#e580ff", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 2.0, 13, 3.6], "line-dasharray": [3, 2], "line-opacity": 0.95 } }, beforeLabels);
+      paint: { "line-color": "#e580ff", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.8, 13, 3.2], "line-dasharray": [3, 2], "line-opacity": 0.72 } }, beforeLabels);
     map.addLayer({ id: "stp-outfalls-glow", type: "line", source: "river",
       filter: ["all", ["==", ["get", "kind"], "drain"], ["==", ["get", "drain"], "stp_outfall"]],
-      paint: { "line-color": "#52ffc8", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 4.5, 13, 11], "line-blur": 4, "line-opacity": 0.45 } }, beforeLabels);
+      paint: { "line-color": "#52ffc8", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 4.5, 13, 11], "line-blur": 4, "line-opacity": 0.32 } }, beforeLabels);
     map.addLayer({ id: "stp-outfalls", type: "line", source: "river",
       filter: ["all", ["==", ["get", "kind"], "drain"], ["==", ["get", "drain"], "stp_outfall"]],
-      paint: { "line-color": "#52ffc8", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 2.0, 13, 3.4], "line-opacity": 0.95 } }, beforeLabels);
+      paint: { "line-color": "#52ffc8", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.8, 13, 3.0], "line-opacity": 0.78 } }, beforeLabels);
 
-    // Animated Directional Flow Particles
+    // Animated Fluid Current Ribbons (slow, luminous water streaks curving along real OSM paths)
     prepareFlowPaths(geo);
     map.addSource("flow-particles", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
     map.addLayer({
-      id: "flow-particles-glow", type: "circle", source: "flow-particles",
+      id: "flow-particles-glow", type: "line", source: "flow-particles",
+      layout: { "line-cap": "round", "line-join": "round" },
       paint: {
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 5, 13, 11],
-        "circle-color": ["get", "color"],
-        "circle-blur": 0.85,
-        "circle-opacity": 0.55,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 7, 5.5, 13, 12],
+        "line-color": ["get", "color"],
+        "line-blur": 3.5,
+        "line-opacity": ["*", ["get", "alpha"], 0.38],
       },
     }, beforeLabels);
     map.addLayer({
-      id: "flow-particles-core", type: "circle", source: "flow-particles",
+      id: "flow-particles-core", type: "line", source: "flow-particles",
+      layout: { "line-cap": "round", "line-join": "round" },
       paint: {
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 2.2, 13, 4.4],
-        "circle-color": "#ffffff",
-        "circle-stroke-color": ["get", "color"],
-        "circle-stroke-width": 1.6,
-        "circle-opacity": 0.96,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 7, 1.6, 13, 3.0],
+        "line-color": ["get", "coreColor"],
+        "line-opacity": ["*", ["get", "alpha"], 0.88],
       },
     }, beforeLabels);
 
@@ -1437,6 +1481,7 @@
     document.body.classList.add("drawer-closed");
     const btn = $("#toggle-drawer");
     if (btn) { btn.setAttribute("aria-expanded", "false"); btn.textContent = "Full Data"; }
+    if (st.syncFloatingLayout) st.syncFloatingLayout();
   }
 
   /* ---------- stations tab + longitudinal cliff SVG ---------- */
@@ -2685,13 +2730,163 @@
     }
 
     const railExp = $("#rail-expand");
+    const railMin = $("#rail-minimize");
     const rail = $("#left-rail");
+    const heroCard = $("#hero-card");
+    const heroCol = $("#hero-collapse");
+    const mapWrap = $(".mapwrap");
+    let floatZ = 15;
+
+    function bringFront(el) {
+      if (!el) return;
+      floatZ += 1;
+      el.style.zIndex = String(floatZ);
+    }
+
+    function clampFloatingPanel(el) {
+      if (!el || !mapWrap || el.dataset.dragged !== "1") return;
+      const box = mapWrap.getBoundingClientRect();
+      const pad = 10;
+      const maxL = Math.max(pad, box.width - el.offsetWidth - pad);
+      const maxT = Math.max(pad, box.height - el.offsetHeight - pad);
+      const curL = parseFloat(el.style.left) || pad;
+      const curT = parseFloat(el.style.top) || pad;
+      el.style.left = Math.round(Math.max(pad, Math.min(maxL, curL))) + "px";
+      el.style.top = Math.round(Math.max(pad, Math.min(maxT, curT))) + "px";
+    }
+
+    function setHeroMinimized(min) {
+      if (!heroCard) return;
+      heroCard.classList.toggle("is-minimized", !!min);
+      if (heroCol) {
+        heroCol.setAttribute("aria-expanded", String(!min));
+        heroCol.textContent = min ? "+" : "−";
+        heroCol.title = min ? "Expand 22 km overview" : "Collapse 22 km overview";
+      }
+      clampFloatingPanel(heroCard);
+    }
+
+    function setRailMinimized(min) {
+      if (!rail) return;
+      rail.classList.toggle("is-minimized", !!min);
+      if (railMin) {
+        railMin.setAttribute("aria-expanded", String(!min));
+        railMin.textContent = min ? "+" : "−";
+        railMin.title = min ? "Expand layers body" : "Collapse layers body";
+      }
+      clampFloatingPanel(rail);
+      syncFloatingLayout();
+    }
+
+    function syncFloatingLayout() {
+      if (!rail || !heroCard || !mapWrap) return;
+      if (heroCard.dataset.dragged === "1") {
+        clampFloatingPanel(heroCard);
+        return;
+      }
+      const railVisible = !rail.classList.contains("collapsed") && !rail.classList.contains("is-minimized") && rail.dataset.dragged !== "1";
+      const heroVisible = !heroCard.hidden;
+      if (!railVisible || !heroVisible) {
+        heroCard.style.left = "";
+        return;
+      }
+      const box = mapWrap.getBoundingClientRect();
+      const railW = rail.offsetWidth || 228;
+      const shiftLeft = 14 + railW + 14;
+      const drawer = $("#context-drawer");
+      const drawerOpen = drawer && !drawer.classList.contains("collapsed") && window.innerWidth >= 960;
+      const rightReserve = drawerOpen ? (drawer.offsetWidth + 28) : 14;
+      const availW = box.width - shiftLeft - rightReserve;
+      if (availW >= 320) {
+        heroCard.style.left = shiftLeft + "px";
+      } else {
+        // Tight viewport: collapse hero card into a neat non-overlapping bar at bottom-left
+        heroCard.style.left = "";
+        if (!heroCard.classList.contains("is-minimized")) {
+          const rRect = rail.getBoundingClientRect();
+          const hRect = heroCard.getBoundingClientRect();
+          if (rRect.bottom + 8 > hRect.top) setHeroMinimized(true);
+        }
+      }
+    }
+    st.syncFloatingLayout = syncFloatingLayout;
+
+    function makeFloatingDraggable(el, handle) {
+      if (!el || !handle || !mapWrap) return;
+      el.addEventListener("pointerdown", () => bringFront(el));
+      handle.addEventListener("dblclick", (e) => {
+        if (e.target && e.target.closest("button")) return;
+        el.dataset.dragged = "";
+        el.style.left = "";
+        el.style.top = "";
+        el.style.right = "";
+        el.style.bottom = "";
+        syncFloatingLayout();
+      });
+      handle.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 || (e.target && e.target.closest("button, a, input, select"))) return;
+        e.preventDefault();
+        bringFront(el);
+        const box = mapWrap.getBoundingClientRect();
+        const rect = el.getBoundingClientRect();
+        const startLeft = rect.left - box.left;
+        const startTop = rect.top - box.top;
+        const startX = e.clientX;
+        const startY = e.clientY;
+        let moved = false;
+
+        handle.setPointerCapture(e.pointerId);
+        document.body.classList.add("panel-dragging");
+
+        const onMove = (ev) => {
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          if (!moved && Math.hypot(dx, dy) < 3) return;
+          if (!moved) {
+            moved = true;
+            el.dataset.dragged = "1";
+            el.style.right = "auto";
+            el.style.bottom = "auto";
+          }
+          const pad = 10;
+          const maxL = Math.max(pad, box.width - el.offsetWidth - pad);
+          const maxT = Math.max(pad, box.height - el.offsetHeight - pad);
+          el.style.left = Math.round(Math.max(pad, Math.min(maxL, startLeft + dx))) + "px";
+          el.style.top = Math.round(Math.max(pad, Math.min(maxT, startTop + dy))) + "px";
+        };
+        const onUp = () => {
+          document.body.classList.remove("panel-dragging");
+          handle.removeEventListener("pointermove", onMove);
+          handle.removeEventListener("pointerup", onUp);
+          handle.removeEventListener("pointercancel", onUp);
+          if (moved) syncFloatingLayout();
+        };
+        handle.addEventListener("pointermove", onMove);
+        handle.addEventListener("pointerup", onUp);
+        handle.addEventListener("pointercancel", onUp);
+      });
+    }
+
+    makeFloatingDraggable(rail, $("#rail-drag-head"));
+    makeFloatingDraggable(heroCard, $("#hero-drag-head"));
+
+    if (railMin && rail) {
+      railMin.addEventListener("click", () => setRailMinimized(!rail.classList.contains("is-minimized")));
+    }
+    if (heroCol && heroCard) {
+      heroCol.addEventListener("click", () => setHeroMinimized(!heroCard.classList.contains("is-minimized")));
+    }
+
     if (railExp && rail) {
       railExp.addEventListener("click", () => {
         const on = rail.classList.toggle("rail-expanded");
         railExp.setAttribute("aria-pressed", String(on));
         railExp.textContent = on ? "⤡" : "⤢";
         railExp.title = on ? "Restore layers panel width" : "Expand layers panel width";
+        requestAnimationFrame(() => {
+          clampFloatingPanel(rail);
+          syncFloatingLayout();
+        });
       });
     }
 
@@ -2710,6 +2905,9 @@
       if (window.innerWidth >= 960 && st.drawerPx) {
         setDrawerWidth(Math.min(st.drawerPx, window.innerWidth - 28));
       }
+      clampFloatingPanel(rail);
+      clampFloatingPanel(heroCard);
+      syncFloatingLayout();
     });
   }
 
@@ -2764,9 +2962,24 @@
     const openRailBtn = $("#open-layers-rail");
     if (openRailBtn) {
       openRailBtn.addEventListener("click", () => {
-        $("#left-rail").classList.remove("collapsed");
+        $("#left-rail").classList.remove("collapsed", "is-minimized");
         $("#toggle-rail").setAttribute("aria-expanded", "true");
+        const rm = $("#rail-minimize");
+        if (rm) { rm.setAttribute("aria-expanded", "true"); rm.textContent = "−"; }
         if (toolsPop) { toolsPop.hidden = true; toolsBtn.setAttribute("aria-expanded", "false"); }
+        if (st.syncFloatingLayout) requestAnimationFrame(st.syncFloatingLayout);
+      });
+    }
+    const openHeroBtn = $("#open-hero-card");
+    if (openHeroBtn) {
+      openHeroBtn.addEventListener("click", () => {
+        const hc = $("#hero-card");
+        hc.hidden = false;
+        hc.classList.remove("is-minimized");
+        const col = $("#hero-collapse");
+        if (col) { col.setAttribute("aria-expanded", "true"); col.textContent = "−"; }
+        if (toolsPop) { toolsPop.hidden = true; toolsBtn.setAttribute("aria-expanded", "false"); }
+        if (st.syncFloatingLayout) requestAnimationFrame(st.syncFloatingLayout);
       });
     }
 
@@ -2775,7 +2988,10 @@
     $("#hero-fly").addEventListener("click", () => startStory(0));
     $("#hero-gaps").addEventListener("click", () => setCitizenMode("polluted", { fly: true }));
     $("#hero-season").addEventListener("click", () => setCitizenMode("season", { fly: true }));
-    $("#hero-dismiss").addEventListener("click", () => { $("#hero-card").hidden = true; });
+    $("#hero-dismiss").addEventListener("click", () => {
+      $("#hero-card").hidden = true;
+      if (st.syncFloatingLayout) st.syncFloatingLayout();
+    });
 
     // Dry vs. Monsoon Visual Proof Dock controls
     $("#season-dry").addEventListener("click", () => applySeasonComparison("2026-06", st.seasonHotspot, { fly: false }));
@@ -2851,6 +3067,7 @@
     $("#toggle-rail").addEventListener("click", () => {
       rail.classList.add("collapsed");
       $("#toggle-rail").setAttribute("aria-expanded", "false");
+      if (st.syncFloatingLayout) st.syncFloatingLayout();
     });
 
     wireExpandableChrome();

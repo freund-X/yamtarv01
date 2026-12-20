@@ -75,6 +75,7 @@
         </div>
         <div class="tpop-sec tpop-foot">
           <button id="open-layers-rail" class="hud-btn" type="button">Open Layers &amp; Lab Metrics Rail</button>
+          <button id="open-hero-card" class="hud-btn" type="button">Show 22 km Overview Card</button>
         </div>
       </div>
     </div>
@@ -88,20 +89,30 @@
 
     <button id="exit-clean" class="hud-btn exit-clean" type="button" hidden>EXIT CLEAN VIEW [H / ESC]</button>
 
-    <!-- Floating Citizen Hero Card (First 10 Seconds) -->
+    <!-- Floating Citizen Hero Card (Draggable & Collapsible) -->
     <section id="hero-card" class="hero-card reticle" aria-label="Yamuna 22 km pollution overview">
-      <div class="hero-eyebrow">
-        <span class="hero-badge">DELHI 22 KM STRETCH</span>
-        <span class="mono hero-stat">&lt; 2% OF RIVER · &gt; 80% OF POLLUTION</span>
+      <div id="hero-drag-head" class="hero-drag-head" title="Drag to move (double-click to reset)">
+        <div class="hero-head-left">
+          <span class="drag-grip" aria-hidden="true">⋮⋮</span>
+          <span class="hero-badge">DELHI 22 KM STRETCH</span>
+        </div>
+        <div class="rail-head-btns">
+          <button id="hero-collapse" class="icon-btn" type="button" title="Collapse 22 km overview" aria-expanded="true">−</button>
+          <button id="hero-dismiss" class="icon-btn" type="button" title="Hide 22 km overview">✕</button>
+        </div>
       </div>
-      <h1 class="hero-title">The Yamuna enters Delhi alive — and dies within 600 meters.</h1>
-      <p id="hero-lede" class="hero-lede">Above Wazirabad Barrage, the river enters Delhi near bathing norms. Just 600 m downstream, fresh water is stopped and raw drain sewage strips oxygen to zero.</p>
-      <div id="hero-kpi" class="hero-kpi" aria-label="Verified latest Delhi health snapshot"></div>
-      <div class="hero-actions">
-        <button id="hero-fly" class="hud-btn primary hero-cta" type="button">▶ Watch 60s Story</button>
-        <button id="hero-gaps" class="hud-btn gaps-cta" type="button">Why It's Polluted</button>
-        <button id="hero-season" class="hud-btn" type="button">Dry vs. Monsoon</button>
-        <button id="hero-dismiss" class="hero-skip" type="button" title="Close intro card">Hide</button>
+      <div class="hero-body">
+        <div class="hero-eyebrow">
+          <span class="mono hero-stat">&lt; 2% OF RIVER · &gt; 80% OF POLLUTION</span>
+        </div>
+        <h1 class="hero-title">The Yamuna enters Delhi alive — and dies within 600 meters.</h1>
+        <p id="hero-lede" class="hero-lede">Above Wazirabad Barrage, the river enters Delhi near bathing norms. Just 600 m downstream, fresh water is stopped and raw drain sewage strips oxygen to zero.</p>
+        <div id="hero-kpi" class="hero-kpi" aria-label="Verified latest Delhi health snapshot"></div>
+        <div class="hero-actions">
+          <button id="hero-fly" class="hud-btn primary hero-cta" type="button">▶ Watch 60s Story</button>
+          <button id="hero-gaps" class="hud-btn gaps-cta" type="button">Why It's Polluted</button>
+          <button id="hero-season" class="hud-btn" type="button">Dry vs. Monsoon</button>
+        </div>
       </div>
     </section>
 
@@ -172,11 +183,12 @@
       <div id="story-dots" class="story-dots" role="tablist" aria-label="Story chapters"></div>
     </section>
 
-    <!-- Researcher Layers & Lab Metrics Rail (Collapsed by default, opened via ⚙ Tools) -->
+    <!-- Researcher Layers & Lab Metrics Rail (Collapsed by default, draggable & collapsible) -->
     <aside id="left-rail" class="rail reticle collapsed" aria-label="Researcher metrics and map layers">
-      <div class="rail-head">
-        <span class="micro">LAYERS &amp; LAB METRICS</span>
+      <div id="rail-drag-head" class="rail-head" title="Drag to move (double-click to reset)">
+        <span class="rail-title-wrap"><span class="drag-grip" aria-hidden="true">⋮⋮</span><span class="micro">LAYERS &amp; LAB METRICS</span></span>
         <div class="rail-head-btns">
+          <button id="rail-minimize" class="icon-btn" type="button" title="Collapse layers body" aria-expanded="true">−</button>
           <button id="rail-expand" class="icon-btn" type="button" title="Expand layers panel width" aria-pressed="false">⤢</button>
           <button id="toggle-rail" class="icon-btn" type="button" title="Close layers rail" aria-expanded="false">✕</button>
         </div>
