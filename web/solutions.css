@@ -107,6 +107,42 @@ a:hover{text-decoration:underline}
 .dot.amber{background:var(--marigold)}
 .dot.teal{background:var(--teal)}
 
+/* Audience Signpost (Technical Track note) */
+.ed-audience-note{
+  margin-top:16px;padding:13px 16px;border-radius:14px;
+  background:var(--surface-soft);border:1px solid var(--border);
+  border-left:3px solid var(--teal);
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+}
+.ed-audience-tag{
+  display:block;font:600 10.5px/1.2 var(--mono);letter-spacing:.07em;
+  text-transform:uppercase;color:var(--teal);margin-bottom:4px;
+}
+.ed-audience-note p{margin:0;font-size:13px;line-height:1.48;color:var(--ink-2)}
+.ed-audience-note strong{color:var(--ink);font-weight:600}
+.ed-audience-jump{
+  flex:none;cursor:pointer;white-space:nowrap;
+  padding:7px 13px;border-radius:999px;
+  border:1px solid var(--marigold-border);background:var(--marigold-soft);
+  color:var(--marigold);font:600 12.5px/1.2 var(--sans);
+  transition:border-color .14s,background .14s;
+}
+.ed-audience-jump:hover{border-color:var(--marigold);background:#fae6d4}
+
+/* Subtle Dotted Acronym Tooltips */
+.ed-term{
+  text-decoration:underline dotted var(--teal);text-underline-offset:3px;
+  text-decoration-thickness:1.5px;cursor:help;border-radius:3px;
+}
+.ed-term:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.ed-tooltip{
+  position:fixed;z-index:100;max-width:260px;padding:8px 11px;border-radius:10px;
+  background:var(--ink);color:#f7f5f0;font:400 12.5px/1.42 var(--sans);
+  box-shadow:0 8px 24px rgba(23,33,38,0.22);pointer-events:none;
+  opacity:0;transform:translateY(3px);transition:opacity .12s ease,transform .12s ease;
+}
+.ed-tooltip.show{opacity:1;transform:none}
+
 /* Visual Solution Card Grid */
 .ed-sec-label{
   font:600 11px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;
@@ -294,6 +330,7 @@ a:hover{text-decoration:underline}
 @media (max-width:740px){
   .ed-grid,.ed-form-grid{grid-template-columns:1fr}
   .ed-loop-steps{grid-template-columns:repeat(2,1fr)}
+  .ed-audience-note{flex-direction:column;align-items:flex-start}
   .ed-nav-inner{justify-content:space-between}
   .ed-pill-switch{order:3;width:100%;justify-content:center}
   .ed-pill-switch button{flex:1;text-align:center}

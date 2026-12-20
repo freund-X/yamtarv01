@@ -142,6 +142,100 @@
     works: { label: "Why it works", cls: "works" },
   };
 
+  const TERM_TIPS = {
+    BOD: "Biochemical Oxygen Demand — measures organic sewage load; higher means less oxygen in the river.",
+    TSS: "Total Suspended Solids — visible solid particles carried in wastewater.",
+    STP: "Sewage Treatment Plant — cleans household wastewater before it enters drains or the river.",
+    "e-flow": "Environmental flow — minimum fresh river water needed to sustain dilution and aquatic life.",
+    OLMS: "Online Monitoring System — DPCC's automated river and drain water-quality probes.",
+    OCEMS: "Online Continuous Effluent Monitoring System — automated outlet sensors at treatment plants.",
+    RTWQMS: "Real-Time Water Quality Monitoring System — CPCB's public network of live river sensors.",
+    FC: "Faecal Coliform — indicator bacteria measuring untreated sewage contamination.",
+  };
+  const TERM_RE = /\b(RTWQMS|OCEMS|OLMS|e-flow|BOD|TSS|STP|FC)\b/g;
+
+  function appendWithTerms(el, text) {
+    const str = String(text || "");
+    let last = 0;
+    TERM_RE.lastIndex = 0;
+    let m;
+    while ((m = TERM_RE.exec(str)) !== null) {
+      if (m.index > last) el.appendChild(document.createTextNode(str.slice(last, m.index)));
+      const term = m[0];
+      const tip = TERM_TIPS[term];
+      if (tip) {
+        const ab = document.createElement("abbr");
+        ab.className = "ed-term";
+        ab.tabIndex = 0;
+        ab.dataset.tip = tip;
+        ab.textContent = term;
+        el.appendChild(ab);
+      } else {
+        el.appendChild(document.createTextNode(term));
+      }
+      last = m.index + term.length;
+    }
+    if (last < str.length) el.appendChild(document.createTextNode(str.slice(last)));
+  }
+
+  function initTooltips() {
+    const tipEl = document.createElement("div");
+    tipEl.className = "ed-tooltip";
+    tipEl.setAttribute("role", "tooltip");
+    document.body.appendChild(tipEl);
+    let activeTarget = null;
+
+    function hide() {
+      activeTarget = null;
+      tipEl.classList.remove("show");
+    }
+
+    function show(target) {
+      const text = target && target.dataset && target.dataset.tip;
+      if (!text) return;
+      activeTarget = target;
+      tipEl.textContent = text;
+      tipEl.classList.add("show");
+      const r = target.getBoundingClientRect();
+      const tw = tipEl.offsetWidth;
+      const th = tipEl.offsetHeight;
+      const pad = 12;
+      let left = r.left + r.width / 2 - tw / 2;
+      left = Math.max(pad, Math.min(window.innerWidth - tw - pad, left));
+      let top = r.top - th - 9;
+      if (top < pad) top = r.bottom + 9;
+      tipEl.style.left = Math.round(left) + "px";
+      tipEl.style.top = Math.round(top) + "px";
+    }
+
+    document.addEventListener("mouseover", (e) => {
+      const t = e.target && e.target.closest ? e.target.closest(".ed-term[data-tip]") : null;
+      if (t) show(t);
+    });
+    document.addEventListener("mouseout", (e) => {
+      if (!activeTarget) return;
+      const t = e.target && e.target.closest ? e.target.closest(".ed-term[data-tip]") : null;
+      if (t && t === activeTarget) hide();
+    });
+    document.addEventListener("focusin", (e) => {
+      const t = e.target && e.target.closest ? e.target.closest(".ed-term[data-tip]") : null;
+      if (t) show(t);
+    });
+    document.addEventListener("focusout", () => hide());
+    document.addEventListener("click", (e) => {
+      const t = e.target && e.target.closest ? e.target.closest(".ed-term[data-tip]") : null;
+      if (t) {
+        e.stopPropagation();
+        if (activeTarget === t) hide();
+        else show(t);
+      } else if (activeTarget) {
+        hide();
+      }
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+    window.addEventListener("scroll", hide, { passive: true });
+  }
+
   const $ = (s) => document.querySelector(s);
   const st = {
     track: "sewage",
@@ -249,7 +343,8 @@
       const sm = document.createElement("small");
       sm.textContent = lbl;
       const fp = document.createElement("p");
-      fp.textContent = txt;
+      if (track === "sewage") appendWithTerms(fp, txt);
+      else fp.textContent = txt;
       box.append(sm, fp);
       cols.appendChild(box);
     });
@@ -463,8 +558,15 @@
   }
 
   function wire() {
+    initTooltips();
     document.querySelectorAll(".ed-pill-switch button").forEach((b) => {
       b.addEventListener("click", () => setTrack(b.dataset.track, true));
+    });
+    document.querySelectorAll("[data-jump-track]").forEach((b) => {
+      b.addEventListener("click", () => {
+        setTrack(b.dataset.jumpTrack, true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
     });
     document.querySelectorAll(".ed-kind-row button").forEach((b) => {
       b.addEventListener("click", () => {
