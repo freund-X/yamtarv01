@@ -1,6 +1,6 @@
 # Yamuna Atlas
 
-An open, evidence-first map of what public data says about the Yamuna: monitoring stations, drains, sewage treatment plants, industrial clusters, flood flow, live CPCB basin sensors, and open satellite imagery. Every reading links to its dated public source and shows its verification tier.
+An open, evidence-first map of what public data says about the Yamuna: monitoring stations, drains, sewage treatment plants, industrial clusters, flood flow, dated CPCB basin sensor snapshots, and open satellite imagery. Every reading links to its dated public source and shows its verification tier.
 
 **Honest freshness:** Monthly Delhi-stretch lab readings are **not live** (newest verified reading: **September 2026**, from signed DPCC laboratory reports). Through the Second Sweep (`docs/SECOND_SWEEP.md`), **7 Yamuna-basin CPCB RTWQMS continuous sensors** (including `HR56 Mohana, Sonipat` 19 km upstream of Delhi and `UT57 River Hindon`) are connected via CPCB's public hourly JSON feed; Delhi-stretch online stations (`DPCC OLMS`, `DJB OCEMS STPs`) remain unconnected/login-gated and are never simulated.
 
@@ -17,7 +17,7 @@ cd web && python -m http.server 8000   # open http://localhost:8000
 ```bash
 cd pipeline && pip install -e ".[dev,ocr,sat]"
 yamuna all          # fetch, parse, build
-yamuna auto         # fetch live hourly readings from CPCB RTWQMS (7 Yamuna-basin stations)
+yamuna auto         # save an hourly snapshot from CPCB RTWQMS (7 Yamuna-basin stations)
 yamuna review       # list remaining unverified rows
 yamuna discover     # probe placeholder portals for automatic-monitoring feeds
 yamuna gibs         # verify NASA GIBS layer ids against live WMTS capabilities
@@ -29,12 +29,42 @@ pytest
 
 ## What is verified & included
 
-- **43 unit tests passing** across CPCB NWMP, DPCC scanned reports, Delhi IFC flood bulletins, merge/deduplication/provenance logic, NASA GIBS WMTS XML parsing, Sentinel-2 STAC mapping, 10 m Sentinel-2 hotspot chip cropping/cloud masking, Esri Wayback release discovery/metadata parsing, offline optical SWIR froth diagnostics, curated STP/seed/DPCC completeness checks, and the live CPCB RTWQMS adapter.
+- **44 Python tests** across CPCB NWMP, DPCC scanned reports, Delhi IFC flood bulletins, merge/deduplication/provenance logic, NASA GIBS WMTS XML parsing, Sentinel-2 STAC mapping, 10 m Sentinel-2 hotspot chip cropping/cloud masking, Esri Wayback release discovery/metadata parsing, offline optical SWIR froth diagnostics, curated STP/seed/DPCC completeness checks, and the live CPCB RTWQMS adapter.
 - **91 verified Delhi-stretch readings** (all 23 Jan–Jun 2025 Lok Sabha / CPCB NWMP rows double-verified `two-reads` + all 9 published 2026 monthly signed DPCC lab reports, **Jan–Sep 2026**, visually verified including BOD, DO, pH, COD, Faecal Coliform, Ammonical Nitrogen, and Phosphate).
-- **Gaps Lens (`data/curated/gaps.json`)**: Sep 2026 DPCC wastewater audit of **22 Yamuna drains** (15 failing BOD norms) and **21 verified STP compliance sheets** (flagships + all non-compliant/rehab units).
+- **Gaps Lens (`data/curated/gaps.json`)**: Sep 2026 DPCC wastewater audit of **22 Yamuna drains** (15 failing BOD norms) and **21 selected treatment units** (19 sampled, 7 of those non-compliant, 2 under rehabilitation).
 - **14 consecutive August 2025 Delhi IFC flood bulletins** (`2025-08-13` to `2025-08-26`, capturing the Old Railway Bridge peak above the 205.33 m danger mark).
-- **84 live CPCB RTWQMS sensor readings** across 7 Yamuna-basin stations (`HR56`, `UT57`, `UT60`, `UT63`, `UT68`, `UT69`, `UT70`).
+- **84 CPCB RTWQMS parameter observations in a saved snapshot** across 7 Yamuna-basin stations (`HR56`, `UT57`, `UT60`, `UT63`, `UT68`, `UT69`, `UT70`).
 - **Real OpenStreetMap geometry** (ODbL) for the Yamuna centerline (Hathnikund → Asgarpur), Najafgarh & Barapulla drains, Agra Canal, and **11 Delhi STP complexes** (5 flagships + 6 smaller STPs mapped from OSM), paired with OpenFreeMap Dark vector tiles, Esri World Imagery + 10 dated Esri Wayback sub-meter historical snapshots (2011–2025, streamed directly with attribution), EOX Sentinel-2 Cloudless 2024 (10 m), cropped 10 m Sentinel-2 L2A hotspot chips, verified Wikimedia Commons CC ground photos + dated link-out evidence timeline (`data/curated/visual_evidence.json`), and capabilities-verified NASA GIBS layers.
+
+## Explore the river
+
+The atlas and Solutions share four destinations. **Explore** compares Palla, ISBT and Asgarpur for the selected laboratory month. Choose a reading to open the full station record. **Understand** explains how wastewater and solid waste enter the river. **Track progress** pairs separate project and sampling dates. **Get involved** opens private observations and ideas without an account.
+
+On mobile, tap the panel handle to expand or restore the map view. Swipe down to collapse it. The station list is also available on devices without WebGL. The tour starts paused for visitors who prefer reduced motion.
+
+The shared navigation and comparison labels live in `web/modules/citizen.js`. Navigation and technical evidence are in English. For the new observation category, see `docs/PRIVATE_INBOX_SETUP.md`. Older receivers may file observations as ideas, so the topic also identifies them as observations.
+
+## Tour and sharing
+
+Choose **हिन्दी** on the opening card to switch the river tour to Hindi. The seven chapters take about a minute with captions. **Listen** uses a matching browser voice when available, preferring local voices. The tour waits for each spoken chapter to finish. Changing chapters or pausing stops the voice. Resume starts that chapter’s narration again.
+
+Use **Share** in a chapter, **Share BOD result** at a station or **Share result** in a drain record. The English and Hindi cards include the sampling date or laboratory month. A BOD comparison only describes organic pollution. A missing reading or dry drain gets no passing verdict. Station links keep the laboratory month. Drain links open the latest snapshot for that location, while a saved PNG preserves the dated result.
+
+The share panel offers a 1200 × 630 PNG, link copying, WhatsApp text and the system share sheet where supported. It uses public readings and captions only. On localhost, WhatsApp and native sharing omit the local link and include a report URL where available. **Copy local link** remains useful for review on the same machine.
+
+The static viewer still runs directly from `web/`. The Pages workflow builds a separate `_site/` with Open Graph metadata and image files. For an equivalent staging build, use Node 22 with `@napi-rs/canvas@0.1.100`, Liberation Sans and Noto Sans Devanagari installed. Run `node scripts/build-previews.cjs _site https://example.org/atlas/` with an empty output directory and the actual public base URL. Only the staged site emits preview URLs. A public deployment is required to check how each messaging app renders and caches them.
+
+## Follow a drain
+
+Use **Track progress** in the main navigation or open [Barapulla on a local server](http://localhost:8000/#drain=barapulla_drain).
+All 22 drains have shareable links, a field-note form and page references to the [August 2026 DPCC progress report](https://dpcc.delhi.gov.in/sites/default/files/DPCC/generic_multiple_files/mpr_august%2C_2026_1%29.pdf#page=23).
+The report identifies owners for 17 drains. For Sen Nursing Home, Jaitpur and Shahdara, the tracker labels the [October 2025 owner](https://dpcc.delhi.gov.in/sites/default/files/DPCC/generic_multiple_files/mpr_october_2025_1%29.pdf#page=23) as historical. Ownership of Drain No. 12A and RME/RD 180 remains unconfirmed.
+
+The **Tapped + high BOD** filter compares the reported diversion status with the independent 7 September 2026 lab results. It flags flowing drains above 30 mg/L biochemical oxygen demand. Four of the 11 reported tapped met that condition. The other seven had no flow at sampling, so their compliance is unknown. A flag calls for follow-up and does not establish why a reading was high.
+
+Edit the dated project source and drain IDs in `data/curated/gaps.json`, then run `yamuna build`.
+The atlas and Solutions derive their counts from the individual records. A report page can list several units.
+Run `node --test tests/viewer.test.cjs` from the repository root with Node 22 or newer to check the viewer rules and mocked inbox receipts.
 
 ## Limits
 

@@ -1,6 +1,6 @@
 name: pages
 on:
-  push: {branches: [main], paths: ["web/**"]}
+  push: {branches: [main], paths: ["web/**", "scripts/build-previews.cjs", ".github/workflows/pages.yml"]}
   workflow_dispatch:
 permissions: {contents: read, pages: write, id-token: write}
 jobs:
@@ -9,6 +9,18 @@ jobs:
     environment: {name: github-pages}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - uses: actions/configure-pages@v5
+        id: pages
+      - name: Build English and Hindi link previews
+        env:
+          PUBLIC_BASE: ${{ steps.pages.outputs.base_url }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-core fonts-liberation
+          npm install --prefix "$RUNNER_TEMP/yamtar" --ignore-scripts --no-save @napi-rs/canvas@0.1.100
+          NODE_PATH="$RUNNER_TEMP/yamtar/node_modules" node scripts/build-previews.cjs _site "$PUBLIC_BASE"
       - uses: actions/upload-pages-artifact@v3
-        with: {path: web}
+        with: {path: _site}
       - uses: actions/deploy-pages@v4

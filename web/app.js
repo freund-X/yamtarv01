@@ -55,7 +55,8 @@
   const load = (n) => fetch("data/" + n).then((r) => { if (!r.ok) throw new Error(n + " " + r.status); return r.json(); });
   const loadOpt = (n, fallback) => load(n).catch(() => fallback);
 
-  const STD = { bod: 3, do: 5, fc: 2500, nh4n: 1.0, orbWarn: 204.5, orbDanger: 205.33 };
+  const assessment = window.YAMTAR_ASSESSMENT;
+  const STD = { ...assessment.limits, nh4n: 1.0, orbWarn: 204.5, orbDanger: 205.33 };
   const RANK = { human: 4, "two-reads": 3, "parsed-ok": 2, "single-read": 1, "needs-review": 0 };
   const VERIF = {
     human: ["CHECKED", "ok"], "two-reads": ["2-READ", "ok"],
@@ -75,7 +76,7 @@
     bod: {
       label: "BOD", unit: "MG/L", limit: 3, limitText: "≤ 3 MG/L BATHING NORM",
       cls: (v) => (v == null ? 0 : v <= 3 ? 1 : v <= 10 ? 2 : v <= 30 ? 3 : 4),
-      short: (v) => (v == null ? "–" : String(Math.round(v))),
+      short: (v) => fmt(v),
       height: (v) => (v == null ? 24 : Math.min(520, Math.max(26, v * 8.2))),
       limitHeight: 28,
       legend: [["c1", "≤ 3 · BATHING NORM"], ["c2", "3 – 10 · STRESSED"], ["c3", "10 – 30 · SEVERE"], ["c4", "> 30 · CRITICAL"], ["c0", "NO VALUE"]],
@@ -87,10 +88,10 @@
         if (v == null) return 0;
         return v >= 5 ? 1 : v >= 3 ? 2 : v >= 1 ? 3 : 4;
       },
-      short: (v, flag) => (flag === "NIL" ? "0" : flag === "BDL" ? "<.3" : v == null ? "–" : String(v)),
+      short: (v, flag) => fmt(v, flag),
       height: (v, flag) => (flag === "NIL" || flag === "BDL" ? 22 : v == null ? 20 : Math.min(440, Math.max(22, v * 46))),
       limitHeight: 5 * 46,
-      legend: [["c1", "≥ 5 · HEALTHY"], ["c2", "3 – 5 · LOW"], ["c3", "1 – 3 · HYPOXIC"], ["c4", "< 1 / NIL · ANOXIC"], ["c0", "NO VALUE"]],
+      legend: [["c1", "≥ 5 · HEALTHY"], ["c2", "3 – 5 · LOW"], ["c3", "1 – 3 · HYPOXIC"], ["c4", "< 1 / NIL · VERY LOW"], ["c0", "NO VALUE"]],
     },
     fc: {
       label: "FAECAL COLIFORM", unit: "MPN/100ML", limit: 2500, limitText: "≤ 2,500 MAX PERMISSIBLE",
@@ -129,11 +130,11 @@
     selected: null, metric: "bod", month: "latest", basemap: "esri",
     is3d: true, orbitOn: false, cleanMode: false, gapsMode: false, pollutedView: "overview",
     citizenMode: "health", seasonMonth: "2026-09", seasonHotspot: "okhla_kalindi_kunj", seasonDrape: true,
-    overlays: { live: true, drains: true, stps: true, structures: true, pillars: true, flow: true, buildings: true, blindspot: false, gapDrains: false, ritualSites: false },
+    overlays: { live: true, drains: true, stps: true, structures: true, pillars: true, flow: !window.matchMedia("(prefers-reduced-motion: reduce)").matches, buildings: true, blindspot: false, gapDrains: false, ritualSites: false },
     structFilter: "all", gapDrainFilter: "all", highlightGapId: null, openSections: new Set(),
-    drawerSize: "normal", drawerPx: 416, expandedFrameKey: null,
+    drawerSize: "normal", drawerPx: 448, expandedFrameKey: null,
     sat: { on: false, opacity: 0.85 },
-    story: { active: false, playing: false, index: 0, startedAt: 0, durationMs: 10500, raf: 0, chapters: [] },
+    story: { active: false, playing: false, index: 0, startedAt: 0, durationMs: 60000 / 7, raf: 0, chapters: [] },
     flowAnim: { raf: 0, paths: [], particles: [], lastTs: 0 },
     orbitRaf: 0, orbitLastTs: 0, timePlayTimer: 0,
   };
@@ -150,6 +151,7 @@
   const dayLabel = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   const fmt = (v, flag) => {
     if (flag === "NIL") return "NIL";
+    if (flag === "BDL" && v == null) return "BDL";
     if (v == null) return "–";
     const pre = flag === "BDL" || flag === "lt" ? "<" : flag === "gt" ? ">" : "";
     const suf = flag === "star" ? "*" : "";
@@ -178,8 +180,11 @@
         station_id: r.station_id, station_no: r.station_no, station_name: r.station_name,
         lat: r.lat, lon: r.lon, ts: r.ts, source_url: r.source_url, params: {},
       });
-      if (r.ts && (!g.ts || r.ts > g.ts)) g.ts = r.ts;
-      g.params[r.param] = { value: r.value, unit: r.unit };
+      if (r.ts && (!g.ts || r.ts > g.ts)) {
+        g.ts = r.ts;
+        g.params = {};
+      }
+      if (r.ts === g.ts) g.params[r.param] = { value: r.value, unit: r.unit };
     }
     return Object.values(map);
   }
@@ -258,7 +263,8 @@
       let color = "#38e8b0";
       if (st.gapsMode && comp[x.id]) {
         const a = comp[x.id];
-        if (a.failCnt === 0) color = "#52ffc8";
+        if (!a.passCnt && !a.failCnt) color = COLORS[0];
+        else if (a.failCnt === 0) color = "#52ffc8";
         else if (a.passCnt === 0 || a.failCap > a.passCap) color = "#ff3b3b";
         else color = "#ffb547";
       }
@@ -276,7 +282,7 @@
       if (d.lat == null || d.lon == null) continue;
       const isNoFlow = d.status === "no_flow";
       const bod = d.bod || 0;
-      const color = isNoFlow ? "#52ffc8"
+      const color = isNoFlow ? COLORS[0]
         : bod > 90 ? "#ff3b3b"
         : bod > 60 ? "#ff7a3d"
         : bod > 30 ? "#ffb547"
@@ -305,7 +311,7 @@
       type: "FeatureCollection",
       features: [{
         type: "Feature",
-        properties: { label: "DELHI 22 KM MONITORING BLIND SPOT (0 LIVE CPCB PROBES)" },
+        properties: { label: "DELHI 22 KM · MONTHLY LAB COVERAGE" },
         geometry: {
           type: "Polygon",
           coordinates: [[
@@ -460,81 +466,37 @@
   }
 
   /* ---------- plain-language citizen verdicts, freshness & hero KPIs ---------- */
-  function citizenVerdict(r) {
-    if (!r) return { badge: "No recent reading", detail: "No verified lab reading for this period.", cls: "ph" };
-    const doFlag = r.flags && r.flags.do;
-    const anoxic = doFlag === "NIL" || doFlag === "BDL" || (r.do != null && r.do < 1);
-    const bodMult = r.bod != null && r.bod > STD.bod ? (r.bod / STD.bod) : null;
-    const fcMult = r.fc != null && r.fc > STD.fc ? Math.round(r.fc / STD.fc) : null;
-    const multTxt = bodMult != null ? (bodMult >= 10 ? Math.round(bodMult) : bodMult.toFixed(1).replace(/\.0$/, "")) + "× over bathing limit" : "Within bathing limit";
-
-    if (anoxic) {
-      return {
-        badge: "Dead — 0 oxygen" + (bodMult ? " · " + multTxt : ""),
-        detail: "Fish cannot survive here" + (fcMult ? " · " + fcMult + "× over safe sewage bacteria limit" : "") + ".",
-        cls: "fail",
-      };
-    }
-    if (bodMult && bodMult > 3) {
-      return {
-        badge: "Severely polluted · " + multTxt,
-        detail: (r.do != null && r.do < STD.do ? "Low oxygen (" + fmt(r.do) + " mg/L)" : "Unfit for bathing") +
-          (fcMult ? " · " + fcMult + "× over sewage bacteria limit" : "") + ".",
-        cls: "fail",
-      };
-    }
-    if (bodMult || (r.do != null && r.do < STD.do) || fcMult) {
-      return {
-        badge: "Stressed · " + multTxt,
-        detail: (r.do != null ? "Oxygen " + fmt(r.do) + " mg/L" : "Below healthy norm") +
-          (fcMult ? " · " + fcMult + "× over bacteria limit" : "") + ".",
-        cls: "rev",
-      };
-    }
-    return {
-      badge: "Near safe bathing norm",
-      detail: "Oxygen " + fmt(r.do, doFlag) + " mg/L · Within legal BOD limit (≤ 3 mg/L).",
-      cls: "ok",
-    };
-  }
+  const citizenVerdict = assessment.verdict;
 
   function readingForMonth(id, month) {
     const usable = readingsFor(id).filter((r) => r.verification !== "needs-review");
     return usable.find((r) => r.month === month) || null;
   }
 
+  const citizen = window.YAMTAR_CITIZEN;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   function renderHeroCard() {
-    const palla = activeReading("palla");
-    const okhla = activeReading("okhla_barrage");
-    const asg = activeReading("asgarpur");
-    const junOkhla = readingForMonth("okhla_barrage", "2026-06");
-    const sepOkhla = readingForMonth("okhla_barrage", "2026-09");
-    const activeMo = st.month === "latest" ? st.meta.latest_usable_month : st.month;
-    const liveCount = liveSensorGroups().length;
+    const month = st.month === "latest" ? st.meta.latest_usable_month : st.month;
+    const label = month ? monthLabel(month) : "No verified month";
+    $("#hero-period").textContent = label;
+    const sites = [["palla", "Palla"], ["isbt", "ISBT"], ["asgarpur", "Asgarpur"]];
+    fill($("#hero-kpi"), sites.map(([id, name]) => {
+      const row = readingForMonth(id, month);
+      const value = row?.bod;
+      const result = citizen.comparison(value, STD.bod);
+      const description = result.tone ? citizen.copy.compare(name, fmt(value), STD.bod) : name + " · " + result.label;
+      return h("button", {
+        type: "button", class: "hkpi " + (result.tone || ""), title: "View " + name + " station",
+        "aria-label": description + " · " + label + " · See station details",
+        onclick: () => select(id, true),
+      }, h("small", { text: name }), h("b", { text: result.label }),
+      h("span", { text: result.tone ? fmt(value) + " mg/L" : "—" }));
+    }));
+  }
 
-    const lede = $("#hero-lede");
-    if (lede && palla && okhla) {
-      if (junOkhla && sepOkhla && asg) {
-        lede.textContent =
-          "In dry June 2026, Okhla hit 16× the legal bathing limit with 0 oxygen (fish cannot survive). Monsoon water (Sep 2026) cuts Okhla pollution ~5× — yet 15 of 22 drains still fail norms and Asgarpur downstream remains at 0 oxygen.";
-      } else {
-        const v = citizenVerdict(okhla);
-        lede.textContent =
-          "At Palla, the Yamuna enters Delhi near bathing norms. Just 600 m below Wazirabad Barrage, raw drain sewage flips the river toxic — Okhla is " +
-          v.badge.toLowerCase() + " (" + (activeMo ? monthLabel(activeMo) : "latest") + " DPCC lab).";
-      }
-    }
-    const kpi = $("#hero-kpi");
-    if (kpi) {
-      const box = (cls, lbl, val, sub) => h("div", { class: "hkpi " + cls }, h("small", { text: lbl }), h("b", { text: val }), h("span", { text: sub }));
-      const dryMult = junOkhla && junOkhla.bod ? Math.round(junOkhla.bod / STD.bod) + "× over limit" : "Toxic";
-      const sepMult = sepOkhla && sepOkhla.bod ? (sepOkhla.bod / STD.bod).toFixed(1).replace(/\.0$/, "") + "× over limit" : "Polluted";
-      fill(kpi,
-        box("good", "ENTERING DELHI (PALLA)", "Near Safe", "BOD " + (palla ? fmt(palla.bod) : "–") + " · O₂ " + (palla ? fmt(palla.do, palla.flags && palla.flags.do) : "–") + " mg/L"),
-        box("bad", "OKHLA BARRAGE", activeMo === "2026-06" ? dryMult : sepMult,
-          activeMo === "2026-06" ? "0 oxygen · Dry Jun '26" : "Dry Jun: " + dryMult + " · Asgarpur 0 O₂"),
-        box("alert", "LIVE DELHI SENSORS", "0 of " + liveCount, "No public real-time feed in Delhi"));
-    }
+  function sensorStamp(groups) {
+    const date = assessment.sensorDate(groups);
+    return date ? dayLabel(date) : "date unavailable";
   }
 
   function renderTelemetry() {
@@ -542,13 +504,9 @@
     const liveGroups = liveSensorGroups();
     const fresh = $("#fresh");
     if (fresh) {
-      if (!m) {
-        fresh.textContent = "Delhi lab data not live · No verified readings";
-      } else {
-        fresh.textContent =
-          "Delhi lab data: " + monthLabel(m) + " (monthly PDFs, not live) · " +
-          liveGroups.length + " live CPCB basin sensors (0 inside Delhi)";
-      }
+      const lab = m ? monthLabel(m) : "unavailable";
+      const sensors = liveGroups.length ? "CPCB snapshot · " + sensorStamp(liveGroups) : "CPCB snapshot unavailable";
+      fresh.textContent = "Delhi labs · " + lab + "  /  " + sensors;
     }
     const cl = $("#cnt-live"); if (cl) cl.textContent = String(liveGroups.length);
     const cs = $("#cnt-stp"); if (cs) cs.textContent = String(st.structures.structures.filter((x) => x.type === "stp").length);
@@ -560,7 +518,7 @@
       const row = (k, v, cls) => h("div", { class: "trow" }, h("span", { text: k }), h("i"), h("b", { class: cls || "", text: v }));
       fill(tstrip,
         row("LAB READINGS", (st.meta.readings || 0) + " (" + (m ? monthLabel(m).toUpperCase() : "–") + ")", "warn-t"),
-        row("CPCB LIVE", liveGroups.length + " SENSORS", "sig"),
+        row("CPCB SNAPSHOT", sensorStamp(liveGroups), "sig"),
         row("FLOOD BULLETINS", (st.meta.flow_bulletins || 0) + " DAYS", ""),
         row("S2 LOW-CLOUD", scCount + " PASSES", ""));
     }
@@ -574,7 +532,7 @@
     fill(el,
       h("b", { text: M.label + " · " + M.unit }),
       M.legend.map(([cls, txt]) => h("span", null, h("i", { class: "sw " + cls }), txt)),
-      h("span", { style: "margin-top:4px;padding-top:4px;border-top:1px solid var(--line-dim)" }, h("i", { class: "sw ln", style: "background:#00f6ff" }), "CYAN 3D RING = SAFE NORM"),
+      h("span", { style: "margin-top:4px;padding-top:4px;border-top:1px solid var(--line-dim)" }, h("i", { class: "sw ln", style: "background:#00f6ff" }), "CYAN RING = METRIC THRESHOLD"),
       h("span", null, h("i", { class: "sw ln", style: "background:#ff3b3b" }), "DELHI 22 KM CRITICAL"),
       h("span", null, h("i", { class: "sw ln", style: "background:var(--drain)" }), "TRUNK DRAINS (WEST & EAST)"),
       h("span", null, h("i", { class: "sw ln", style: "background:var(--stp)" }), "STP OUTFALL CHANNELS"),
@@ -748,14 +706,18 @@
     let left = railOpen
       ? ($("#left-rail").classList.contains("rail-expanded") ? 340 : 236)
       : (heroOpen ? Math.min(Math.round(w * 0.36), 376) : 36);
-    let right = drawerOpen ? Math.min(Math.round(w * 0.65), (st.drawerPx || 416) + 20) : 36;
+    let right = drawerOpen ? Math.min(Math.round(w * 0.65), (st.drawerPx || 448) + 20) : 36;
     const maxHoriz = Math.floor(w * 0.68);
     if (left + right > maxHoriz) {
       const scale = maxHoriz / (left + right);
       left = Math.floor(left * scale);
       right = Math.floor(right * scale);
     }
-    const bottom = st.story.active ? Math.min(210, Math.floor(hgt * 0.32)) : Math.min(72, Math.floor(hgt * 0.14));
+    const sheet = !desk && !document.body.classList.contains("drawer-closed") && !st.cleanMode;
+    const bottom = sheet ? Math.min($("#context-drawer").offsetHeight, Math.floor(hgt * 0.66))
+      : st.story.active ? Math.min(260, Math.floor(hgt * 0.38))
+      : !desk && !$("#hero-card").hidden ? Math.min($("#hero-card").offsetHeight, Math.floor(hgt * 0.55))
+      : Math.min(72, Math.floor(hgt * 0.14));
     return { top: Math.min(34, Math.floor(hgt * 0.08)), left, right, bottom };
   }
 
@@ -798,7 +760,8 @@
         canvasContextAttributes: { antialias: true },
       });
     } catch (e) {
-      box.append(h("p", { class: "warn", text: "WebGL unavailable in this browser. Context telemetry panels remain active." }));
+      $("#map-unavailable").hidden = false;
+      document.body.classList.add("list-only");
       return;
     }
     st.map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), "top-right");
@@ -999,7 +962,7 @@
       map.getCanvas().style.cursor = "pointer";
       const p = f.properties;
       const msg = p.status === "no_flow"
-        ? p.name + " (" + String(p.bank).toUpperCase() + ") · NO FLOW (TAPPED)"
+        ? p.name + " (" + String(p.bank).toUpperCase() + ") · NO FLOW AT SAMPLING"
         : p.name + " (" + String(p.bank).toUpperCase() + ") · BOD " + p.bod + " MG/L · COD " + p.cod + " · TSS " + p.tss;
       tip.textContent = msg;
       tip.style.left = Math.min(window.innerWidth - 260, e.originalEvent.clientX + 12) + "px";
@@ -1016,7 +979,9 @@
     syncOverlayVisibility();
     startFlowAnimation();
 
-    if (!handleInitialHash()) {
+    if (st.gapsMode && st.pollutedView === "sewage" && st.highlightGapId) {
+      focusGapDrain(st.highlightGapId, false);
+    } else if (!st.initialViewOpened && !handleInitialHash()) {
       fitDelhi(false);
     }
     if (st.sat.pending) applySatellite();
@@ -1040,7 +1005,9 @@
       const clsIdx = M.cls(val, flag);
       const cls = (stn.approx ? "approx " : "") + (SECONDARY_STATIONS.has(stn.id) ? "secondary " : "") + (CLOSE_ONLY_STATIONS.has(stn.id) ? "close-only " : "") + (st.selected === stn.id ? "selmk" : "");
       const ttl = stn.name + " · " + M.label + " " + (r ? fmt(val, flag) + " " + M.unit + " (" + monthLabel(r.month) + ")" : "no reading");
-      const mk = makeMarker(cls, [stn.lon, stn.lat], M.short(val, flag), stn.name, ttl, () => select(stn.id, true), COLORS[clsIdx], LEFT_LABEL_STATIONS.has(stn.id));
+      const datedName = r && st.month === "latest" && r.month < st.meta.latest_usable_month
+        ? stn.name + " · " + monthLabel(r.month) : stn.name;
+      const mk = makeMarker(cls, [stn.lon, stn.lat], M.short(val, flag), datedName, ttl, () => select(stn.id, true), COLORS[clsIdx], LEFT_LABEL_STATIONS.has(stn.id));
       st.stationMarkers[stn.id] = mk;
     }
 
@@ -1059,8 +1026,8 @@
       if (g.lat == null || g.lon == null) continue;
       const bod = g.params.bod ? g.params.bod.value : null;
       const doVal = g.params.do ? g.params.do.value : null;
-      const badge = g.station_no + (bod != null ? " · " + bod.toFixed(1) : " LIVE");
-      const ttl = "LIVE CPCB RTWQMS (" + g.station_no + "): " + g.station_name + " · BOD " + (bod ?? "–") + " mg/L, DO " + (doVal ?? "–") + " mg/L";
+      const badge = g.station_no + (bod != null ? " · " + bod.toFixed(1) : " CPCB");
+      const ttl = "CPCB snapshot · " + sensorStamp([g]) + " (" + g.station_no + "): " + g.station_name + " · BOD " + (bod ?? "–") + " mg/L, DO " + (doVal ?? "–") + " mg/L";
       const mk = makeMarker("live", [g.lon, g.lat], bod != null ? String(Math.round(bod)) : "●", badge, ttl, () => {
         openDrawer();
         setTab("sources");
@@ -1191,67 +1158,108 @@
     if (st.map) setTimeout(() => st.map.resize(), 60);
   }
 
-  /* ---------- 6-Chapter Cinematic Story Flight Engine ---------- */
+  /* ---------- 7-Chapter Cinematic Story Flight Engine ---------- */
+  const story = window.YAMTAR_STORY;
+  const cards = window.YAMTAR_CARDS;
+  let storyLang = "en", voiceEnabled = false;
+  const tourMonth = () => st.month === "latest" ? st.meta.latest_usable_month : st.month;
+  const narrator = story.narrator(() => {
+    voiceEnabled = false;
+    updatePlayback();
+    $("#voice-status").textContent = storyLang === "hi"
+      ? "इस डिवाइस पर हिन्दी आवाज़ उपलब्ध नहीं है। आप कहानी पढ़ सकते हैं।"
+      : "No English voice available here. You can still read the story.";
+  });
+  function updatePlayback() {
+    const hi = storyLang === "hi";
+    $("#story-voice").setAttribute("aria-pressed", String(voiceEnabled));
+    $("#story-voice").textContent = voiceEnabled ? (hi ? "आवाज़ बंद करें" : "Mute") : (hi ? "सुनें" : "Listen");
+    $("#story-play").textContent = st.story.finished ? (hi ? "फिर चलाएँ" : "Replay")
+      : st.story.playing ? (hi ? "रोकें" : "Pause") : (hi ? "चलाएँ" : "Play");
+  }
+  function speakChapter() {
+    if (!voiceEnabled || !st.story.playing) return;
+    const ch = st.story.chapters[st.story.index];
+    narrator.speak(ch.title + " " + ch.text, storyLang);
+  }
+  function setStoryLanguage(lang) {
+    storyLang = lang === "hi" ? "hi" : "en";
+    const hi = storyLang === "hi";
+    const language = $("#story-language");
+    language.value = $("#story-language-live").value = storyLang;
+    language.textContent = hi ? "English" : "हिन्दी";
+    language.lang = hi ? "en" : "hi";
+    language.setAttribute("aria-label", hi ? "Switch tour to English" : "हिन्दी में कहानी");
+    $("#hero-fly span").lang = $("#story-dock").lang = storyLang;
+    $("#hero-fly span").textContent = hi ? "60 सेकंड में यमुना" : "60-second river tour";
+    $("#story-share").textContent = hi ? "साझा करें" : "Share";
+    $("#story-prev").title = hi ? "पिछला अध्याय" : "Previous chapter";
+    $("#story-next").title = hi ? "अगला अध्याय" : "Next chapter";
+    $("#story-exit").title = hi ? "कहानी बंद करें" : "Exit tour";
+    for (const id of ["#story-prev", "#story-next", "#story-exit"]) $(id).setAttribute("aria-label", $(id).title);
+    $("#story-dots").setAttribute("aria-label", hi ? "कहानी के अध्याय" : "Story chapters");
+    $("#voice-status").textContent = "";
+    refreshStory();
+  }
+
+  function refreshStory() {
+    if (!st.story.active) return;
+    st.story.chapters = buildStoryChapters();
+    goStoryChapter(st.story.index, st.story.playing);
+  }
+
   function buildStoryChapters() {
-    const palla = activeReading("palla");
-    const waz = activeReading("wazirabad");
-    const isbt = activeReading("isbt");
-    const okhla = activeReading("okhla_barrage");
-    const asg = activeReading("asgarpur");
+    const hi = storyLang === "hi";
+    const storyMonth = tourMonth();
+    const oxygenReading = row => {
+      const reading = assessment.oxygen(row);
+      if (!hi) return "Oxygen " + reading;
+      return "ऑक्सीजन " + ({ "Unavailable": "उपलब्ध नहीं", "Below detection": "जाँच की सीमा से कम" }[reading] || reading);
+    };
+    const [palla, waz, isbt, okhla, asg] = ["palla", "wazirabad", "isbt", "okhla_barrage", "asgarpur"]
+      .map(id => readingForMonth(id, storyMonth));
     const liveGroups = liveSensorGroups();
     const thumb = latestSceneThumb();
     const okhlaChip = optical ? optical.bestChipForHotspot("okhla_kalindi_kunj") : null;
     const okhlaStruct = st.structures.structures.find((x) => x.id === "okhla_barrage_struct");
     const njStruct = st.structures.structures.find((x) => x.id === "najafgarh_outfall");
-    const mStr = st.meta.latest_usable_month ? monthLabel(st.meta.latest_usable_month) : "latest";
+    const mStr = cards.dateLabel(storyMonth, storyLang);
 
     return [
       {
-        kicker: "01 · THE HIMALAYAN SOURCE",
-        shortLabel: "01 SOURCE",
-        title: "1,376 km begins clean in the Himalayas.",
-        text: "From Yamunotri glacier to Hathnikund Barrage (172 km), the Yamuna carries cold mountain water — until barrages divert most flow into the Western & Eastern Yamuna canals before the plains.",
         camera: { center: [77.584, 30.314], zoom: 10.6, pitch: 65, bearing: 26 },
         terrainExag: 1.85,
         metric: "bod",
         blindspot: false,
         metrics: [
-          { text: "1,376 KM TOTAL LENGTH", cls: "sig" },
-          { text: "0–172 KM HIMALAYAN REACH", cls: "" },
+          { text: (hi ? "कुल लंबाई 1,376 किमी" : "1,376 KM TOTAL LENGTH"), cls: "sig" },
+          { text: (hi ? "हिमालयी क्षेत्र 0–172 किमी" : "0–172 KM HIMALAYAN REACH"), cls: "" },
         ],
         source: { title: "CWC / DDA Basin Profile", url: "https://cwc.gov.in/en/ybo/about_basin" },
         evidence: null,
       },
       {
-        kicker: "02 · THE CUTOFF AT WAZIRABAD",
-        shortLabel: "02 CUTOFF",
-        title: "Delhi impounds the river behind one concrete wall.",
-        text: "At Palla, the river enters Delhi near bathing norms. At Wazirabad Barrage, Delhi withdraws the fresh flow for drinking water — leaving almost no dilution water downstream.",
         camera: { center: [77.232, 28.714], zoom: 13.5, pitch: 64, bearing: 164 },
         terrainExag: 1.3,
         metric: "bod",
         blindspot: false,
         metrics: [
-          { text: "PALLA BOD " + (palla ? fmt(palla.bod) + " MG/L" : "–"), cls: "sig" },
-          { text: "WAZIRABAD BOD " + (waz ? fmt(waz.bod) + " MG/L" : "–"), cls: "warn" },
-          { text: "BATHING NORM ≤ 3 MG/L", cls: "" },
+          { text: (hi ? "पल्ला BOD " : "PALLA BOD ") + (palla ? fmt(palla.bod) + " MG/L" : "–"), cls: "sig" },
+          { text: (hi ? "वज़ीराबाद BOD " : "WAZIRABAD BOD ") + (waz ? fmt(waz.bod) + " MG/L" : "–"), cls: "warn" },
+          { text: (hi ? "स्नान का मानक ≤ 3 mg/L" : "BATHING NORM ≤ 3 MG/L"), cls: "" },
         ],
         source: { title: "CSE Agenda + DPCC " + mStr, url: "https://www.cseindia.org/content/downloadreports/12691" },
         evidence: null,
       },
       {
-        kicker: "03 · THE 600-METER POLLUTION CLIFF",
-        shortLabel: "03 CLIFF",
-        title: "One drain flips the Yamuna biologically dead.",
-        text: "Just 600 meters below Wazirabad, the Najafgarh Drain pours in. Together with Shahdara Drain, just two drains carry 84% of Delhi's pollution load — launching 3D BOD pillars far past the cyan bathing ring.",
         camera: { center: [77.234, 28.690], zoom: 13.2, pitch: 65, bearing: 150 },
         terrainExag: 1.3,
         metric: "bod",
         blindspot: false,
         metrics: [
-          { text: "ISBT BOD " + (isbt ? fmt(isbt.bod) + " MG/L" : "–"), cls: "crit" },
-          { text: "ISBT DO " + (isbt ? fmt(isbt.do, isbt.flags && isbt.flags.do) : "–"), cls: "crit" },
-          { text: "84% LOAD FROM 2 DRAINS", cls: "warn" },
+          { text: (hi ? "आईएसबीटी BOD " : "ISBT BOD ") + (isbt ? fmt(isbt.bod) + " MG/L" : "–"), cls: "crit" },
+          { text: oxygenReading(isbt), cls: "crit" },
+          { text: mStr, cls: "warn" },
         ],
         source: { title: "CSE Load Study & CPCB CEPI", url: njStruct && njStruct.facts[0] ? njStruct.facts[0].url : "https://cpcb.nic.in/" },
         evidence: {
@@ -1262,19 +1270,13 @@
         },
       },
       {
-        kicker: "04 · BRIDGES, POLYTHENE & VISARJAN",
-        shortLabel: "04 BRIDGES",
-        title: "A second pollution drops off Delhi's bridges every day.",
-        text: "Sewage is only part of the story. Commuters routinely stop mid-span on busy Yamuna bridges (Geeta Colony, ITO, Nizamuddin, DND) to toss polythene-wrapped flowers and Nirmalya — causing traffic bottlenecks and plastic buildup, while Sep–Nov PoP idols leach heavy metals (Pb, Cr, Cd, Hg) unmeasured by monthly BOD sheets.",
         camera: { center: [77.258, 28.626], zoom: 13.4, pitch: 62, bearing: 142 },
         terrainExag: 1.3,
         metric: "bod",
         blindspot: false,
         ritualSites: true,
         metrics: [
-          { text: "BANNED ON PAPER · LAX ENFORCEMENT", cls: "crit" },
-          { text: "NGT FINE ₹5K–50K (FLOUTED)", cls: "warn" },
-          { text: "7 DELHI BRIDGES & GHATS", cls: "sig" },
+          { text: (hi ? "दिल्ली के 7 पुल और घाट" : "7 DELHI BRIDGES & GHATS"), cls: "sig" },
         ],
         source: { title: "DPCC Sec 33A Directions (CPCB 2020)", url: "https://dpcc.delhi.gov.in/sites/default/files/DPCC/important-news/ganeshotsav_and_durga_pooja.pdf" },
         evidence: {
@@ -1285,18 +1287,14 @@
         },
       },
       {
-        kicker: "05 · THE FOAM MACHINE AT OKHLA",
-        shortLabel: "05 FROTH",
-        title: "Sewage + detergents drop over the barrage into toxic froth.",
-        text: "At Okhla Barrage (Kalindi Kunj), water falling over the weir agitates surfactants into recurring foam — flanked by Okhla STP's outfall on the west and the massive East-bank Shahdara Drain entering immediately below.",
         camera: { center: [77.305, 28.548], zoom: 13.7, pitch: 65, bearing: 122 },
         terrainExag: 1.3,
         metric: "bod",
         blindspot: false,
         metrics: [
-          { text: "OKHLA BOD " + (okhla ? fmt(okhla.bod) + " MG/L" : "–"), cls: "crit" },
-          { text: "DO " + (okhla ? fmt(okhla.do, okhla.flags && okhla.flags.do) : "–") + " (ANOXIC)", cls: "crit" },
-          { text: "FC " + (okhla ? METRICS.fc.short(okhla.fc) + " MPN" : "–"), cls: "warn" },
+          { text: (hi ? "ओखला BOD " : "OKHLA BOD ") + (okhla ? fmt(okhla.bod) + " MG/L" : "–"), cls: "crit" },
+          { text: oxygenReading(okhla), cls: "crit" },
+          { text: mStr, cls: "warn" },
         ],
         source: { title: "Rajya Sabha / CPCB Froth Reply", url: okhlaStruct && okhlaStruct.facts[0] ? okhlaStruct.facts[0].url : "https://theprint.in/" },
         evidence: {
@@ -1310,39 +1308,31 @@
         },
       },
       {
-        kicker: "06 · THE 22 KM MONITORING BLIND SPOT",
-        shortLabel: "06 BLIND SPOT",
-        title: "Live probes outside Delhi. Silence inside its deadliest 22 km.",
-        text: "CPCB's public RTWQMS feed streams hourly live sensors upstream (Mohana/Sonipat) and downstream — yet zero live public sensors appear inside Delhi's 22 km corridor, which relies on months-old scanned PDFs.",
         camera: { center: [77.38, 28.54], zoom: 9.0, pitch: 48, bearing: -8 },
         terrainExag: 1.4,
         metric: "bod",
         blindspot: true,
         metrics: [
-          { text: liveGroups.length + " LIVE CPCB BASIN PROBES", cls: "sig" },
-          { text: "0 LIVE IN DELHI 22 KM", cls: "crit" },
-          { text: "LAB DATA: " + mStr.toUpperCase(), cls: "warn" },
+          { text: liveGroups.length + (hi ? " CPCB सेंसर" : " CPCB BASIN PROBES"), cls: "sig" },
+          { text: (hi ? "सेंसर की तारीख · " : "Sensor date · ") + sensorStamp(liveGroups), cls: "crit" },
+          { text: (hi ? "दिल्ली की जाँच · " : "Delhi lab · ") + mStr, cls: "warn" },
         ],
         source: { title: "CPCB RTWQMS Public Feed", url: "https://rtwqmsdb1.cpcb.gov.in/" },
         evidence: null,
       },
       {
-        kicker: "07 · 560 KM DEAD ZONE & WHAT COMES NEXT",
-        shortLabel: "07 RECOVERY",
-        title: "No fresh water enters for 560 km until the Chambal.",
-        text: "Below Okhla (Asgarpur BOD " + (asg ? fmt(asg.bod) + " mg/L" : "high") + "), the river stays critically degraded for 560 km until the Chambal confluence dilutes it. Open Why It's Polluted to audit both the 22 drains/STPs and the Delhi bridge & Visarjan solutions.",
         camera: { center: [78.65, 27.45], zoom: 6.4, pitch: 42, bearing: 10 },
         terrainExag: 1.5,
         metric: "bod",
         blindspot: true,
         metrics: [
-          { text: "< 2% LENGTH · > 80% LOAD", cls: "crit" },
-          { text: "560 KM TO CHAMBAL RECOVERY", cls: "warn" },
+          { text: (hi ? "असगरपुर BOD " : "Asgarpur BOD ") + (asg?.bod != null ? fmt(asg.bod) + " mg/L" : "–") + " · " + mStr, cls: "sig" },
+          { text: (hi ? "नदी का BOD मानक ≤ " : "River BOD benchmark ≤ ") + STD.bod + " mg/L", cls: "warn" },
         ],
-        source: { title: "Inspect Both Pollution Tracks", url: null, action: () => { exitStory(); setCitizenMode("polluted", { fly: true }); } },
+        source: { title: (hi ? "देखें क्या काम हो रहा है" : "See what’s being done"), url: null, action: () => { exitStory(); showProgress(); } },
         evidence: null,
       },
-    ];
+    ].map((ch, index) => ({ ...ch, ...story.caption(index, storyLang) }));
   }
 
   function renderStoryDots() {
@@ -1360,7 +1350,12 @@
     const chs = st.story.chapters;
     if (!chs.length) return;
     idx = (idx + chs.length) % chs.length;
+    narrator.stop();
+    st.story.finished = false;
+    $("#story-progress-fill").style.width = "0%";
+    $("#story-dock").scrollTop = 0;
     st.story.index = idx;
+    st.story.elapsed = 0;
     st.story.startedAt = performance.now();
     if (typeof keepPlaying === "boolean") st.story.playing = keepPlaying;
 
@@ -1372,23 +1367,28 @@
 
     const mRoot = $("#story-metrics");
     const srcEl = ch.source ? (ch.source.action
-      ? h("button", { type: "button", class: "linkbtn story-src", text: ch.source.title + " →", onclick: ch.source.action })
-      : h("a", { class: "story-src", href: ch.source.url, target: "_blank", rel: "noopener", text: "SOURCE: " + ch.source.title + " ↗" })) : null;
+      ? h("button", { type: "button", class: "hud-btn primary story-action", text: ch.source.title + " →", onclick: ch.source.action })
+      : h("a", { class: "story-src", href: ch.source.url, target: "_blank", rel: "noopener", text: (storyLang === "hi" ? "स्रोत · " : "Source · ") + ch.source.title + " ↗" })) : null;
     fill(mRoot, ch.metrics.map((m) => h("span", { class: "smetric " + (m.cls || ""), text: m.text })), srcEl);
 
     const evBox = $("#story-evidence");
     if (ch.evidence) {
       evBox.hidden = false;
-      fill(evBox,
+      const details = h("details", { class: "story-proof" },
+        h("summary", { text: storyLang === "hi" ? "प्रमाण देखें (अंग्रेज़ी में)" : "See evidence" }),
         ch.evidence.img ? h("img", { src: ch.evidence.img, alt: ch.evidence.title, loading: "lazy" }) : null,
         h("b", { text: ch.evidence.title }),
         h("div", { text: ch.evidence.body }),
         ch.evidence.url ? h("a", { href: ch.evidence.url, target: "_blank", rel: "noopener", text: ch.evidence.linkText || "OPEN SOURCE →" }) : null);
+      details.addEventListener("toggle", () => {
+        if (details.open && st.story.playing) $("#story-play").click();
+      });
+      fill(evBox, details);
     } else {
       evBox.hidden = true;
     }
 
-    $("#story-play").textContent = st.story.playing ? "PAUSE" : "PLAY";
+    updatePlayback();
     renderStoryDots();
 
     // Sync 3D visual state for this chapter
@@ -1396,7 +1396,7 @@
     st.overlays.blindspot = !!ch.blindspot;
     st.overlays.ritualSites = !!ch.ritualSites;
     st.overlays.pillars = true;
-    st.overlays.flow = true;
+    st.overlays.flow = !reducedMotion.matches;
     if (ch.metric && st.metric !== ch.metric) {
       st.metric = ch.metric;
       document.querySelectorAll("#metric-pills button").forEach((x) => x.classList.toggle("active", x.dataset.metric === st.metric));
@@ -1409,9 +1409,11 @@
       stopOrbit();
       if (ch.camera.zoom >= 12.0 && !st.vectorLoaded) ensureVectorLayers();
       syncTerrainForViewport(ch.camera.center[1] > 29.0 ? (ch.terrainExag || 1.8) : null, ch.camera.center[1]);
-      st.map.flyTo({ ...ch.camera, padding: mapPadding(), duration: 2200, essential: true });
+      st.map.flyTo({ ...ch.camera, padding: mapPadding(), duration: reducedMotion.matches ? 0 : 2200 });
     }
-    try { history.replaceState(null, "", "#chapter=" + (idx + 1)); } catch (_) {}
+    const info = cards.describe(cards.chapter(idx, tourMonth(), st.readings), storyLang);
+    try { history.replaceState(null, "", info.hash); } catch (_) {}
+    speakChapter();
   }
 
   function tickStory(ts) {
@@ -1422,43 +1424,54 @@
     const elapsed = ts - st.story.startedAt;
     const pct = Math.min(100, (elapsed / st.story.durationMs) * 100);
     if (bar) bar.style.width = pct.toFixed(1) + "%";
-    if (elapsed >= st.story.durationMs) {
+    if (elapsed >= st.story.durationMs && !narrator.busy()) {
       if (st.story.index < st.story.chapters.length - 1) {
         goStoryChapter(st.story.index + 1, true);
       } else {
         st.story.playing = false;
-        $("#story-play").textContent = "REPLAY";
+        st.story.finished = true;
+        updatePlayback();
         if (bar) bar.style.width = "100%";
       }
     }
   }
 
   function startStory(startIndex = 0) {
+    // Some browsers populate the voice list asynchronously after the first lookup.
+    try { window.speechSynthesis?.getVoices(); } catch { /* Captions still work. */ }
     if (st.gapsMode) setGapsMode(false, false);
+    $("#left-rail").classList.add("collapsed");
+    citizen.active("health");
     const sd = $("#season-dock"); if (sd) sd.hidden = true;
     document.body.classList.remove("season-active");
     if (optical) optical.clearChipLayer();
     st.story.chapters = buildStoryChapters();
     st.story.active = true;
-    st.story.playing = true;
+    st.story.playing = !reducedMotion.matches;
+    $("#tools-popover").hidden = true;
+    $("#btn-tools").setAttribute("aria-expanded", "false");
     closeDrawer();
     document.body.classList.add("story-active");
     $("#story-dock").hidden = false;
     $("#btn-story").classList.add("active");
     $("#btn-story").textContent = "■ Exit Tour";
-    goStoryChapter(startIndex, true);
+    goStoryChapter(startIndex, st.story.playing);
+    $("#story-play").focus({ preventScroll: true });
     if (st.story.raf) cancelAnimationFrame(st.story.raf);
     st.story.raf = requestAnimationFrame(tickStory);
   }
 
   function exitStory() {
+    narrator.stop();
+    voiceEnabled = false;
+    $("#voice-status").textContent = "";
     st.story.active = false;
     st.story.playing = false;
     if (st.story.raf) { cancelAnimationFrame(st.story.raf); st.story.raf = 0; }
     document.body.classList.remove("story-active");
     $("#story-dock").hidden = true;
     $("#btn-story").classList.remove("active");
-    $("#btn-story").textContent = "▶ 60s Tour";
+    $("#btn-story").textContent = "Watch the river story";
     st.overlays.blindspot = false;
     st.overlays.ritualSites = false;
     syncOverlayVisibility();
@@ -1466,21 +1479,41 @@
     try { if (location.hash.startsWith("#chapter=")) history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
   }
 
+  function setSheetFull(full) {
+    $("#context-drawer").classList.toggle("drawer-mobile-full", full);
+    const label = full ? "Show map above data" : "Expand data panel";
+    $("#sheet-grip").setAttribute("aria-expanded", String(full));
+    $("#sheet-grip").setAttribute("aria-label", label);
+    $("#drawer-expand").setAttribute("aria-label", label);
+    $("#drawer-expand").textContent = full ? "⤡" : "⤢";
+    $("#drawer-expand").classList.toggle("active", full);
+  }
+
   function openDrawer() {
+    if (st.story.active) exitStory();
+    document.body.classList.remove("season-active");
+    $("#season-dock").hidden = true;
     if (st.cleanMode) setCleanMode(false);
     $("#hero-card").hidden = true;
     $("#context-drawer").classList.remove("collapsed");
     document.body.classList.remove("drawer-closed");
     const btn = $("#toggle-drawer");
-    if (btn) { btn.setAttribute("aria-expanded", "true"); btn.textContent = "Close Data"; }
-    if (window.innerWidth < 960) $("#context-drawer").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (btn) { btn.setAttribute("aria-expanded", "true"); btn.setAttribute("aria-label", "Close data panel"); }
+    if (window.innerWidth < 960) {
+      $("#left-rail").classList.add("collapsed");
+      $("#toggle-rail").setAttribute("aria-expanded", "false");
+    }
+    if (window.innerWidth < 960 && document.body.classList.contains("list-only")) setSheetFull(true);
   }
   function closeDrawer() {
     closeExpandedFrame();
     $("#context-drawer").classList.add("collapsed");
+    if (window.innerWidth < 960) setSheetFull(false);
+    if (location.hash.startsWith("#drain=")) clearViewHash();
+    citizen.active("health");
     document.body.classList.add("drawer-closed");
     const btn = $("#toggle-drawer");
-    if (btn) { btn.setAttribute("aria-expanded", "false"); btn.textContent = "Full Data"; }
+    if (btn) { btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-label", "Data and sources"); }
     if (st.syncFloatingLayout) st.syncFloatingLayout();
   }
 
@@ -1492,10 +1525,10 @@
       const r = activeReading(id);
       const v = r ? r[st.metric] : null;
       const fl = r && r.flags ? r.flags[st.metric] : null;
-      const numVal = fl === "NIL" ? 0 : (v == null ? null : v);
+      const numVal = fl === "NIL" || fl === "BDL" ? null : v;
       return { id, name: stn ? stn.name.replace(" Bridge", "").replace(" Barrage", "") : id, v, fl, numVal };
     });
-    if (!pts.some((p) => p.numVal != null)) return h("p", { class: "note", text: "No " + M.label + " data for this period." });
+    if (!pts.some((p) => p.numVal != null || p.fl)) return h("p", { class: "note", text: "No " + M.label + " data for this period." });
 
     const W = 540, H = 156, X0 = 34, X1 = W - 40, Y0 = 22, Y1 = 122;
     const isLog = st.metric === "fc";
@@ -1524,7 +1557,7 @@
     let d = "";
     pts.forEach((p, i) => {
       if (p.numVal == null) return;
-      d += (d ? " L" : "M") + sx(i).toFixed(1) + " " + sy(p.numVal).toFixed(1);
+      d += (pts[i - 1]?.numVal != null ? " L" : "M") + sx(i).toFixed(1) + " " + sy(p.numVal).toFixed(1);
     });
     if (d) svg.append(s("path", { d, fill: "none", stroke: "rgba(255,255,255,0.55)", "stroke-width": 1.8 }));
 
@@ -1532,6 +1565,7 @@
       const cx = sx(i);
       svg.append(s("text", { x: cx, y: H - 12, "text-anchor": "middle", class: st.selected === p.id ? "strong" : "", style: "font-size:8.5px" }, p.name.toUpperCase()));
       if (p.numVal == null) {
+        if (p.fl) svg.append(s("text", { x: cx, y: Y1 - 10, "text-anchor": "middle", style: "fill:#ff8787;font-size:10px" }, fmt(p.v, p.fl)));
         svg.append(s("rect", { x: cx - 2.5, y: Y1 - 5, width: 5, height: 5, fill: "#38464c" }));
         return;
       }
@@ -1553,7 +1587,9 @@
     const M = METRICS[st.metric];
     fill(root,
       h("h2", { text: "Monitoring Stations" }),
-      h("p", { class: "lede", text: "Active metric: " + M.label + " (" + M.unit + "). Click any station or 3D pillar to inspect lab records and source PDFs." }),
+      h("p", { class: "lede", text: M.label + " (" + M.unit + "). " +
+        (st.metric === "do" ? "Higher pillars mean more oxygen." : "Higher pillars mean more pollution on this measure.") +
+        " Select a station for test results and sources." }),
       cliffChart(),
       h("div", { class: "cards" }, st.stations.map((stn) => {
         const r = activeReading(stn.id);
@@ -1570,7 +1606,7 @@
           h("span", { class: "big", style: "color:" + COLORS[M.cls(val, fl)], text: r ? M.short(val, fl) : "–" },
             h("span", { class: "unit", text: " " + M.unit }))),
         h("div", { class: "verdict-line " + cv.cls, text: cv.badge }),
-        h("div", { class: "note mono", style: "margin-top:2px", text: r ? monthLabel(r.month).toUpperCase() : "NO DATA" }),
+        h("div", { class: "note mono", style: "margin-top:2px", text: r ? (st.month === "latest" && r.month < st.meta.latest_usable_month ? "Older sample · " : "") + monthLabel(r.month) : "No sample" }),
         h("div", { class: "minirow" },
           ver ? h("span", { class: "tag " + ver[1], text: ver[0] }) : null,
           r && (r.do != null || (r.flags && r.flags.do)) ? h("span", { class: "tag", text: "O₂ " + fmt(r.do, r.flags && r.flags.do) }) : null,
@@ -1603,7 +1639,11 @@
     }
     if (stn) renderDetail(stn);
     const d = $("#detail");
-    if (d) d.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (d) {
+      d.tabIndex = -1;
+      d.focus({ preventScroll: true });
+      d.scrollIntoView({ behavior: reducedMotion.matches ? "instant" : "smooth", block: "start" });
+    }
   }
 
   function downloadCsv(stn, rs) {
@@ -1631,7 +1671,7 @@
     const best = {};
     for (const r of rs) if (r.verification !== "needs-review" && (!best[r.month] || (RANK[r.verification] || 0) > (RANK[best[r.month].verification] || 0))) best[r.month] = r;
     const months = Object.keys(best).sort();
-    const vals = months.map((m) => (best[m].flags && best[m].flags[st.metric] === "NIL" ? 0 : best[m][st.metric]));
+    const vals = months.map(m => best[m][st.metric]);
     const maxV = Math.max(M.limit * 1.5, ...vals.map((v) => v || 0));
 
     const bars = months.length ? h("div", { class: "chartbox" },
@@ -1641,7 +1681,7 @@
       h("div", { class: "bars", role: "img", "aria-label": M.label + " history for " + stn.name },
         months.map((m) => {
           const r = best[m], v = r[st.metric], fl = r.flags && r.flags[st.metric];
-          const nv = fl === "NIL" ? 0 : v;
+          const nv = fl === "NIL" || fl === "BDL" ? null : v;
           return h("div", {
             class: "b",
             title: monthLabel(m) + ": " + fmt(v, fl) + " " + M.unit,
@@ -1671,6 +1711,7 @@
 
     const latestR = activeReading(stn.id);
     const cv = citizenVerdict(latestR);
+    const result = cards.station(stn, latestR);
     const evBlock = evidence ? evidence.renderForStation(stn.id) : null;
     fill(root,
       h("div", { class: "detailhead" },
@@ -1681,6 +1722,8 @@
         latestR && latestR.source_url
           ? h("a", { href: latestR.source_url, target: "_blank", rel: "noopener", text: "Verify in Govt PDF ↗" })
           : null),
+      result ? h("button", { class: "hud-btn share-station", type: "button", text: "Share BOD result",
+        "aria-haspopup": "dialog", onclick: () => window.YAMTAR_SHARE.open(result) }) : null,
       h("p", { class: "lede", text: stn.role + "." }),
       ritual ? ritual.renderStationCallout(stn.id) : null,
       bars,
@@ -1794,7 +1837,7 @@
 
     return h("div", { class: "chartbox" },
       h("div", { class: "chhead" },
-        h("b", { text: "IFC FLOOD HYDROGRAPH // ORB GAUGE (" + pts.length + "D)" }),
+        h("b", { text: "Old Railway Bridge water level · " + dayLabel(pts[0].date) + " – " + dayLabel(pts[pts.length - 1].date) }),
         h("span", { class: "note mono", text: "PEAK " + peak.orb_gauge_m + "M · " + dayLabel(peak.date).toUpperCase() })),
       svg,
       h("details", { style: "margin-top:6px" },
@@ -1941,8 +1984,8 @@
       "Optical validation: offline Sentinel-2 L2A tests (Jun/Sep/Dec 2026) confirmed ~88–100% of naive bright-white froth hits are SWIR-bright bridges/shoals while narrow foam bands blur inside 10 m pixels; automated froth/hyacinth alerts therefore remain withheld.");
 
     fill(root,
-      h("h2", { text: "Satellite & Ground Proof" }),
-      h("p", { class: "lede", text: "Inspect 10 m Sentinel-2 passes over Delhi's hotspots below, or expand historical sub-meter Wayback imagery, ground photos, and NASA GIBS tools." }),
+      h("h2", { text: "Satellite & Ground Evidence" }),
+      h("p", { class: "lede", text: "Compare satellite images with dated ground photos. At 10 metres per pixel, Sentinel-2 cannot reliably distinguish foam from bright bridges or sandbanks." }),
       chipInspector,
       waybackPanel ? progSection(
         "sat-wayback",
@@ -2005,13 +2048,16 @@
     syncOverlayVisibility();
   }
 
+  function clearViewHash() {
+    if (/^#(drain|view|station|structure)=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+  }
+
   function focusGapDrain(id, openTab = true) {
     const d = ((st.gaps && st.gaps.drains) || []).find((x) => x.id === id);
     if (!d) return;
+    if (!st.gapsMode || st.citizenMode !== "polluted") setCitizenMode("polluted", { fly: false });
     st.highlightGapId = id;
     st.pollutedView = "sewage";
-    st.openSections.add("gaps-drains");
-    if (!st.gapsMode) setGapsMode(true, false);
     st.overlays.gapDrains = true;
     st.overlays.ritualSites = false;
     syncOverlayVisibility();
@@ -2019,10 +2065,12 @@
       openDrawer();
       renderGaps();
       setTab("gaps");
-      const el = document.getElementById("gd-" + id);
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      const picker = $(".progress-card select");
+      const hash = "#drain=" + encodeURIComponent(id) + (storyLang === "hi" ? "&lang=hi" : "");
+      if (location.hash !== hash) history.replaceState(null, "", hash);
+      if (picker) picker.focus({ preventScroll: true });
     }
-    if (st.map && d.lat != null) {
+    if (st.mapLoaded && d.lat != null) {
       stopOrbit();
       if (!st.vectorLoaded) ensureVectorLayers();
       st.map.flyTo({ center: [d.lon, d.lat], zoom: 13.5, pitch: st.is3d ? 58 : 0, padding: mapPadding(), duration: 900 });
@@ -2038,6 +2086,7 @@
     rebuildMarkers();
     renderStations();
     renderHeroCard();
+    refreshStory();
   }
 
   function applySeasonComparison(month, hotspotId, { fly = true } = {}) {
@@ -2058,7 +2107,7 @@
 
     const drapeBtn = $("#season-drape-toggle");
     if (drapeBtn) {
-      drapeBtn.textContent = st.seasonDrape ? "10 m Satellite Drape: ON" : "10 m Satellite Drape: OFF";
+      drapeBtn.textContent = st.seasonDrape ? "Satellite image on" : "Satellite image off";
       drapeBtn.setAttribute("aria-pressed", String(st.seasonDrape));
     }
 
@@ -2077,29 +2126,20 @@
     const waz = readingForMonth("wazirabad", st.seasonMonth);
     const verdictEl = $("#season-verdict");
     if (verdictEl) {
-      let headline = "";
-      let sub = "";
-      let cls = isDry ? "fail" : "rev";
-      if (st.seasonHotspot === "okhla_kalindi_kunj") {
-        if (isDry) {
-          headline = "Dry June: 16× over bathing limit · 0 oxygen — fish cannot survive.";
-          sub = "Low river flow leaves dark, stagnant sewage pooling above Okhla Barrage (BOD " + fmt(ok && ok.bod) + " mg/L, DO NIL) and churning into white foam below the spillway.";
-        } else {
-          headline = "Monsoon Sep: Okhla ~5× cleaner — yet Asgarpur downstream is still dead (0 O₂).";
-          sub = "Fresh monsoon water cuts Okhla BOD from 48 → " + fmt(ok && ok.bod) + " mg/L (DO " + fmt(ok && ok.do) + "), proving flow works. Immediately downstream of Shahdara Drain, Asgarpur crashes back to 0 oxygen.";
-        }
-      } else {
-        if (isDry) {
-          headline = "Dry June: 600 m below Wazirabad, Najafgarh Drain flips the river dead (0 O₂).";
-          sub = "Wazirabad enters at BOD " + fmt(waz && waz.bod) + " mg/L (DO " + fmt(waz && waz.do) + "). Just downstream at ISBT, BOD jumps 9× to " + fmt(isbt && isbt.bod) + " mg/L with 0 oxygen.";
-        } else {
-          headline = "Monsoon Sep: Higher flow softens the cliff, yet ISBT stays 10× over the bathing limit.";
-          sub = "Wazirabad enters near safe (BOD " + fmt(waz && waz.bod) + ", DO " + fmt(waz && waz.do) + "). Even in peak monsoon, Najafgarh Drain pushes ISBT to BOD " + fmt(isbt && isbt.bod) + " mg/L (DO " + fmt(isbt && isbt.do) + ").";
-        }
-      }
+      const atOkhla = st.seasonHotspot === "okhla_kalindi_kunj";
+      const sample = atOkhla ? ok : isbt;
+      const name = atOkhla ? "Okhla Barrage" : "ISBT Bridge";
+      const adjacent = atOkhla ? asg : waz;
+      const reading = citizen.comparison(sample?.bod, STD.bod);
+      const headline = name + " · " + monthLabel(st.seasonMonth) + " · " +
+        (reading.tone ? "BOD " + fmt(sample.bod) + " mg/L (" + reading.label + ")" : reading.label);
+      const sub = "Dissolved oxygen at " + name + " was reported as " + assessment.oxygen(sample) +
+        ". At " + (atOkhla ? "Asgarpur" : "Wazirabad") + " it was " + assessment.oxygen(adjacent) +
+        ". Two samples alone cannot isolate the effect of river flow.";
+      const cls = citizenVerdict(sample).cls;
       const festNote = !isDry && st.seasonHotspot === "okhla_kalindi_kunj"
         ? h("div", { class: "sd-fest" },
-            "Sep–Nov Festival Collision: Ganesh Chaturthi, Durga Puja & Chhath arrive just as monsoon flow recedes — compounding ghat sewage contact with polythene & PoP paint load. ",
+            "During festival season, what happens to flowers, idols and wrapping at the river? ",
             h("button", { type: "button", class: "linkbtn", text: "Visarjan & Bridges →", onclick: () => ritual && ritual.openRitualView("kalindi_kunj_bridge") }))
         : null;
       fill(verdictEl,
@@ -2149,23 +2189,23 @@
         : "10 m Sentinel-2 L2A";
     }
     const pdfLink = $("#season-pdf-link");
-    const refRow = ok || isbt;
+    const refRow = st.seasonHotspot === "okhla_kalindi_kunj" ? ok : isbt;
+    if (pdfLink) pdfLink.hidden = !refRow?.source_url;
     if (pdfLink && refRow && refRow.source_url) {
       pdfLink.href = refRow.source_url;
     }
   }
 
   function setCitizenMode(mode, { fly = true } = {}) {
+    clearViewHash();
     st.citizenMode = mode;
     if (st.story.active) exitStory();
     const pop = $("#tools-popover");
     if (pop) { pop.hidden = true; const bt = $("#btn-tools"); if (bt) bt.setAttribute("aria-expanded", "false"); }
 
-    document.querySelectorAll(".mode-switch button").forEach((b) => {
-      const on = b.dataset.mode === mode;
-      b.classList.toggle("active", on);
-      b.setAttribute("aria-selected", String(on));
-    });
+    citizen.active(mode === "season" ? "health" : mode);
+    $("#toggle-rail").setAttribute("aria-expanded", "false");
+    $("#left-rail").classList.add("collapsed");
     document.body.classList.toggle("season-active", mode === "season");
 
     const seasonDock = $("#season-dock");
@@ -2173,6 +2213,14 @@
       if (seasonDock) seasonDock.hidden = true;
       if (optical) optical.clearChipLayer();
       setGapsMode(false, false);
+      closeDrawer();
+      const hero = $("#hero-card");
+      hero.hidden = false;
+      hero.classList.remove("is-minimized");
+      hero.scrollTop = 0;
+      $("#hero-collapse").setAttribute("aria-expanded", "true");
+      $("#hero-collapse").textContent = "−";
+      $("#hero-collapse").title = "Collapse 22 km overview";
       setActiveMonth("latest");
       if (fly) fitDelhi(true);
     } else if (mode === "polluted") {
@@ -2180,7 +2228,7 @@
       if (seasonDock) seasonDock.hidden = true;
       if (optical) optical.clearChipLayer();
       st.pollutedView = "overview";
-      setActiveMonth("2026-09");
+      setActiveMonth(st.gaps?.report_month || "latest");
       setGapsMode(true, true);
       renderGaps();
       if (fly) fitDelhi(true);
@@ -2201,27 +2249,34 @@
       return;
     }
     const G = st.gaps;
-    const S = G.summary || {};
+    const S = assessment.audit(G);
+    const period = monthLabel(G.report_month);
+    const progressRows = window.YAMTAR_PROGRESS.records(G);
+    const tracker = st.pollutedView === "sewage" && window.YAMTAR_PROGRESS.render({
+      h, gaps: G, rows: progressRows, selected: st.highlightGapId, focus: focusGapDrain, monthLabel, dayLabel,
+    });
     const liveCount = liveSensorGroups().length;
 
     const score = h("div", { class: "gap-score" },
       h("div", { class: "gstat bad" },
-        h("small", { text: "22 DPCC DRAINS" }),
-        h("b", { text: (S.drains_exceeding_bod ?? "–") + " / " + (S.drains_total ?? 22) }),
+        h("small", { text: S.drains_total + " DPCC DRAINS" }),
+        h("b", { text: (S.drains_exceeding_bod ?? "–") + " / " + S.drains_total }),
         h("span", { text: "EXCEED 30 MG/L BOD · " + (S.drains_no_flow ?? 0) + " NO FLOW" })),
       h("div", { class: "gstat warn" },
-        h("small", { text: "30 DPCC STP SHEETS" }),
-        h("b", { text: (S.stp_sheets_non_compliant ?? "–") + " / " + (S.stp_sheets_total ?? 30) }),
-        h("span", { text: "NON-COMPLIANT · " + (S.stp_sheets_rehab ?? 0) + " REHAB" })),
+        h("small", { text: S.units + " CURATED STP UNITS" }),
+        h("b", { text: S.failed + " / " + S.sampled }),
+        h("span", { text: "FAILED AMONG SAMPLED · " + S.rehab + " IN REHAB" })),
       h("div", { class: "gstat sig" },
-        h("small", { text: "22 KM BLIND SPOT" }),
-        h("b", { text: "0 / " + liveCount }),
-        h("span", { text: "LIVE CPCB SENSORS IN DELHI" })));
+        h("small", { text: "BASIN SNAPSHOT" }),
+        h("b", { text: liveCount + " sensors" }),
+        h("span", { text: sensorStamp(liveSensorGroups()) })));
 
     // 22 DPCC Monitored Drains (Sep 2026)
-    const dFilters = [["all", "ALL (22)"], ["over", "OVER NORM (15)"], ["no_flow", "NO FLOW (7)"], ["east", "EAST BANK"], ["west", "WEST BANK"]];
+    const flagged = progressRows.filter(row => row.review);
+    const dFilters = [["all", "ALL (" + S.drains_total + ")"], ["over", "OVER BOD (" + S.drains_exceeding_bod + ")"], ["no_flow", "NO FLOW (" + S.drains_no_flow + ")"], ["review", "Tapped + high BOD (" + flagged.length + ")"], ["east", "EAST BANK"], ["west", "WEST BANK"]];
     const drains = (G.drains || []).filter((d) => {
-      if (st.gapDrainFilter === "over") return d.status === "flowing" && !d.compliant;
+      if (st.gapDrainFilter === "review") return flagged.some(row => row.drain.id === d.id);
+      if (st.gapDrainFilter === "over") return d.status === "flowing" && d.bod > G.standards.drain_bod_mg_l;
       if (st.gapDrainFilter === "no_flow") return d.status === "no_flow";
       if (st.gapDrainFilter === "east" || st.gapDrainFilter === "west") return d.bank === st.gapDrainFilter;
       return true;
@@ -2229,17 +2284,17 @@
 
     const drainTable = h("div", { class: "chartbox" },
       h("div", { class: "chhead" },
-        h("b", { text: "22 DRAINS OUTFALLING TO YAMUNA (DPCC SEP 2026)" }),
+        h("b", { text: S.drains_total + " DRAINS · DPCC " + period.toUpperCase() }),
         h("a", { href: G.sources[0].url, target: "_blank", rel: "noopener", text: "DPCC PDF" })),
       h("div", { class: "filterbar" }, dFilters.map(([val, lbl]) => h("button", {
         type: "button", class: st.gapDrainFilter === val ? "active" : "", text: lbl,
         onclick: () => { st.gapDrainFilter = val; renderGaps(); },
       }))),
       h("div", { class: "tablewrap gap-table" }, h("table", null,
-        h("thead", null, h("tr", null, ["Drain", "Bank", "BOD", "COD", "TSS", "Status", "3D"].map((c) => h("th", { text: c })))),
+        h("thead", null, h("tr", null, ["Drain", "Bank", "BOD", "COD", "TSS", "Status", "Detail"].map((c) => h("th", { text: c })))),
         h("tbody", null, drains.map((d) => {
           const isNo = d.status === "no_flow";
-          const stTag = isNo ? ["NO FLOW", "ok"] : d.bod > 90 ? [">90 CRIT", "fail"] : d.bod > 30 ? ["OVER 30", "rev"] : ["OK", "ok"];
+          const stTag = isNo ? ["NO FLOW", "ph"] : d.bod == null ? ["NO BOD", "ph"] : d.bod > 90 ? [">90 CRIT", "fail"] : d.bod > 30 ? ["OVER 30", "rev"] : ["OK", "ok"];
           return h("tr", { id: "gd-" + d.id, class: st.highlightGapId === d.id ? "gap-row-hl" : "" },
             h("td", { text: d.name }),
             h("td", { text: d.bank.toUpperCase() }),
@@ -2247,20 +2302,20 @@
             h("td", { class: !isNo && d.cod > 250 ? "over" : "", text: isNo ? "–" : String(d.cod) }),
             h("td", { class: !isNo && d.tss > 100 ? "over" : "", text: isNo ? "–" : String(d.tss) }),
             h("td", null, h("span", { class: "tag " + stTag[1], text: stTag[0] })),
-            h("td", null, d.lat != null ? h("button", { type: "button", class: "linkbtn", text: "FLY", onclick: () => focusGapDrain(d.id, false) }) : "–"));
+            h("td", null, d.lat != null ? h("button", { type: "button", class: "linkbtn", text: "VIEW", onclick: () => focusGapDrain(d.id) }) : "–"));
         })))));
 
     // DPCC Sep 2026 STP Audit
     const stpList = G.stps || [];
     const stpTable = h("div", { class: "chartbox" },
       h("div", { class: "chhead" },
-        h("b", { text: "STP COMPLIANCE AUDIT (DPCC SEP 2026 · " + stpList.length + " VERIFIED UNITS)" }),
+        h("b", { text: "STP COMPLIANCE AUDIT (DPCC " + period.toUpperCase() + " · " + stpList.length + " VERIFIED UNITS)" }),
         h("a", { href: G.sources[1].url, target: "_blank", rel: "noopener", text: "DPCC PDF" })),
-      h("p", { class: "note", text: "Standard: BOD ≤ 10 mg/L, TSS ≤ 10 mg/L, Faecal Coliform ≤ 230 MPN/100ml. Flagship mapped plants + all 7 non-compliant/rehab sheets verified." }),
+      h("p", { class: "note", text: "Standard: BOD ≤ 10 mg/L, TSS ≤ 10 mg/L, Faecal Coliform ≤ 230 MPN/100ml. Counts cover only the units listed here. Units under rehabilitation were not sampled." }),
       h("div", { class: "tablewrap gap-table" }, h("table", null,
         h("thead", null, h("tr", null, ["STP Unit", "MGD", "In→Out BOD", "FC", "Result", "Go"].map((c) => h("th", { text: c })))),
         h("tbody", null, stpList.map((u) => {
-          const badge = u.compliant === true ? ["PASS", "ok"] : u.compliant === false ? ["FAIL", "fail"] : ["REHAB", "rev"];
+          const badge = u.compliant === true ? ["PASS", "ok"] : u.compliant === false ? ["FAIL", "fail"] : u.status === "rehab" ? ["REHAB", "rev"] : ["UNKNOWN", "ph"];
           const bodTxt = u.inlet_bod != null ? u.inlet_bod + "→" + u.outlet_bod : "–";
           return h("tr", { title: u.remarks || "" },
             h("td", { text: u.name }),
@@ -2280,7 +2335,14 @@
         })))));
 
     const setPollutedTrack = (key) => {
+      $(".drawer-scroll").scrollTop = 0;
+      if (key === "sewage" && G.progress?.projects?.length) {
+        showProgress();
+        return;
+      }
+      if (key !== "sewage") clearViewHash();
       st.pollutedView = key;
+      citizen.active(key === "sewage" ? "progress" : "polluted");
       if (key === "sewage") {
         st.overlays.gapDrains = true;
         st.overlays.ritualSites = false;
@@ -2293,6 +2355,7 @@
       }
       syncOverlayVisibility();
       renderGaps();
+      if (key === "sewage") $(".progress-card select")?.focus({ preventScroll: true });
     };
 
     const subTabs = h("div", { class: "poll-subtabs", role: "tablist", "aria-label": "Pollution cause tracks" },
@@ -2312,8 +2375,8 @@
 
     if (st.pollutedView === "ritual" && ritual) {
       fill(root,
-        h("h2", { text: "Why the Yamuna Is Polluted" }),
-        h("p", { class: "lede", text: "Track 2 — Polythene-wrapped Nirmalya, PoP idols, heavy-metal paints, and mid-span bridge dumping along Delhi's 22 km corridor." }),
+        h("h2", { text: "Why is the Yamuna polluted?" }),
+        h("p", { class: "lede", text: "See where offerings, plastic wrapping and painted idols enter the river, and explore local collection ideas." }),
         subTabs,
         ...ritual.renderRitualPanel());
       return;
@@ -2321,35 +2384,34 @@
 
     if (st.pollutedView === "sewage") {
       const sewJumps = h("div", { class: "quick-jumps" },
-        h("button", { type: "button", class: "hud-btn", text: "↗ Najafgarh Outfall (Biggest Load)", onclick: () => focusGapDrain("najafgarh_drain", false) }),
-        h("button", { type: "button", class: "hud-btn", text: "↗ Barapulla Drain (BOD 125)", onclick: () => focusGapDrain("barapulla_drain", false) }),
-        h("button", { type: "button", class: "hud-btn primary", text: "↗ See Dry vs. Monsoon Proof", onclick: () => {
+        h("button", { type: "button", class: "hud-btn", text: "↗ Najafgarh Outfall (Biggest Load)", onclick: () => focusGapDrain("najafgarh_drain") }),
+        h("button", { type: "button", class: "hud-btn", text: "↗ Barapulla project", onclick: () => focusGapDrain("barapulla_drain") }),
+        h("button", { type: "button", class: "hud-btn primary", text: "↗ Compare June and September", onclick: () => {
           st.seasonHotspot = "okhla_kalindi_kunj";
           st.seasonMonth = "2026-06";
           setCitizenMode("season", { fly: true });
         } }));
 
       const sewSolHandoff = h("div", { class: "sol-handoff" },
-        h("span", null, h("b", { text: "Sewage & E-Flow Solutions: " }), "Drain interception, STP 10/10 upgrades, e-flow & public telemetry live on the dedicated Solutions page."),
-        h("a", { href: "solutions.html#sewage-solutions", class: "hud-btn", style: "text-decoration:none", text: "Open Solutions Page ↗" }));
+        h("span", null, h("b", { text: "What could help? " }), "Explore wastewater treatment, river flow and monitoring ideas."),
+        h("a", { href: "solutions.html#sewage-solutions", class: "hud-btn", style: "text-decoration:none", text: "Get involved →" }));
 
       fill(root,
-        h("h2", { text: "Why the Yamuna Is Polluted" }),
-        h("p", { class: "lede", text: "Track 1 (Diagnosis) — Wazirabad stops fresh water while 15 of 22 drains discharge high-BOD sewage. Expand the DPCC engineering tables below if you want the raw numbers." }),
-        subTabs,
+        tracker,
+        h("h2", { text: "All drains and treatment plants" }),
         score,
         sewJumps,
         progSection(
           "gaps-drains",
-          "22 Delhi Drains Audit Table (DPCC Sep 2026)",
-          (S.drains_exceeding_bod ?? 15) + " of " + (S.drains_total ?? 22) + " drains exceed 30 mg/L BOD · filter by bank or fly to outfall",
-          "22 DRAINS",
+          "Delhi drains · DPCC " + period,
+          S.drains_exceeding_bod + " of " + S.drains_total + " drains exceed 30 mg/L BOD · filter by bank or fly to outfall",
+          S.drains_total + " DRAINS",
           [drainTable]
         ),
         progSection(
           "gaps-stps",
-          "Sewage Treatment Plants Audit (DPCC Sep 2026)",
-          stpList.length + " verified STP units · " + (S.stp_sheets_non_compliant ?? 7) + " failing 10/10 BOD/TSS or coliform norms",
+          "Sewage treatment plants · DPCC " + period,
+          stpList.length + " verified STP units · " + S.failed + " non-compliant · " + S.rehab + " under rehabilitation",
           stpList.length + " STPs",
           [stpTable]
         ),
@@ -2360,42 +2422,37 @@
     const rSitesCount = ritual ? ritual.allSites().length : 7;
     const overviewCards = h("div", { class: "cause-cards" },
       h("article", { class: "cause-card sew" },
-        h("div", { class: "cause-card-head" },
-          h("span", { class: "cause-card-kicker", text: "TRACK 1 · 365 DAYS / YEAR" }),
-          h("span", { class: "tag fail", text: "LIQUID SEWAGE" })),
-        h("h3", { text: "Untreated Sewage, Drains & No Flow" }),
-        h("p", { text: "Wazirabad Barrage halts fresh river water, while urban drains pour raw sewage into the 22 km stretch — stripping dissolved oxygen to zero and creating Okhla's toxic foam." }),
+        h("div", { class: "cause-card-kicker", text: "Year-round pollution" }),
+        h("h3", { text: "Where does untreated sewage enter?" }),
+        h("p", { text: "Explore how wastewater enters the river, check which treatment units met the standards and follow documented work on drains." }),
         h("div", { class: "cause-chips" },
-          h("span", { class: "tag fail", text: (S.drains_exceeding_bod ?? 15) + "/22 drains fail norms" }),
-          h("span", { class: "tag rev", text: (S.stp_sheets_non_compliant ?? 7) + "/30 STP sheets fail" })),
+          h("span", { class: "tag fail", text: S.drains_exceeding_bod + "/" + S.drains_total + " above BOD limit" }),
+          h("span", { class: "tag rev", text: S.failed + "/" + S.sampled + " sampled units failed" })),
         h("div", { class: "cause-cta" },
-          h("span", { class: "note", text: "Diagnose drains & STP audits" }),
-          h("button", { type: "button", class: "hud-btn primary", text: "Explore Sewage →", onclick: () => setPollutedTrack("sewage") }))),
+          h("span", { class: "note", text: "See test results and projects" }),
+          h("button", { type: "button", class: "hud-btn primary", text: "Track progress →", onclick: () => setPollutedTrack("sewage") }))),
       h("article", { class: "cause-card rit" },
-        h("div", { class: "cause-card-head" },
-          h("span", { class: "cause-card-kicker", text: "TRACK 2 · DAILY + SEP–NOV PEAKS" }),
-          h("span", { class: "tag rit", text: "SOLID & BEHAVIORAL" })),
-        h("h3", { text: "Visarjan, Nirmalya & Bridge Dumping" }),
-        h("p", { text: "Polythene-wrapped flowers, Plaster of Paris idols with heavy-metal paints, and commuters stopping mid-span on busy bridges add plastics, toxins, and traffic bottlenecks — untracked by lab PDFs." }),
+        h("div", { class: "cause-card-kicker", text: "Bridges and riverbanks" }),
+        h("h3", { text: "What happens to offerings at bridges?" }),
+        h("p", { text: "Flowers often arrive wrapped in plastic. Painted idols can also introduce pollutants that routine water tests may miss." }),
         h("div", { class: "cause-chips" },
           h("span", { class: "tag rit", text: rSitesCount + " Delhi bridges & ghats" }),
-          h("span", { class: "tag fail", text: "Banned on paper · lax enforcement" })),
+          h("span", { class: "tag fail", text: "Disposal rules" })),
         h("div", { class: "cause-cta" },
-          h("span", { class: "note", text: "Diagnose bridges, rules & enforcement gap" }),
-          h("button", { type: "button", class: "hud-btn", text: "Explore Bridges →", onclick: () => setPollutedTrack("ritual") }))));
+          h("span", { class: "note", text: "See sites and collection ideas" }),
+          h("button", { type: "button", class: "hud-btn", text: "Explore bridges →", onclick: () => setPollutedTrack("ritual") }))));
 
     const blindspotStrip = h("div", { class: "blindspot-strip" },
-      h("span", null, h("b", { text: "0 OF " + liveCount + " LIVE SENSORS " }), "are inside Delhi's 22 km stretch."),
-      h("button", { type: "button", class: "linkbtn", text: "SEE LIVE SENSORS →", onclick: () => { openDrawer(); setTab("sources"); } }));
+      h("span", null, h("b", { text: liveCount + " BASIN SENSORS " }), "· Snapshot " + sensorStamp(liveSensorGroups())),
+      h("button", { type: "button", class: "linkbtn", text: "SEE SENSOR DATA →", onclick: () => { openDrawer(); setTab("sources"); } }));
 
     const overviewSolutions = h("div", { class: "sol-handoff" },
-      h("span", null, h("b", { text: "What Fixes This? " }), "Explore proposed solutions and log field notes on a dedicated page."),
-      h("a", { href: "solutions.html", class: "hud-btn", style: "text-decoration:none", text: "Solutions Hub ↗" }));
+      h("span", null, h("b", { text: "What Fixes This? " }), "Explore ideas or tell us what you’ve seen."),
+      h("a", { href: "solutions.html", class: "hud-btn", style: "text-decoration:none", text: "Get involved →" }));
 
     fill(root,
-      h("h2", { text: "Why the Yamuna Is Polluted" }),
-      h("p", { class: "lede", text: "Diagnosis only: two separate pollution tracks degrade Delhi's 22 km Yamuna. Pick a track below, or open the dedicated Solutions page for interventions." }),
-      subTabs,
+      h("h2", { text: "Why is the Yamuna polluted?" }),
+      h("p", { class: "lede", text: "Explore pollution sources, track restoration projects or share a local observation." }),
       overviewCards,
       blindspotStrip,
       overviewSolutions);
@@ -2410,7 +2467,7 @@
 
     const liveTable = liveGroups.length ? h("div", { id: "live-sensors", class: "chartbox" },
       h("div", { class: "chhead" },
-        h("b", { text: "LIVE CPCB RTWQMS BASIN SENSORS (" + liveGroups.length + ")" }),
+        h("b", { text: "CPCB BASIN SENSOR SNAPSHOT (" + liveGroups.length + ")" }),
         h("a", { href: "https://rtwqmsdb1.cpcb.gov.in/", target: "_blank", rel: "noopener", text: "CPCB PORTAL" })),
       h("p", { class: "note", text: "Hourly telemetry from CPCB public JSON (layer 10), including HR56 Mohana/Sonipat 19 km upstream of Delhi and UT57 River Hindon. Delhi-stretch stations are not in this feed." }),
       h("div", { class: "tablewrap" }, h("table", null,
@@ -2420,7 +2477,7 @@
           h("td", { class: g.params.do && g.params.do.value < STD.do ? "over" : "", text: g.params.do ? g.params.do.value.toFixed(1) : "–" }),
           h("td", { class: g.params.bod && g.params.bod.value > STD.bod ? "over" : "", text: g.params.bod ? g.params.bod.value.toFixed(1) : "–" }),
           h("td", { text: g.params.ph ? g.params.ph.value.toFixed(1) : "–" }),
-          h("td", { text: g.ts ? g.ts.slice(11, 16) : "–" }),
+          h("td", { text: g.ts ? g.ts.slice(0, 16).replace("T", " ") : "–" }),
           h("td", null, g.lat != null ? h("button", { type: "button", class: "linkbtn", text: "FLY", onclick: () => {
             stopOrbit();
             if (st.map) st.map.flyTo({ center: [g.lon, g.lat], zoom: 11.2, pitch: st.is3d ? 55 : 0, padding: mapPadding(), duration: 850 });
@@ -2434,9 +2491,9 @@
         h("b", { text: String(st.meta.readings || 0) }),
         h("span", { text: m ? "LATEST: " + monthLabel(m).toUpperCase() : "–" })),
       h("div", { class: "gstat sig" },
-        h("small", { text: "LIVE CPCB SENSORS" }),
+        h("small", { text: "CPCB BASIN SENSORS" }),
         h("b", { text: String(liveGroups.length) }),
-        h("span", { text: "0 INSIDE DELHI 22 KM" })),
+        h("span", { text: sensorStamp(liveGroups) })),
       h("div", { class: "gstat" },
         h("small", { text: "FLOOD + S2 PASSES" }),
         h("b", { text: (st.flow.length || 0) + " / " + scCount }),
@@ -2447,24 +2504,26 @@
       h("h2", { text: "Sources & Data Freshness" }),
       h("p", { class: "lede", text: "Every number links to its dated public source and verification tier. Scanned DPCC PDFs are visually checked into data/manual/ rather than trusting noisy OCR." }),
       buildStats,
+      h("p", { class: "note", text: "Atlas built " + (st.meta.generated_at ? dayLabel(st.meta.generated_at.slice(0, 10)) : "on an unknown date") +
+        ". Laboratory dates indicate sample months. Sensor values reflect the downloaded snapshot." }),
       liveTable ? progSection(
         "src-live",
-        "Live CPCB Basin Sensors (" + liveGroups.length + " stations)",
-        "Hourly RTWQMS telemetry outside Delhi (HR56 Mohana upstream → Prayagraj)",
-        "LIVE FEED",
+        "CPCB Basin Sensors (" + liveGroups.length + " stations)",
+        "Latest measurement · " + sensorStamp(liveGroups),
+        "SNAPSHOT",
         [liveTable],
         { open: true }
       ) : null,
       progSection(
         "src-auto",
-        "Automatic Monitoring · Second Sweep Audit",
+        "Which monitoring feeds are connected?",
         "Connection status of CPCB, DPCC OLMS, DJB OCEMS STPs & India-WRIS",
         auto.length + " PORTALS",
         [h("div", { class: "cards", style: "margin-top:8px" }, auto.map(([id, x]) => h("div", { class: "card" },
-          h("div", { class: "nm" }, h("b", { text: x.name }), h("span", { class: "tag " + (x.connected ? "live" : "ph"), text: x.connected ? "LIVE" : "OFFLINE" })),
+          h("div", { class: "nm" }, h("b", { text: x.name }), h("span", { class: "tag " + (x.connected ? "live" : "ph"), text: x.connected ? "CONNECTED" : "NOT CONNECTED" })),
           h("div", { class: "note", style: "margin-top:4px", text: x.notes }),
           h("div", { class: "cardfoot" },
-            h("span", { class: "note mono", text: "CHK " + (x.last_checked ? x.last_checked.slice(0, 10) : "NEVER") }),
+            h("span", { class: "note mono", text: (x.last_checked ? "Checked " + x.last_checked.slice(0, 10) : "Check date unavailable") }),
             x.url ? h("a", { href: x.url, target: "_blank", rel: "noopener", text: "PORTAL" }) : null))))]
       ),
       progSection(
@@ -2501,10 +2560,14 @@
     const drop = $("#search-results");
     if (!inp || !drop) return;
 
+    const narrow = window.matchMedia("(max-width: 1120px)");
+    const hint = () => { inp.placeholder = narrow.matches ? "Find a place" : "Search places and drains"; };
+    hint();
+    narrow.addEventListener("change", hint);
     function buildIndex() {
       const out = [];
       for (const s of st.stations) if (s.lat != null) out.push({ name: s.name, kind: "LAB STATION", go: () => select(s.id, true) });
-      for (const g of liveSensorGroups()) if (g.lat != null) out.push({ name: g.station_no + " · " + g.station_name, kind: "LIVE CPCB", go: () => {
+      for (const g of liveSensorGroups()) if (g.lat != null) out.push({ name: g.station_no + " · " + g.station_name, kind: "CPCB SENSOR", go: () => {
         stopOrbit();
         if (st.map) st.map.flyTo({ center: [g.lon, g.lat], zoom: 11.2, pitch: st.is3d ? 55 : 0, padding: mapPadding(), duration: 850 });
         openDrawer(); setTab("sources");
@@ -2519,15 +2582,20 @@
       return out;
     }
 
+    const normalize = text => text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "");
     const renderMatches = () => {
-      const q = inp.value.trim().toLowerCase();
+      const q = normalize(inp.value);
       if (!q) { drop.hidden = true; return; }
-      const hits = buildIndex().filter((item) => item.name.toLowerCase().includes(q) || item.kind.toLowerCase().includes(q)).slice(0, 8);
-      if (!hits.length) { drop.hidden = true; return; }
-      fill(drop, hits.map((hit) => h("button", { type: "button", onclick: () => { hit.go(); inp.value = ""; drop.hidden = true; } },
+      const hits = buildIndex().filter((item) => normalize(item.name).includes(q) || normalize(item.kind).includes(q)).slice(0, 8);
+      if (!hits.length) { fill(drop, h("p", { class: "note", text: "No match. Try a station, drain, bridge or ghat, such as Okhla." })); drop.hidden = false; return; }
+      fill(drop, hits.map((hit) => h("button", { type: "button", onclick: () => { inp.blur(); inp.value = ""; drop.hidden = true; hit.go(); } },
         h("span", { text: hit.name }), h("small", { text: hit.kind }))));
       drop.hidden = false;
     };
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Escape") { drop.hidden = true; inp.blur(); }
+      if (!drop.hidden && e.key === "Enter") { e.preventDefault(); drop.querySelector("button")?.click(); }
+    });
     inp.addEventListener("input", renderMatches);
     inp.addEventListener("focus", renderMatches);
     document.addEventListener("click", (e) => { if (!inp.contains(e.target) && !drop.contains(e.target)) drop.hidden = true; });
@@ -2537,17 +2605,30 @@
     const hash = (location.hash || "").slice(1);
     if (!hash) return false;
     const params = new URLSearchParams(hash);
+    if (st.story.active && !params.has("chapter")) exitStory();
+    if (params.has("lang")) setStoryLanguage(params.get("lang"));
+    if ((params.has("chapter") || params.has("station")) && allMonths().includes(params.get("month"))) {
+      setActiveMonth(params.get("month"));
+    }
+    if (params.has("drain") && st.gaps?.drains.some(d => d.id === params.get("drain"))) {
+      focusGapDrain(params.get("drain"));
+      return true;
+    }
     if (params.has("chapter")) {
-      const idx = Math.max(0, Math.min(5, (parseInt(params.get("chapter"), 10) || 1) - 1));
+      const idx = Math.max(0, Math.min(6, (parseInt(params.get("chapter"), 10) || 1) - 1));
       startStory(idx);
       return true;
     }
-    if (params.has("station")) {
+    if (params.has("station") && st.stations.some(site => site.id === params.get("station"))) {
       select(params.get("station"), true);
       return true;
     }
     if (params.has("structure")) {
       showStructure(params.get("structure"));
+      return true;
+    }
+    if (params.get("view") === "progress") {
+      showProgress();
       return true;
     }
     if (params.get("view") === "gaps") {
@@ -2685,15 +2766,28 @@
     const resizer = $("#drawer-resizer");
     const backdrop = $("#frame-backdrop");
 
+    const grip = $("#sheet-grip");
+    let startY;
+    grip.addEventListener("pointerdown", e => {
+      startY = e.clientY;
+      grip.setPointerCapture(e.pointerId);
+    });
+    grip.addEventListener("pointerup", e => {
+      const delta = e.clientY - startY;
+      if (Math.abs(delta) < 14) return;
+      if (delta > 0 && !drawer.classList.contains("drawer-mobile-full")) closeDrawer();
+      else setSheetFull(delta < 0);
+    });
+    grip.addEventListener("click", e => {
+      if (!e.detail || Math.abs(e.clientY - startY) < 14) expBtn.click();
+    });
     if (backdrop) backdrop.addEventListener("click", closeExpandedFrame);
     if (closeBtn) closeBtn.addEventListener("click", () => { closeExpandedFrame(); closeDrawer(); });
 
     if (expBtn) {
       expBtn.addEventListener("click", () => {
         if (window.innerWidth < 960) {
-          const on = drawer.classList.toggle("drawer-mobile-full");
-          expBtn.textContent = on ? "⤡" : "⤢";
-          expBtn.classList.toggle("active", on);
+          setSheetFull(!drawer.classList.contains("drawer-mobile-full"));
           return;
         }
         if (st.drawerSize === "normal") {
@@ -2701,13 +2795,13 @@
         } else if (st.drawerSize === "wide") {
           setDrawerWidth(window.innerWidth - 28, "full");
         } else {
-          setDrawerWidth(416, "normal");
+          setDrawerWidth(448, "normal");
         }
       });
     }
 
     if (resizer) {
-      resizer.addEventListener("dblclick", () => setDrawerWidth(416, "normal"));
+      resizer.addEventListener("dblclick", () => setDrawerWidth(448, "normal"));
       resizer.addEventListener("pointerdown", (e) => {
         if (window.innerWidth < 960) return;
         e.preventDefault();
@@ -2739,6 +2833,7 @@
 
     function bringFront(el) {
       if (!el) return;
+      if (window.innerWidth < 960) return;
       floatZ += 1;
       el.style.zIndex = String(floatZ);
     }
@@ -2824,7 +2919,7 @@
         syncFloatingLayout();
       });
       handle.addEventListener("pointerdown", (e) => {
-        if (e.button !== 0 || (e.target && e.target.closest("button, a, input, select"))) return;
+        if (window.innerWidth < 960 || e.button !== 0 || (e.target && e.target.closest("button, a, input, select"))) return;
         e.preventDefault();
         bringFront(el);
         const box = mapWrap.getBoundingClientRect();
@@ -2912,6 +3007,12 @@
   }
 
   function setTab(name) {
+    if (name !== "gaps" && location.hash.startsWith("#drain=")) clearViewHash();
+    const showingCauses = name === "gaps";
+    $("#context-drawer").classList.toggle("citizen-panel", showingCauses);
+    $("#toggle-drawer").setAttribute("aria-expanded", String(!showingCauses));
+    $("#toggle-drawer").setAttribute("aria-label", showingCauses ? "Data and sources" : "Close data panel");
+    citizen.active(name === "gaps" ? (st.pollutedView === "sewage" ? "progress" : "polluted") : "health");
     closeExpandedFrame();
     document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
     document.querySelectorAll(".panel").forEach((p) => (p.hidden = p.id !== "tab-" + name));
@@ -2919,9 +3020,18 @@
     if (sc) sc.scrollTop = 0;
   }
 
+  function showProgress() {
+    const first = st.gaps?.progress?.projects[0]?.drains[0];
+    if (first) focusGapDrain(st.highlightGapId || first);
+    else setCitizenMode("polluted");
+  }
+
   function wireControls() {
     document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
-    $("#brand-reset").addEventListener("click", () => { if (st.story.active) exitStory(); fitDelhi(true); });
+    window.addEventListener("hashchange", () => {
+      if (/^#(drain|view|chapter|station)=/.test(location.hash)) handleInitialHash();
+    });
+    $("#brand-reset").addEventListener("click", () => { setCitizenMode("health"); });
     $("#zoom-delhi").addEventListener("click", () => { if (st.story.active) exitStory(); fitDelhi(true); });
     $("#zoom-upper").addEventListener("click", () => { if (st.story.active) exitStory(); fitUpper(true); });
     $("#zoom-basin").addEventListener("click", () => { if (st.story.active) exitStory(); fitFullBasin(true); });
@@ -2937,10 +3047,13 @@
     $("#btn-clean").addEventListener("click", () => setCleanMode(!st.cleanMode));
     $("#exit-clean").addEventListener("click", () => setCleanMode(false));
 
-    // Primary 3 Citizen Mode tabs
-    document.querySelectorAll(".mode-switch button").forEach((b) => b.addEventListener("click", () => {
-      setCitizenMode(b.dataset.mode, { fly: true });
-    }));
+    citizen.mount($(".citizen-nav"), mode => {
+      if (mode === "progress") showProgress();
+      else setCitizenMode(mode);
+    });
+    $("#data-jump").addEventListener("click", () => { setTab("stations"); $(".tabs button").focus(); });
+    $("#open-station-list").addEventListener("click", () => { openDrawer(); setTab("stations"); });
+    $("#season-back").addEventListener("click", () => setCitizenMode("health"));
 
     // Tools popover (Basemap, Camera views, 3D/Orbit/Clean, Layers Rail)
     const toolsBtn = $("#btn-tools");
@@ -2970,23 +3083,16 @@
         if (st.syncFloatingLayout) requestAnimationFrame(st.syncFloatingLayout);
       });
     }
-    const openHeroBtn = $("#open-hero-card");
-    if (openHeroBtn) {
-      openHeroBtn.addEventListener("click", () => {
-        const hc = $("#hero-card");
-        hc.hidden = false;
-        hc.classList.remove("is-minimized");
-        const col = $("#hero-collapse");
-        if (col) { col.setAttribute("aria-expanded", "true"); col.textContent = "−"; }
-        if (toolsPop) { toolsPop.hidden = true; toolsBtn.setAttribute("aria-expanded", "false"); }
-        if (st.syncFloatingLayout) requestAnimationFrame(st.syncFloatingLayout);
-      });
-    }
+    $("#open-hero-card").addEventListener("click", () => setCitizenMode("health"));
 
     // Story & Hero controls
-    $("#btn-story").addEventListener("click", () => { st.story.active ? exitStory() : startStory(0); });
+    setStoryLanguage(storyLang);
+    $("#btn-story").addEventListener("click", () => { st.story.active ? setCitizenMode("health") : startStory(0); });
     $("#hero-fly").addEventListener("click", () => startStory(0));
-    $("#hero-gaps").addEventListener("click", () => setCitizenMode("polluted", { fly: true }));
+    const progress = $("#hero-progress");
+    const firstDrain = st.gaps?.progress?.projects[0]?.drains[0];
+    progress.hidden = !firstDrain;
+    progress.addEventListener("click", showProgress);
     $("#hero-season").addEventListener("click", () => setCitizenMode("season", { fly: true }));
     $("#hero-dismiss").addEventListener("click", () => {
       $("#hero-card").hidden = true;
@@ -3008,34 +3114,52 @@
 
     $("#story-prev").addEventListener("click", () => goStoryChapter(st.story.index - 1, st.story.playing));
     $("#story-next").addEventListener("click", () => goStoryChapter(st.story.index + 1, st.story.playing));
-    $("#story-exit").addEventListener("click", () => exitStory());
+    $("#story-exit").addEventListener("click", () => {
+      setCitizenMode("health");
+      $("#hero-fly").focus({ preventScroll: true });
+    });
+    $("#story-language").addEventListener("click", () => setStoryLanguage(storyLang === "hi" ? "en" : "hi"));
+    $("#story-language-live").addEventListener("change", e => setStoryLanguage(e.target.value));
+    $("#story-voice").addEventListener("click", () => {
+      const wasPaused = !st.story.playing;
+      $("#voice-status").textContent = "";
+      voiceEnabled = !voiceEnabled;
+      if (voiceEnabled) {
+        st.story.playing = true;
+        st.story.finished = false;
+        st.story.startedAt = performance.now();
+        speakChapter();
+        if (wasPaused && !voiceEnabled) st.story.playing = false;
+      } else narrator.stop();
+      updatePlayback();
+    });
     $("#story-play").addEventListener("click", () => {
-      if (!st.story.playing && st.story.index === st.story.chapters.length - 1) {
-        goStoryChapter(0, true);
+      if (st.story.finished) return goStoryChapter(0, true);
+      st.story.playing = !st.story.playing;
+      if (st.story.playing) {
+        st.story.startedAt = performance.now() - (voiceEnabled ? 0 : st.story.elapsed || 0);
+        speakChapter();
       } else {
-        st.story.playing = !st.story.playing;
-        if (st.story.playing) st.story.startedAt = performance.now();
-        $("#story-play").textContent = st.story.playing ? "PAUSE" : "PLAY";
+        st.story.elapsed = performance.now() - st.story.startedAt;
+        narrator.stop();
       }
+      updatePlayback();
     });
     $("#story-share").addEventListener("click", () => {
-      const btn = $("#story-share");
-      const url = location.origin + location.pathname + "#chapter=" + (st.story.index + 1);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).catch(() => {});
-      }
-      btn.textContent = "COPIED ✓";
-      setTimeout(() => { btn.textContent = "SHARE"; }, 1600);
+      if (st.story.playing) $("#story-play").click();
+      window.YAMTAR_SHARE.open(cards.chapter(st.story.index, tourMonth(), st.readings), storyLang);
     });
 
     document.addEventListener("keydown", (e) => {
+      if ($("#share-dialog").open) return;
       if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA")) return;
       if (e.key === "h" || e.key === "H") setCleanMode(!st.cleanMode);
       else if (e.key === "Escape") {
         if (st.expandedFrameKey) closeExpandedFrame();
         else if (toolsPop && !toolsPop.hidden) { toolsPop.hidden = true; toolsBtn.setAttribute("aria-expanded", "false"); }
         else if (st.cleanMode) setCleanMode(false);
-        else if (st.story.active) exitStory();
+        else if (st.story.active) setCitizenMode("health");
+        else if (!document.body.classList.contains("drawer-closed")) closeDrawer();
       } else if (st.story.active && e.key === "ArrowRight") goStoryChapter(st.story.index + 1, st.story.playing);
       else if (st.story.active && e.key === "ArrowLeft") goStoryChapter(st.story.index - 1, st.story.playing);
     });
@@ -3061,7 +3185,10 @@
     // Collapsible HUD panels
     const drawer = $("#context-drawer");
     $("#toggle-drawer").addEventListener("click", () => {
-      drawer.classList.contains("collapsed") ? openDrawer() : closeDrawer();
+      if (drawer.classList.contains("collapsed") || drawer.classList.contains("citizen-panel")) {
+        openDrawer();
+        setTab("stations");
+      } else closeDrawer();
     });
     const rail = $("#left-rail");
     $("#toggle-rail").addEventListener("click", () => {
@@ -3108,6 +3235,9 @@
     }
     wireControls();
     renderTelemetry(); renderLegend(); renderStations(); renderGaps(); renderRiver(); renderSatellite(); renderSources();
+    if (!st.mapLoaded && location.hash) {
+      st.initialViewOpened = handleInitialHash();
+    }
     hydrateMapData();
   }
   main();

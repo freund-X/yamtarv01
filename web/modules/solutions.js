@@ -29,52 +29,52 @@
       {
         id: "sew-drains",
         icon: "drain",
-        badge: "15 / 22 failing",
-        title: "Intercept & Treat Drains",
-        blurb: "Tap remaining sub-drains and stop treated STP water from re-mixing into open sewage drains.",
+        badge: "Drain audit",
+        title: "Catch sewage before it reaches the river",
+        blurb: "Connect smaller drains to treatment plants and keep treated water separate from raw sewage.",
         facts: [
           ["Core problem", "Najafgarh & Shahdara carry over 80% of Delhi's BOD load into the 22 km stretch."],
           ["What changes it", "Dedicated interceptors and separate conveyance so treated water stays clean."],
-          ["Observed baseline", "DPCC Sep 2026: 15 of 22 monitored drains still exceed 30 mg/L BOD."],
+          ["Observed baseline", "See the dated drain audit for individual samples and no-flow observations."],
         ],
         source: { label: "DPCC Sep 2026 Drains Audit (PDF)", url: "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/analysis_report_drain_sep-2026_0001_0001.pdf" },
       },
       {
         id: "sew-stps",
         icon: "stp",
-        badge: "7 / 30 failing",
-        title: "Upgrade STP Compliance & Reuse",
-        blurb: "Bring every plant to 10/10 BOD/TSS + disinfection norms and pipe treated water for reuse.",
+        badge: "Treatment audit",
+        title: "Improve treatment and reuse water",
+        blurb: "Upgrade plants that fail water tests and reuse treated water in parks, cooling systems and construction.",
         facts: [
-          ["Core problem", "7 of 30 Sep 2026 STP sheets fail norms (1 under rehab); high coliform remains common."],
-          ["What changes it", "Enforce 10/10 BOD/TSS & FC ≤ 230, then reuse in parks, cooling, and construction."],
-          ["Observed baseline", "Verified across 21 flagship & failing STP sheets in YAMTAR's audit."],
+          ["Core problem", "Review each treatment unit separately. A single report page can list several units."],
+          ["What changes it", "Enforce 10/10 BOD/TSS & FC ≤ 230 MPN/100 mL, then reuse in parks, cooling, and construction."],
+          ["Observed baseline", "The atlas covers a subset of the treatment units in the report."],
         ],
         source: { label: "DPCC Sep 2026 STP Audit (PDF)", url: "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/stp_report_sep_2026_0001.pdf" },
       },
       {
         id: "sew-eflow",
         icon: "flow",
-        badge: "-79% BOD in monsoon",
-        title: "Restore Environmental Flow",
-        blurb: "Release sustained dilution flow below Wazirabad so aquatic oxygen can actually recover.",
+        badge: "Seasonal comparison",
+        title: "Keep more water flowing",
+        blurb: "Explore how regular releases of fresh water below Wazirabad could support river life.",
         facts: [
           ["Core problem", "Wazirabad Barrage impounds nearly all fresh upstream water for drinking supply."],
           ["What changes it", "Minimum e-flow releases paired with demand reduction through treated reuse."],
-          ["Observed proof", "Monsoon flow alone cuts Okhla BOD from 48 to 10 mg/L (Dry Jun vs. Sep 2026)."],
+          ["Measured change", "Okhla BOD fell from 48 mg/L in June to 10 mg/L in September 2026. These samples alone cannot isolate the effect of flow."],
         ],
-        source: { label: "CSE Yamuna Agenda Report", url: "https://www.cseindia.org/content/downloadreports/12691" },
+        source: { label: "Compare June and September lab reports", url: "index.html#view=season" },
       },
       {
         id: "sew-telemetry",
         icon: "sensor",
-        badge: "0 / 7 in Delhi",
-        title: "Publish Live Delhi Telemetry",
-        blurb: "Open DPCC OLMS river/drain probes and DJB STP OCEMS feeds for hourly public tracking.",
+        badge: "Sensor coverage",
+        title: "Make monitoring data public",
+        blurb: "Publish hourly sensor readings from the river, drains and treatment plants so people can spot changes sooner.",
         facts: [
-          ["Core problem", "Zero public live sensors appear inside Delhi; citizens wait months for scanned PDFs."],
+          ["Core problem", "YAMTAR relies on monthly laboratory reports for the Delhi stretch."],
           ["What changes it", "Stream hourly river, drain, and STP outlet telemetry openly like CPCB RTWQMS."],
-          ["Observed baseline", "CPCB publishes 7 basin sensors outside Delhi; DPCC/DJB remain login-gated."],
+          ["Observed baseline", "Basin sensor snapshots in the atlas have separate observation dates."],
         ],
         source: { label: "CPCB RTWQMS Public Portal", url: "https://rtwqmsdb1.cpcb.gov.in/" },
       },
@@ -115,7 +115,7 @@
         facts: [
           ["Where it sits", "Bridge entry aprons with limited road width (e.g., dense central-Delhi approaches)."],
           ["How it works", "Gentle recirculated water flush moves offerings into concealed municipal collection tanks."],
-          ["Safety benefit", "Eliminates mid-span vehicle halts and pedestrian weaving in fast traffic."],
+          ["Proposed benefit", "Test whether this reduces mid-span stops and pedestrian crossings."],
         ],
         source: null,
       },
@@ -136,6 +136,7 @@
   };
 
   const KIND_META = {
+    observation: { label: "Observation", cls: "idea" },
     idea: { label: "Solution idea", cls: "idea" },
     blocker: { label: "Blocker", cls: "blocker" },
     tried: { label: "Already tried", cls: "tried" },
@@ -240,9 +241,10 @@
   const st = {
     track: "sewage",
     selectedCard: { sewage: null, ritual: null },
-    kind: "idea",
+    kind: "observation",
     submitting: false,
     notes: loadNotes(),
+    drains: [],
   };
 
   function loadNotes() {
@@ -256,7 +258,7 @@
   }
 
   function saveNotes() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st.notes)); } catch (_) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st.notes)); return true; } catch (_) { return false; }
   }
 
   function renderGrid(track) {
@@ -291,14 +293,16 @@
       p.textContent = item.blurb;
       const cta = document.createElement("span");
       cta.className = "ed-card-cta";
-      cta.textContent = isAct ? "Hide details ↑" : "Inspect details →";
+      cta.textContent = isAct ? "Hide details ↑" : "How it works →";
 
       btn.append(top, h2, p, cta);
       btn.addEventListener("click", () => {
         st.selectedCard[track] = isAct ? null : item.id;
         renderGrid(track);
         if (st.selectedCard[track]) {
-          bp.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          bp.tabIndex = -1;
+          bp.focus({ preventScroll: true });
+          bp.scrollIntoView({ block: "start" });
         }
       });
       grid.appendChild(btn);
@@ -332,6 +336,7 @@
     closeBtn.addEventListener("click", () => {
       st.selectedCard[track] = null;
       renderGrid(track);
+      grid.children[list.indexOf(chosen)]?.focus();
     });
     head.append(left, closeBtn);
 
@@ -366,8 +371,9 @@
     const noteJump = document.createElement("button");
     noteJump.type = "button";
     noteJump.className = "ed-bp-close";
-    noteJump.textContent = "+ Share idea / note on this";
+    noteJump.textContent = "Share an idea about this";
     noteJump.addEventListener("click", () => {
+      chooseKind("idea");
       openNoteForm(chosen.title);
     });
     foot.appendChild(noteJump);
@@ -382,12 +388,31 @@
     const base = st.track === "ritual"
       ? ["General · Visarjan & Bridges", "Why Current Drop Boxes Fail", "Closing the Circular Loop", ...CARDS.ritual.map((c) => c.title)]
       : ["General · Sewage & Flow", ...CARDS.sewage.map((c) => c.title)];
+    if (st.track === "sewage") base.push(...st.drains.map(d => d.name));
     base.forEach((t) => {
       const o = document.createElement("option");
       o.value = t;
       o.textContent = t;
       sel.appendChild(o);
     });
+  }
+
+  function chooseKind(kind) {
+    st.kind = kind;
+    for (const button of document.querySelectorAll("[data-kind]")) {
+      button.classList.toggle("active", button.dataset.kind === kind);
+      button.setAttribute("aria-pressed", String(button.dataset.kind === kind));
+    }
+    const prompts = {
+      observation: ["What did you see, where and when?", "For example, I saw water flowing near the footbridge on Sunday morning."],
+      idea: ["What would you change?", "Tell us what might work here and who could help."],
+      blocker: ["What is getting in the way?", "Describe the obstacle and what could help resolve it."],
+      tried: ["What did you try?", "Where did you try it, and what happened?"],
+      works: ["What worked here?", "Describe what improved and how you could tell."],
+    };
+    const [label, hint] = prompts[kind];
+    $("#disc-prompt").textContent = label;
+    $("#disc-body").placeholder = hint;
   }
 
   function openNoteForm(preselectTopic) {
@@ -401,9 +426,8 @@
         if (match) sel.value = preselectTopic;
       }
     }
-    form.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    const ta = $("#disc-body");
-    if (ta) ta.focus();
+    form.focus({ preventScroll: true });
+    form.scrollIntoView({ block: "start" });
   }
 
   function formatDate(iso) {
@@ -432,7 +456,7 @@
     const hint = $("#disc-hint");
     if (!hint) return;
     hint.textContent = getInboxEndpoint()
-      ? "Sent privately to the YAMTAR team · Never shown to other visitors."
+      ? "Delivery is confirmed when the team’s inbox returns your reference."
       : "Preview mode (Apps Script URL not connected yet) — saves locally on this device until connected.";
   }
 
@@ -447,9 +471,7 @@
     if (!list.length) {
       const emp = document.createElement("div");
       emp.className = "ed-empty";
-      emp.textContent = st.track === "ritual"
-        ? "No submissions from this device yet. Click '+ Share Idea / Note' to privately share a design idea, bridge location, or blocker — no sign-in required."
-        : "No submissions from this device yet. Click '+ Share Idea / Note' to privately share a solution idea, drain/STP observation, or blocker — no sign-in required.";
+      emp.textContent = "Your private copies will appear here on this device.";
       root.appendChild(emp);
       return;
     }
@@ -497,8 +519,8 @@
       const foot = document.createElement("div");
       foot.className = "ed-note-foot";
       const who = document.createElement("span");
-      const contactNote = n.has_contact ? " · Contact shared privately" : "";
-      who.textContent = (n.author || "Anonymous") + " · " + formatDate(n.created_at) + contactNote;
+      const contactNote = isSent && n.has_contact ? " · Contact shared privately" : "";
+      who.textContent = (n.author || "Anonymous") + " · " + formatDate(n.created_at) + contactNote + (isSent ? " · " + n.id : "");
       foot.appendChild(who);
       if (n.ref && /^https?:\/\//i.test(n.ref)) {
         const a = document.createElement("a");
@@ -537,42 +559,64 @@
     }
   }
 
-  async function postToInbox(endpoint, payload) {
-    // Use text/plain so Apps Script receives JSON without triggering a blocked CORS preflight.
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload),
-      redirect: "follow",
-    });
-    if (!res.ok) throw new Error("HTTP " + res.status);
+  async function loadAudit() {
     try {
-      const data = await res.json();
-      if (data && data.ok === false) throw new Error(data.error || "Rejected");
-    } catch (err) {
-      if (err && err.message && err.message !== "Unexpected end of JSON input") {
-        // Ignore non-JSON opaque/HTML edge cases only if SyntaxError; rethrow explicit ok:false
-        if (!(err instanceof SyntaxError)) throw err;
+      const response = await fetch("data/gaps.json");
+      if (!response.ok) throw new Error("Missing audit");
+      const data = await response.json();
+      const a = window.YAMTAR_ASSESSMENT.audit(data);
+      const failures = a.failed + " / " + a.sampled;
+      const drains = a.drains_exceeding_bod + " / " + a.drains_total;
+      $("#audit-drains").textContent = drains;
+      $("#audit-units").textContent = failures;
+      $("#audit-rehab").textContent = a.rehab;
+      const date = new Date(data.sampling_date + "T00:00:00Z").toLocaleDateString("en-GB",
+        { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+      $("#audit-caption").textContent = "DPCC · " + date + " · " + a.drains_no_flow +
+        " drains had no flow. " + a.units +
+        " selected treatment units. The failure count excludes unsampled units.";
+      const [drainCard, unitCard] = CARDS.sewage;
+      drainCard.badge = drains + " above limit";
+      drainCard.facts[2][1] = drains + " drains above the BOD limit on " + data.sampling_date +
+        ". No flow recorded at " + a.drains_no_flow + " drains.";
+      unitCard.badge = failures + " failed";
+      unitCard.facts[2][1] = a.failed + " of " + a.sampled + " sampled units failed. " +
+        a.rehab + " under rehabilitation were not sampled.";
+      st.drains = data.drains;
+      if (st.track !== "sewage") return;
+      renderGrid("sewage");
+      const previous = $("#disc-topic").value;
+      syncTopics();
+      $("#disc-topic").value = previous;
+      const id = new URLSearchParams(location.search).get("drain");
+      const drain = st.drains.find(d => d.id === id);
+      if (drain) {
+        for (const link of document.querySelectorAll(".ed-back, .ed-footer a, #mode-progress")) {
+          link.hash = "drain=" + encodeURIComponent(drain.id);
+        }
+        if ($("#disc-form").hidden) openNoteForm(drain.name);
       }
+    } catch {
+      $("#audit-caption").textContent = "Audit unavailable. The project concepts below remain available.";
     }
   }
 
   function wire() {
+    window.YAMTAR_CITIZEN.mount($(".citizen-nav"));
+    chooseKind(st.kind);
+    for (const button of document.querySelectorAll("[data-contribute]")) {
+      button.addEventListener("click", () => {
+        chooseKind(button.dataset.contribute);
+        showStatus("", "");
+        openNoteForm();
+      });
+    }
     initTooltips();
     document.querySelectorAll(".ed-pill-switch button").forEach((b) => {
       b.addEventListener("click", () => setTrack(b.dataset.track, true));
     });
-    document.querySelectorAll("[data-jump-track]").forEach((b) => {
-      b.addEventListener("click", () => {
-        setTrack(b.dataset.jumpTrack, true);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-    });
-    document.querySelectorAll(".ed-kind-row button").forEach((b) => {
-      b.addEventListener("click", () => {
-        st.kind = b.dataset.kind;
-        document.querySelectorAll(".ed-kind-row button").forEach((x) => x.classList.toggle("active", x === b));
-      });
+    document.querySelectorAll("[data-kind]").forEach(b => {
+      b.addEventListener("click", () => chooseKind(b.dataset.kind));
     });
 
     $("#disc-toggle-form").addEventListener("click", () => {
@@ -590,15 +634,14 @@
       e.preventDefault();
       if (st.submitting) return;
       const body = ($("#disc-body").value || "").trim();
-      if (!body) return;
-
-      const hp = ($("#disc-hp") && $("#disc-hp").value || "").trim();
-      if (hp) {
-        $("#disc-body").value = "";
-        $("#disc-form").hidden = true;
-        showStatus("ok", "Thank you — your submission has been received.");
+      if (!body) {
+        $("#disc-body").focus();
+        showStatus("err", "Add a short note before sending.");
         return;
       }
+
+      const hp = ($("#disc-hp") && $("#disc-hp").value || "").trim();
+      if (hp) return;
 
       const author = ($("#disc-author").value || "").trim();
       const contact = ($("#disc-contact") && $("#disc-contact").value || "").trim();
@@ -612,7 +655,8 @@
         id,
         track: st.track,
         kind: st.kind,
-        topic,
+        // Older receivers classify unknown kinds as ideas. Preserve the intent in the topic too.
+        topic: st.kind === "observation" ? "Observation · " + topic : topic,
         author: author || "Anonymous",
         contact,
         body,
@@ -624,6 +668,8 @@
       const endpoint = getInboxEndpoint();
       const submitBtn = $("#disc-submit");
       st.submitting = true;
+      const fields = $("#disc-form").querySelectorAll("input, textarea, select, button");
+      fields.forEach(field => { field.disabled = true; });
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.textContent = "Sending...";
@@ -631,47 +677,56 @@
 
       let delivery = "local";
       let statusTone = "warn";
-      let statusMsg = "Saved locally in this browser (preview mode). Connect your Google Apps Script URL in web/modules/solutions.js to receive submissions privately in Google Sheets.";
+      let statusMsg = "Preview mode. A local copy was saved without the contact field.";
 
       if (endpoint) {
         try {
-          await postToInbox(endpoint, payload);
+          await window.YAMTAR_INBOX.postToInbox(endpoint, payload);
           delivery = "sent";
           statusTone = "ok";
-          statusMsg = "Sent privately to the YAMTAR team. Thank you for contributing — shortlisted ideas may be shared with relevant government bodies or NGO projects.";
+          statusMsg = "Delivery confirmed. Your reference is " + id + ".";
         } catch (_) {
           delivery = "local";
           statusTone = "err";
-          statusMsg = "Could not reach the private inbox right now — your note was saved locally on this device so nothing was lost. You can export your copy or try again shortly.";
+          statusMsg = "Delivery unconfirmed. A copy without the contact field was saved on this device.";
         }
       }
 
       // Store a sanitized receipt locally (never persist private contact info in browser localStorage)
       st.notes.unshift({
         id,
-        track: st.track,
-        kind: st.kind,
+        track: payload.track,
+        kind: payload.kind,
         topic,
-        author: author || "Anonymous",
+        author: payload.author,
         has_contact: Boolean(contact),
         body,
         ref,
         delivery,
         created_at: createdAt,
       });
-      saveNotes();
-
-      $("#disc-body").value = "";
-      $("#disc-ref").value = "";
-      if ($("#disc-contact")) $("#disc-contact").value = "";
-      $("#disc-form").hidden = true;
+      const saved = saveNotes();
+      if (!saved) {
+        st.notes.shift();
+        statusMsg = delivery === "sent" ? statusMsg + " No local copy was saved." :
+          "Delivery unconfirmed and browser storage unavailable. Copy your note before leaving.";
+      }
+      if (saved || delivery === "sent") {
+        $("#disc-body").value = "";
+        $("#disc-ref").value = "";
+        $("#disc-contact").value = "";
+        $(".optional-fields").open = false;
+        $("#disc-form").hidden = true;
+      }
       st.submitting = false;
+      fields.forEach(field => { field.disabled = false; });
       if (submitBtn) {
         submitBtn.disabled = false;
         submitBtn.textContent = "Send Privately";
       }
       renderNotes();
       showStatus(statusTone, statusMsg);
+      $("#disc-status").scrollIntoView({ block: "center" });
     });
 
     $("#disc-export").addEventListener("click", () => {
@@ -694,4 +749,5 @@
   }
 
   wire();
+  loadAudit();
 })();

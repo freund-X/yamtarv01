@@ -35,16 +35,264 @@
       "url": "https://www.cseindia.org/content/downloadreports/12691"
     }
   ],
-  "summary": {
-    "drains_total": 22,
-    "drains_flowing": 15,
-    "drains_no_flow": 7,
-    "drains_exceeding_bod": 15,
-    "stp_sheets_total": 30,
-    "stp_sheets_non_compliant": 7,
-    "stp_sheets_compliant": 22,
-    "stp_sheets_rehab": 1,
-    "delhi_live_sensors": 0
+  "progress": {
+    "report_month": "2026-08",
+    "source_title": "DPCC monthly progress report",
+    "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/generic_multiple_files/mpr_august%2C_2026_1%29.pdf",
+    "projects": [
+      {
+        "drains": [
+          "barapulla_drain"
+        ],
+        "pages": [
+          24
+        ],
+        "group": "tapped",
+        "owner": "Municipal Corporation of Delhi",
+        "status": "Full diversion constrained",
+        "text": "The interceptor was built. Full diversion to Okhla depended on the UP Irrigation Department expanding Abul Fazal Drain.",
+        "question": "Has the remodelling been completed, and how much flow now reaches Okhla?",
+        "related": "abul_fazal_drain"
+      },
+      {
+        "drains": [
+          "shastri_park_drain",
+          "kailash_nagar_drain"
+        ],
+        "pages": [
+          24
+        ],
+        "group": "untapped",
+        "owner": "Municipal Corporation of Delhi",
+        "status": "Funding requested",
+        "text": "The proposal for a shared treatment plant for Shastri Park and Kailash Nagar went to the National Mission for Clean Ganga for approval and funding.",
+        "question": "Has the shared plant received funding and a start date?"
+      },
+      {
+        "drains": [
+          "isbt_drain"
+        ],
+        "pages": [
+          24
+        ],
+        "group": "untapped",
+        "owner": "Municipal Corporation of Delhi",
+        "status": "Treatment proposed",
+        "text": "The plan would divert flow to a proposed treatment plant near Rajghat depot.",
+        "question": "Has construction of the Rajghat plant been approved?"
+      },
+      {
+        "drains": [
+          "sonia_vihar_drain"
+        ],
+        "pages": [
+          23
+        ],
+        "group": "tapped",
+        "owner": "Municipal Corporation of Delhi",
+        "status": "Plant under stabilisation",
+        "text": "The report says the drain was connected to the Sonia Vihar treatment plant, which was still stabilising.",
+        "question": "What do outlet tests show after the plant settled into routine operation?"
+      },
+      {
+        "drains": [
+          "magazine_road_drain",
+          "sweeper_colony_drain",
+          "khyber_pass_drain",
+          "metcalf_house_drain",
+          "tonga_stand_drain",
+          "civil_mill_drain"
+        ],
+        "pages": [
+          23
+        ],
+        "group": "tapped",
+        "owner": "Municipal Corporation of Delhi",
+        "status": "Flow routed to Okhla",
+        "text": "The report lists a connection to the Okhla treatment plants. Treated water goes to the Agra Canal.",
+        "question": "Do operating logs confirm diversion during both dry weather and rain?"
+      },
+      {
+        "drains": [
+          "moat_vijay_ghat_drain"
+        ],
+        "pages": [
+          23
+        ],
+        "group": "tapped",
+        "owner": "Municipal Corporation of Delhi",
+        "status": "Dry drain with interception in place",
+        "text": "The report describes a dry channel with a connection to the Okhla treatment system.",
+        "question": "When the channel carries water, how much reaches treatment?"
+      },
+      {
+        "drains": [
+          "drain_no_14"
+        ],
+        "pages": [
+          23
+        ],
+        "group": "tapped",
+        "owner": "Municipal Corporation of Delhi",
+        "status": "Flow routed to Okhla",
+        "text": "The report lists the drain as connected to the Okhla treatment plants and identifies the Agra Canal as the outlet for treated water.",
+        "question": "What entered the channel between the interception point and the sampling site?"
+      },
+      {
+        "drains": [
+          "power_house_delhi_gate_drain"
+        ],
+        "pages": [
+          24,
+          25
+        ],
+        "group": "partial",
+        "owner": "Municipal Corporation of Delhi",
+        "status": "Additional treatment planned",
+        "text": "Two Delhi Gate plants treated part of the flow. The report records agreement to allocate land for a new plant and calls for another flow assessment.",
+        "question": "Has the flow survey been updated and the land transferred?"
+      },
+      {
+        "drains": [
+          "sen_nursing_home_drain"
+        ],
+        "pages": [
+          25
+        ],
+        "group": "partial",
+        "owner": "Municipal Corporation of Delhi",
+        "status": "Local treatment proposal submitted",
+        "text": "The existing plant handled part of the flow. A proposal for a local plant at the drain mouth went to the National Mission for Clean Ganga.",
+        "question": "Has the proposal been approved, and what share of the flow still bypasses treatment?",
+        "previous_owner_page": 23
+      },
+      {
+        "drains": [
+          "drain_no_12a"
+        ],
+        "pages": [
+          25,
+          4
+        ],
+        "group": "unclear",
+        "owner": null,
+        "status": "Treatment proposed, connection unconfirmed",
+        "text": "Delhi Jal Board’s plan includes a plant at the drain mouth. The detailed table leaves the connection status blank.",
+        "question": "Which agency owns this drain, and has interception begun?"
+      },
+      {
+        "drains": [
+          "rme_rd_180"
+        ],
+        "pages": [
+          25,
+          4
+        ],
+        "group": "untapped",
+        "owner": null,
+        "status": "Diversion to Okhla planned",
+        "text": "The detailed plan routes intercepted flow to Okhla. Delhi Jal Board’s summary also lists a plant at the drain mouth.",
+        "question": "Which treatment route has been approved and who will deliver it?",
+        "targets": [
+          {
+            "month": "2027-12",
+            "work": "Divert flow for treatment at Okhla"
+          }
+        ]
+      },
+      {
+        "drains": [
+          "jaitpur_drain"
+        ],
+        "pages": [
+          25,
+          4
+        ],
+        "group": "untapped",
+        "owner": "Municipal Corporation of Delhi",
+        "status": "Sewer connections needed",
+        "text": "The plan depends on extending sewers to route wastewater to Okhla. The report also describes a proposed plant at Tajpur Pahari.",
+        "question": "Which neighbourhoods have connected to the sewer network?",
+        "previous_owner_page": 24
+      },
+      {
+        "drains": [
+          "maharani_bagh_drain"
+        ],
+        "pages": [
+          25
+        ],
+        "group": "tapped",
+        "owner": "Municipal Corporation of Delhi",
+        "status": "Flow observed after interception",
+        "text": "Delhi Jal Board reported that diversion work was complete. DPCC still observed water in the channel.",
+        "question": "What proportion of the observed flow was untreated wastewater?"
+      },
+      {
+        "drains": [
+          "abul_fazal_drain"
+        ],
+        "pages": [
+          26,
+          4
+        ],
+        "group": "unclear",
+        "owner": "Municipal Corporation of Delhi",
+        "status": "Conflicting plans for interception",
+        "text": "The summary excludes this drain from interception. The detailed plan calls for a review once treated water from Okhla arrives, with diversion if sewage remains.",
+        "question": "Has that review established whether sewage still needs to be intercepted?",
+        "related": "barapulla_drain"
+      },
+      {
+        "drains": [
+          "najafgarh_drain"
+        ],
+        "pages": [
+          26
+        ],
+        "group": "upstream",
+        "owner": "Irrigation and Flood Control Department",
+        "status": "Intercepting smaller drains",
+        "text": "The plan targets tributaries because the main channel is too large to intercept. The report identifies 52 of 156 feeder drains as untapped.",
+        "question": "Which feeder connections have been commissioned and tested?",
+        "targets": [
+          {
+            "month": "2027-09",
+            "work": "Connect 21 feeder drains"
+          },
+          {
+            "month": "2027-12",
+            "work": "Connect 17 more after local treatment plants are built"
+          }
+        ]
+      },
+      {
+        "drains": [
+          "shahdara_drain"
+        ],
+        "pages": [
+          27,
+          4
+        ],
+        "group": "upstream",
+        "owner": "Irrigation and Flood Control Department",
+        "status": "Intercepting smaller drains",
+        "text": "The plan targets feeder drains. The report counts 76 of 204 as either partly connected or unconnected.",
+        "question": "How many of the 76 feeder drains now send their full flow to treatment?",
+        "previous_owner_page": 26,
+        "targets": [
+          {
+            "month": "2027-03",
+            "work": "Connect the 76 remaining or partially connected drains",
+            "tentative": true
+          }
+        ]
+      }
+    ],
+    "previous_owner_report": {
+      "report_month": "2025-10",
+      "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/generic_multiple_files/mpr_october_2025_1%29.pdf"
+    }
   },
   "drains": [
     {
@@ -89,7 +337,7 @@
       "tss": null,
       "cod": null,
       "bod": null,
-      "compliant": true,
+      "compliant": null,
       "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/analysis_report_drain_sep-2026_0001_0001.pdf"
     },
     {
@@ -104,7 +352,7 @@
       "tss": null,
       "cod": null,
       "bod": null,
-      "compliant": true,
+      "compliant": null,
       "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/analysis_report_drain_sep-2026_0001_0001.pdf"
     },
     {
@@ -119,7 +367,7 @@
       "tss": null,
       "cod": null,
       "bod": null,
-      "compliant": true,
+      "compliant": null,
       "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/analysis_report_drain_sep-2026_0001_0001.pdf"
     },
     {
@@ -134,7 +382,7 @@
       "tss": null,
       "cod": null,
       "bod": null,
-      "compliant": true,
+      "compliant": null,
       "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/analysis_report_drain_sep-2026_0001_0001.pdf"
     },
     {
@@ -164,7 +412,7 @@
       "tss": null,
       "cod": null,
       "bod": null,
-      "compliant": true,
+      "compliant": null,
       "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/analysis_report_drain_sep-2026_0001_0001.pdf"
     },
     {
@@ -179,7 +427,7 @@
       "tss": null,
       "cod": null,
       "bod": null,
-      "compliant": true,
+      "compliant": null,
       "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/analysis_report_drain_sep-2026_0001_0001.pdf"
     },
     {
@@ -224,7 +472,7 @@
       "tss": null,
       "cod": null,
       "bod": null,
-      "compliant": true,
+      "compliant": null,
       "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/analysis_report_drain_sep-2026_0001_0001.pdf"
     },
     {
@@ -647,6 +895,7 @@
       "outlet_fc": null,
       "olms_bod": null,
       "compliant": null,
+      "status": "rehab",
       "remarks": "Sample was not taken due to rehabilitation of STP",
       "pdf_page": 27,
       "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/stp_report_sep_2026_0001.pdf"
@@ -711,6 +960,7 @@
       "outlet_fc": null,
       "olms_bod": null,
       "compliant": null,
+      "status": "rehab",
       "remarks": "Sample was not taken due to rehabilitation of STP",
       "pdf_page": 30,
       "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/stp_report_sep_2026_0001.pdf"

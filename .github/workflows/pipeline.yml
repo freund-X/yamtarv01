@@ -19,6 +19,9 @@ jobs:
       - run: yamuna scenes
       - run: yamuna chips
       - run: yamuna wayback
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: node --test tests/viewer.test.cjs
       - run: |
           python -c "import json; m=json.load(open('web/data/meta.json')); assert m['readings'] >= 80, f'Unexpected reading drop: {m}'; c=json.load(open('web/data/chips.json')); assert len(c.get('hotspots', {})) >= 3, 'Missing hotspot chips'; w=json.load(open('web/data/wayback.json')); assert len(w.get('snapshots', [])) >= 5, 'Missing Wayback snapshots'"
       - run: |

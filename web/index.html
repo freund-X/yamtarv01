@@ -4,12 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>YAMTAR // Yamuna River Evidence Atlas</title>
-<meta name="description" content="YAMTAR — Understand the 22 km Delhi Yamuna pollution cliff in plain language: verified government lab data, 22 drains, sewage plants, 10 m Sentinel-2 satellite proof, and live basin sensors.">
+<meta name="description" content="YAMTAR — Understand the 22 km Delhi Yamuna pollution cliff in plain language: verified government lab data, 22 drains, sewage plants, 10 m Sentinel-2 imagery and dated sensor snapshots.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="navigation.css">
+<link rel="stylesheet" href="citizen.css">
+<link rel="stylesheet" href="share.css">
 </head>
 <body class="drawer-closed">
 <div class="grain" aria-hidden="true"></div>
@@ -30,23 +33,21 @@
     </button>
 
     <div class="searchwrap">
-      <input id="quick-search" type="search" placeholder="Search river, drain, STP" autocomplete="off" aria-label="Search stations, STPs, drains, and sensors">
+      <input id="quick-search" type="search" placeholder="Search places and drains" autocomplete="off" aria-label="Find a station, drain, treatment plant, sensor, bridge or ghat">
       <div id="search-results" class="search-drop" hidden></div>
     </div>
   </div>
 
-  <nav class="top-center mode-switch" role="tablist" aria-label="Primary citizen views">
-    <button id="mode-health" type="button" role="tab" data-mode="health" aria-selected="true" class="active">River Health</button>
-    <button id="mode-polluted" type="button" role="tab" data-mode="polluted" aria-selected="false">Why It's Polluted</button>
-    <button id="mode-season" type="button" role="tab" data-mode="season" aria-selected="false">Dry vs. Monsoon</button>
-  </nav>
-
+  <nav class="citizen-nav" aria-label="Main"></nav>
   <div class="top-right">
-    <button id="btn-story" class="hud-btn story-pill" type="button" title="Watch 60-second guided 3D tour along the Yamuna">▶ 60s Tour</button>
-    <a href="solutions.html" class="hud-btn" style="text-decoration:none" title="Solutions &amp; field notes workspace">Solutions ↗</a>
-    <button id="toggle-drawer" class="hud-btn" type="button" aria-expanded="false" aria-controls="context-drawer">Full Data</button>
+    <button id="toggle-drawer" class="hud-btn" type="button" aria-expanded="false" aria-controls="context-drawer" aria-label="Data and sources" title="Data and sources">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v17h17M9 15V9m5 6V4m5 11v-4"/></svg>
+      <span>Data &amp; sources</span>
+    </button>
     <div class="toolswrap">
-      <button id="btn-tools" class="hud-btn" type="button" aria-expanded="false" aria-controls="tools-popover" title="Map settings & researcher tools">⚙ Tools</button>
+      <button id="btn-tools" class="hud-btn" type="button" aria-expanded="false" aria-controls="tools-popover" aria-label="Map tools" title="Map tools">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
+      </button>
       <div id="tools-popover" class="tools-pop reticle" hidden role="dialog" aria-label="Map settings and advanced tools">
         <div class="tpop-sec">
           <div class="micro">CAMERA VIEW</div>
@@ -74,8 +75,9 @@
           </div>
         </div>
         <div class="tpop-sec tpop-foot">
-          <button id="open-layers-rail" class="hud-btn" type="button">Open Layers &amp; Lab Metrics Rail</button>
-          <button id="open-hero-card" class="hud-btn" type="button">Show 22 km Overview Card</button>
+          <button id="btn-story" class="hud-btn" type="button">Watch the river story</button>
+          <button id="open-layers-rail" class="hud-btn" type="button">Map layers and lab measurements</button>
+          <button id="open-hero-card" class="hud-btn" type="button">Back to the river overview</button>
         </div>
       </div>
     </div>
@@ -85,6 +87,10 @@
 <main class="stage">
   <section class="mapwrap" aria-label="Interactive 3D Yamuna river map">
     <div id="map"></div>
+    <div class="map-unavailable" id="map-unavailable" hidden>
+      <span>3D map unavailable on this device</span>
+      <button type="button" id="open-station-list">Browse stations in a list →</button>
+    </div>
     <div class="vignette" aria-hidden="true"></div>
 
     <button id="exit-clean" class="hud-btn exit-clean" type="button" hidden>EXIT CLEAN VIEW [H / ESC]</button>
@@ -94,7 +100,7 @@
       <div id="hero-drag-head" class="hero-drag-head" title="Drag to move (double-click to reset)">
         <div class="hero-head-left">
           <span class="drag-grip" aria-hidden="true">⋮⋮</span>
-          <span class="hero-badge">DELHI 22 KM STRETCH</span>
+          <span class="hero-badge">Delhi · 22 km of the Yamuna</span>
         </div>
         <div class="rail-head-btns">
           <button id="hero-collapse" class="icon-btn" type="button" title="Collapse 22 km overview" aria-expanded="true">−</button>
@@ -102,16 +108,26 @@
         </div>
       </div>
       <div class="hero-body">
-        <div class="hero-eyebrow">
-          <span class="mono hero-stat">&lt; 2% OF RIVER · &gt; 80% OF POLLUTION</span>
+        <h1 class="hero-title">Can we bring the Yamuna <em>back to life?</em></h1>
+        <p id="hero-lede" class="hero-lede">Follow the water through Delhi. See where it changes, what’s being done and how you can help.</p>
+        <div class="tour-start">
+          <button id="hero-fly" class="hud-btn primary hero-cta" type="button">
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 3l12 7-12 7Z"/></svg><span>60-second river tour</span>
+          </button>
+          <button type="button" class="tour-lang" id="story-language" value="en" lang="hi" aria-label="हिन्दी में कहानी">हिन्दी</button>
         </div>
-        <h1 class="hero-title">The Yamuna enters Delhi alive — and dies within 600 meters.</h1>
-        <p id="hero-lede" class="hero-lede">Above Wazirabad Barrage, the river enters Delhi near bathing norms. Just 600 m downstream, fresh water is stopped and raw drain sewage strips oxygen to zero.</p>
-        <div id="hero-kpi" class="hero-kpi" aria-label="Verified latest Delhi health snapshot"></div>
+        <div class="river-summary">
+          <div class="hero-eyebrow"><h2>Organic pollution</h2><span id="hero-period">Delhi lab samples</span></div>
+          <div id="hero-kpi" class="hero-kpi" aria-label="Compare river samples with the BOD benchmark"></div>
+          <details class="hero-key">
+            <summary>What do these readings mean?</summary>
+            <p>Biochemical oxygen demand (BOD) measures how much oxygen microbes use to break down organic matter. Higher values mean greater demand on the river’s oxygen supply.</p>
+            <p>The river benchmark is 3 mg/L or less. This is one indicator. Select a station for oxygen levels, bacteria and other test results.</p>
+          </details>
+        </div>
         <div class="hero-actions">
-          <button id="hero-fly" class="hud-btn primary hero-cta" type="button">▶ Watch 60s Story</button>
-          <button id="hero-gaps" class="hud-btn gaps-cta" type="button">Why It's Polluted</button>
-          <button id="hero-season" class="hud-btn" type="button">Dry vs. Monsoon</button>
+          <button id="hero-season" type="button">Dry vs. monsoon</button>
+          <button id="hero-progress" type="button">See restoration work →</button>
         </div>
       </div>
     </section>
@@ -120,11 +136,12 @@
     <section id="season-dock" class="season-dock reticle" hidden aria-label="Dry season vs monsoon visual comparison">
       <div class="sd-head">
         <div>
-          <span class="micro">DRY VS. MONSOON · 10 M SATELLITE + LAB PROOF</span>
+          <span class="micro">DRY VS. MONSOON · 10 M IMAGERY + LAB DATA</span>
         </div>
         <div class="sd-hs-btns" role="group" aria-label="Hotspot location">
           <button id="season-hs-okhla" type="button" class="active" data-hs="okhla_kalindi_kunj">Okhla Foam Zone</button>
           <button id="season-hs-wazirabad" type="button" data-hs="wazirabad_najafgarh">Wazirabad Cliff</button>
+          <button id="season-back" type="button">← Explore</button>
           <button id="season-expand" type="button" class="frame-exp-mini" title="Expand comparison dock" aria-pressed="false">⤢</button>
         </div>
       </div>
@@ -132,11 +149,11 @@
       <div class="sd-toggle" role="group" aria-label="Compare season">
         <button id="season-dry" type="button" class="sd-btn">
           <b>Dry Season · Jun 2026</b>
-          <small>Low flow · Dark anoxic water</small>
+          <small>June samples</small>
         </button>
         <button id="season-monsoon" type="button" class="sd-btn active">
           <b>Monsoon · Sep 2026</b>
-          <small>High flow · Temporary flush</small>
+          <small>September samples</small>
         </button>
       </div>
 
@@ -154,20 +171,25 @@
       </div>
     </section>
 
-    <!-- 6-Chapter Cinematic Story Flight Dock -->
+    <!-- 7-Chapter Cinematic Story Flight Dock -->
     <section id="story-dock" class="story-dock reticle" aria-label="Guided 3D story flight" hidden>
       <div class="story-top">
         <div class="story-meta">
-          <span id="story-num" class="story-num mono">01 / 06</span>
+          <span id="story-num" class="story-num mono">01 / 07</span>
           <span id="story-kicker" class="story-kicker mono">THE HIMALAYAN SOURCE</span>
         </div>
         <div class="story-btns">
           <button id="story-prev" class="icon-btn" type="button" title="Previous chapter">◂</button>
-          <button id="story-play" class="hud-btn story-play-btn" type="button" title="Pause or resume auto-flight">PAUSE</button>
+          <button id="story-play" class="hud-btn story-play-btn" type="button">Pause</button>
           <button id="story-next" class="icon-btn" type="button" title="Next chapter">▸</button>
-          <button id="story-share" class="hud-btn" type="button" title="Copy direct link to this chapter">SHARE</button>
-          <button id="story-exit" class="icon-btn" type="button" title="Exit story flight (Esc)">✕</button>
+          <button id="story-share" class="hud-btn" type="button" aria-haspopup="dialog">Share</button>
+          <button id="story-exit" aria-label="Exit tour" class="icon-btn" type="button" title="Exit story flight (Esc)">✕</button>
         </div>
+      </div>
+      <div class="tour-settings">
+        <select id="story-language-live" class="tour-lang" aria-label="Tour language / भाषा"><option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option></select>
+        <button id="story-voice" type="button" class="hud-btn" aria-pressed="false">Listen</button>
+        <span id="voice-status" role="status"></span>
       </div>
       <div class="story-body">
         <div class="story-copy">
@@ -226,7 +248,7 @@
         <div class="rail-sec">
           <div class="micro">MONITORING &amp; INFRASTRUCTURE</div>
           <div class="layer-stack" role="group" aria-label="Map overlays">
-            <button type="button" class="lchip" data-layer="live" aria-pressed="true"><i class="sq-sw sw-live"></i><span>LIVE CPCB SENSORS</span><b id="cnt-live">0</b></button>
+            <button type="button" class="lchip" data-layer="live" aria-pressed="true"><i class="sq-sw sw-live"></i><span>CPCB SNAPSHOT</span><b id="cnt-live">0</b></button>
             <button type="button" class="lchip" data-layer="drains" aria-pressed="true"><i class="sq-sw sw-drain"></i><span>MAJOR DRAINS</span><b>OSM</b></button>
             <button type="button" class="lchip" data-layer="stps" aria-pressed="true"><i class="sq-sw sw-stp"></i><span>SEWAGE PLANTS</span><b id="cnt-stp">11</b></button>
             <button type="button" class="lchip" data-layer="ritualSites" aria-pressed="false"><i class="sq-sw sw-ritual"></i><span>BRIDGES &amp; RITUAL WASTE</span><b id="cnt-ritual">7</b></button>
@@ -248,15 +270,17 @@
     </div>
   </section>
 
-  <aside id="context-drawer" class="drawer reticle collapsed" aria-label="Full data and audit console">
+  <aside id="context-drawer" class="drawer reticle collapsed" aria-label="River data and restoration">
     <div id="drawer-resizer" class="drawer-resizer" role="separator" aria-orientation="vertical" aria-label="Drag to resize data drawer" title="Drag to resize (double-click to reset)"></div>
+    <button class="sheet-grip" id="sheet-grip" type="button" aria-label="Expand data panel" aria-expanded="false" aria-controls="drawer-content"></button>
     <div class="drawer-head">
+      <button class="data-jump" type="button" id="data-jump">All data &amp; sources →</button>
       <nav class="tabs" role="tablist">
-        <button role="tab" aria-selected="true" data-tab="stations">STATIONS</button>
-        <button role="tab" aria-selected="false" data-tab="gaps">WHY POLLUTED</button>
-        <button role="tab" aria-selected="false" data-tab="river">RIVER</button>
-        <button role="tab" aria-selected="false" data-tab="satellite">SATELLITE</button>
-        <button role="tab" aria-selected="false" data-tab="sources">SOURCES</button>
+        <button role="tab" aria-selected="true" data-tab="stations">Stations</button>
+        <button role="tab" aria-selected="false" data-tab="gaps">Causes</button>
+        <button role="tab" aria-selected="false" data-tab="river">River</button>
+        <button role="tab" aria-selected="false" data-tab="satellite">Satellite</button>
+        <button role="tab" aria-selected="false" data-tab="sources">Sources</button>
       </nav>
       <div class="drawer-win-btns">
         <button id="drawer-expand" class="win-btn" type="button" title="Expand panel width (Normal → Wide → Full)" aria-label="Expand panel width">⤢</button>
@@ -264,7 +288,7 @@
       </div>
     </div>
 
-    <div class="drawer-scroll">
+    <div class="drawer-scroll" id="drawer-content">
       <section id="tab-stations" class="panel" role="tabpanel"></section>
       <section id="tab-gaps" class="panel" role="tabpanel" hidden></section>
       <section id="tab-river" class="panel" role="tabpanel" hidden></section>
@@ -275,11 +299,37 @@
   <div id="frame-backdrop" class="frame-backdrop" hidden></div>
 </main>
 
+<dialog id="share-dialog" aria-labelledby="share-title">
+  <header>
+    <h2 id="share-title">Share</h2>
+    <select id="share-language" class="tour-lang" aria-label="Card language / भाषा"><option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option></select>
+    <button id="share-close" type="button" autofocus>✕</button>
+  </header>
+  <canvas id="share-image" role="img"></canvas>
+  <p id="share-caption"></p>
+  <a id="share-source" target="_blank" rel="noopener noreferrer"></a>
+  <p id="share-local"></p>
+  <div class="share-options">
+    <button type="button" id="share-native" hidden></button>
+    <a id="share-download"></a>
+    <a id="share-wa" target="_blank" rel="noopener noreferrer"></a>
+    <button type="button" id="share-copy"></button>
+  </div>
+  <input id="share-url" readonly hidden>
+  <div id="share-status" role="status"></div>
+</dialog>
+
 <script src="vendor/maplibre-gl.js"></script>
 <script src="modules/optical.js"></script>
 <script src="modules/wayback.js"></script>
 <script src="modules/evidence.js"></script>
 <script src="modules/ritual.js"></script>
+<script src="modules/assessment.js"></script>
+<script src="modules/citizen.js"></script>
+<script src="modules/story.js"></script>
+<script src="modules/cards.js"></script>
+<script src="modules/share.js"></script>
+<script src="modules/progress.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

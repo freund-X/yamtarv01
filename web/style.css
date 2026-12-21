@@ -790,7 +790,22 @@ body.story-active .season-dock{display:none!important}
 }
 
 @media (max-width:640px){
-  .searchwrap{display:none}
+  .top-left,.top-right{width:100%;flex:0 0 100%}
+  .top-right{justify-content:space-between}
+  .searchwrap{flex:1;min-width:0}
+  #quick-search,#quick-search:focus{width:100%;font-size:16px;padding:7px;letter-spacing:normal}
+  .search-drop{left:auto;right:0;width:calc(100vw - 16px);min-width:0;max-height:52vh}
+  .search-drop button{min-height:44px;font-size:13px}
+  .search-drop .note{padding:10px}
+  .topbar .top-right .hud-btn,.mode-switch button{min-height:34px;font-size:10px;letter-spacing:normal}
+  .rail,.tools-pop{top:138px;max-height:calc(100dvh - 146px);overflow-y:auto}
+  .drawer{scroll-margin-top:138px}
+  body.drawer-closed .mapwrap{height:calc(100dvh - 130px)}
+  .hero-card{padding:0;max-height:calc(100% - 88px);overflow-y:auto}
+  .hero-body{padding:11px}
+  .hero-actions .hud-btn{font-size:10px;padding:8px 4px;letter-spacing:normal}
+  .coord-strip #cursor-coords,.coord-strip .sep{display:none}
+  .coord-strip{gap:4px}
   .emblem{width:20px;height:20px}
   .wordmark{font-size:12px;letter-spacing:.12em}
   .top-right .hud-btn{padding:4px 6px;font-size:9.5px}
@@ -1063,3 +1078,41 @@ body.has-expanded-frame .drawer-scroll{overflow:visible!important}
 .sd-details[open]>summary{margin-bottom:6px}
 
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Dated lab readings and restoration records */
+.verdict-box span{white-space:pre-line;line-height:1.6}
+.hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.hero-actions .hud-btn{min-height:34px;white-space:normal}
+.progress-card{margin:12px 0;padding:14px;border:1px solid var(--line-2);background:rgba(8,24,29,.76)}
+.progress-head,.progress-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.progress-head h3{margin:0;font:600 16px/1.3 var(--sans)}
+.progress-card small{font:500 10px/1.4 var(--mono);color:var(--ink-2)}
+.progress-card select,.progress-card input{width:100%;background:#081217;color:var(--ink);border:1px solid var(--line-2);padding:10px;margin-top:12px;font:500 14px/1.4 var(--sans)}
+.progress-event{position:relative;padding:14px 0 0 18px;margin-left:4px;border-left:1px solid var(--line-2)}
+.progress-event:before{content:"";position:absolute;left:-4px;top:21px;width:7px;height:7px;background:var(--signal);border-radius:50%}
+.progress-event small{text-transform:uppercase;letter-spacing:.08em}
+.progress-event strong{display:block;font:600 16px/1.35 var(--sans);margin-top:3px}
+.progress-event strong.over{color:#ffb547}
+.progress-event p{font:400 13px/1.5 var(--sans);margin:4px 0;color:var(--ink-2)}
+.progress-event a{font-size:12px;line-height:1.5}
+.progress-event .progress-question{margin-top:12px;color:var(--ink);font-weight:500}
+.progress-actions{margin-top:14px}
+.progress-actions .hud-btn{display:inline-flex;align-items:center;min-height:36px;text-decoration:none}
+@media (max-width:640px){
+  .progress-card select,.progress-card input{font-size:16px}
+  .progress-actions .hud-btn{min-height:44px}
+}
+
+.progress-review{margin:8px 0 0;background:rgba(255,181,71,.06);border:1px solid rgba(255,181,71,.3)}
+.progress-review summary{padding:10px;color:#ffd595;font:500 12px/1.45 var(--sans);cursor:pointer}
+.progress-review p{margin:0 10px 10px;font:400 12px/1.5 var(--sans);color:var(--ink-2)}
+.progress-review button{display:flex;width:100%;align-items:center;text-align:left;justify-content:space-between;gap:6px;min-height:40px;padding:8px 10px;border:none;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:500 12px/1.4 var(--sans);cursor:pointer}
+.progress-review button b{font:500 11px/1.3 var(--mono);white-space:nowrap;color:#ffd595}
+.progress-review button:is(:hover,[aria-pressed=true]){background:rgba(255,181,71,.1)}
+.progress-event .progress-owner{margin-top:9px;font-size:12px}
+.progress-event .progress-target{display:grid;gap:2px;margin:9px 0}
+.progress-target b{font-weight:500;color:var(--ink)}
+.progress-links{display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0}
+.progress-event .linkbtn{font-size:12px;white-space:normal;text-align:left;padding:6px 0}
+.progress-card :is(button,select,a,summary):focus-visible{outline:2px solid var(--signal);outline-offset:1px}

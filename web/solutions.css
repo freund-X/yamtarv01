@@ -5,7 +5,7 @@
   --surface-soft:#fbf9f5;
   --ink:#172126;
   --ink-2:#4f5d66;
-  --ink-3:#7a8790;
+  --ink-3:#52646d;
   --border:#e4ded2;
   --border-strong:#cfc6b6;
   --teal:#0e6f6b;
@@ -89,7 +89,7 @@ a:hover{text-decoration:underline}
 }
 .ed-kicker.sew{background:var(--teal-soft);color:var(--teal);border:1px solid var(--teal-border)}
 .ed-kicker.rit{background:var(--marigold-soft);color:var(--marigold);border:1px solid var(--marigold-border)}
-.ed-hero h1{
+.ed-hero h2{
   margin:0 0 10px;font:600 clamp(26px,3.6vw,38px)/1.14 var(--serif);
   letter-spacing:-.02em;color:var(--ink);
 }
@@ -335,3 +335,66 @@ a:hover{text-decoration:underline}
   .ed-pill-switch{order:3;width:100%;justify-content:center}
   .ed-pill-switch button{flex:1;text-align:center}
 }
+
+.ed-note-foot,.ed-status,.ed-note p{overflow-wrap:anywhere}
+@media (max-width:640px){
+  .ed-field input,.ed-field select,.ed-field textarea{font-size:16px}
+}
+
+/* Shared navigation and direct entry to the private inbox */
+.ed-nav{background:var(--deep);backdrop-filter:none;border:0}
+.ed-nav-inner{max-width:1440px;height:var(--bar);flex-wrap:nowrap;padding:0 20px}
+.ed-brand,.ed-back{color:#f1f5f6}
+.ed-brand small{color:#bed3d9}
+.ed-back{color:var(--sea);border-color:#35585c;background:transparent;min-height:44px}
+.ed-back:hover{border-color:var(--sea)}
+.ed-main{padding-top:28px;padding-bottom:calc(var(--dock) + 60px)}
+.ed-invite{display:grid;grid-template-columns:1fr auto;align-items:center;gap:24px;
+  padding:clamp(20px,4vw,36px);margin:0 0 32px;border-radius:22px;background:#dceee9;color:#12383a}
+.ed-invite h1{font:600 clamp(28px,4vw,42px)/1.1 var(--serif);letter-spacing:-.03em;margin:0;text-wrap:balance}
+.ed-invite p{max-width:560px;margin:12px 0 0;font:400 16px/1.5 var(--sans)}
+.ed-invite-actions{display:grid;gap:9px}
+.ed-btn,.ed-kind-row button,.ed-pill-switch button,.ed-bp-close{min-height:44px;font-size:14px}
+.ed-btn.primary{background:#09695e;color:white}
+.ed-invite-actions button{justify-content:center;text-align:center;padding:11px 20px}
+.ed-pill-switch{margin-bottom:20px}
+.ed-hero h2{font-size:clamp(24px,3vw,34px);line-height:1.15;letter-spacing:-.025em}
+.ed-hero p{font-size:16px}
+.ed-hero #audit-caption{font-size:14px;color:var(--ink-3)}
+.ed-field label,.ed-note-hint{font-size:14px}
+.ed-field input,.ed-field select,.ed-field textarea{font-size:16px;min-height:44px;width:100%;max-width:100%}
+.ed-field,.ed-form-grid,.ed-form,.ed-grid>*{min-width:0}
+.ed-form{scroll-margin:calc(var(--bar) + 16px) 0 calc(var(--dock) + 10px)}
+.ed-field textarea{min-height:110px}
+.ed-field :is(input,textarea,select):focus{outline:2px solid var(--teal);outline-offset:1px}
+.ed-form:focus{outline:none}
+.ed-form:focus-visible{outline:2px solid var(--teal);outline-offset:4px}
+.ed-hero .ed-chips{gap:7px}
+.ed-hero .ed-chip{white-space:normal;flex-wrap:wrap}
+.ed-nav a:focus-visible{outline-color:var(--sea)}
+@media(max-width:740px){
+  .ed-nav-inner{padding:0 14px}
+  .ed-main{padding:14px 14px calc(var(--dock) + 30px)}
+  .ed-invite{grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:20px}
+  .ed-invite-actions{grid-template-columns:1fr 1fr}
+  .ed-invite-actions button,.ed-pill-switch button{white-space:normal;padding:8px;font-size:14px}
+  .ed-brand small{display:none}
+  .ed-kind-row button{flex:auto}
+  .ed-form-grid{grid-template-columns:minmax(0,1fr)}
+  .ed-field :is(input,textarea,select){scroll-margin-bottom:calc(var(--dock) + 12px)}
+}
+
+.ed-kind-row button.active[data-kind]{background:#09695e;color:white;border-color:#09695e;font-weight:600}
+.ed-kind-row button[aria-pressed=true]::before{content:"✓ ";font-weight:700}
+.form-privacy{font-size:14px;line-height:1.45;margin:0;color:var(--ink-2)}
+.optional-fields summary{cursor:pointer;font-size:14px;color:var(--teal);font-weight:600;padding:10px 0}
+.optional-fields .ed-form-grid{margin-top:8px}
+.ed-form .ed-field{min-width:0}
+.ed-card p{font-size:15px}
+.ed-form .ed-form-foot{gap:10px}
+@media(max-width:740px){
+  .ed-form{padding:14px;gap:12px}
+  .ed-kind-row{gap:5px}
+  .ed-kind-row button{font-size:13px;padding:7px}
+}
+.ed-blueprint{scroll-margin:calc(var(--bar) + 12px) 0 calc(var(--dock) + 16px)}

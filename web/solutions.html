@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="solutions.css">
+<link rel="stylesheet" href="navigation.css">
 </head>
 <body>
 
@@ -16,45 +17,48 @@
   <div class="ed-nav-inner">
     <a href="index.html" class="ed-brand">
       <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
-        <circle cx="16" cy="16" r="13.5" fill="none" stroke="#0e6f6b" stroke-width="1.4" opacity="0.35"/>
-        <path d="M16 4 C13 10, 20 13, 15 19 C12 22, 17 25, 16 28" fill="none" stroke="#0e6f6b" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="16" cy="16" r="13.5" fill="none" stroke="#75ecd4" stroke-width="1.4" opacity="0.35"/>
+        <path d="M16 4 C13 10, 20 13, 15 19 C12 22, 17 25, 16 28" fill="none" stroke="#75ecd4" stroke-width="2" stroke-linecap="round"/>
       </svg>
       <span>YAMTAR</span>
       <small>Solutions</small>
     </a>
 
-    <div class="ed-pill-switch" role="tablist" aria-label="Pollution solution tracks">
-      <button id="tab-sewage" type="button" role="tab" data-track="sewage" aria-selected="true" aria-controls="panel-sewage">Sewage &amp; Flow</button>
-      <button id="tab-ritual" type="button" role="tab" data-track="ritual" aria-selected="false" aria-controls="panel-ritual">Visarjan &amp; Bridges</button>
-    </div>
-
-    <a href="index.html" class="ed-back">← 3D Map</a>
+    <nav class="citizen-nav" aria-label="Main"></nav>
+    <a href="index.html" class="ed-back">← Back to map</a>
   </div>
 </header>
 
 <main class="ed-main">
+  <section class="ed-invite" aria-labelledby="invite-title">
+    <div>
+      <h1 id="invite-title">What have you noticed along the Yamuna?</h1>
+      <p>Share a local observation or suggest a fix. Your note goes privately to the YAMTAR team. No sign-in needed.</p>
+    </div>
+    <div class="ed-invite-actions">
+      <button class="ed-btn primary" type="button" data-contribute="observation">I saw something →</button>
+      <button class="ed-btn" type="button" data-contribute="idea">I have an idea</button>
+    </div>
+  </section>
+  <div class="ed-pill-switch" role="tablist" aria-label="Pollution solution tracks">
+      <button id="tab-sewage" type="button" role="tab" data-track="sewage" aria-selected="true" aria-controls="panel-sewage">Sewage &amp; Flow</button>
+      <button id="tab-ritual" type="button" role="tab" data-track="ritual" aria-selected="false" aria-controls="panel-ritual">Visarjan &amp; Bridges</button>
+    </div>
+
   <!-- TRACK 1: SEWAGE & FLOW -->
   <section id="panel-sewage" class="ed-panel" role="tabpanel" aria-labelledby="tab-sewage">
     <div class="ed-hero">
-      <span class="ed-kicker sew">Track 1 · Year-Round Liquid Pollution</span>
-      <h1>Stop raw sewage from entering, and let the river flow again.</h1>
-      <p>Two drains carry most of Delhi's organic load while Wazirabad holds back fresh water. Click any pillar below to read the focused intervention.</p>
+      <h2>Keeping sewage out of the river</h2>
+      <p>Explore how drains, treatment plants and freshwater flow affect the river. Choose an idea to see how it could work and what might hold it back.</p>
       <div class="ed-chips">
-        <span class="ed-chip"><i class="dot red"></i><b>15 / 22</b> drains exceed <abbr class="ed-term" tabindex="0" data-tip="Biochemical Oxygen Demand — measures organic sewage load; higher means less oxygen in the river.">BOD</abbr> norms</span>
-        <span class="ed-chip"><i class="dot amber"></i><b>7 / 30</b> <abbr class="ed-term" tabindex="0" data-tip="Sewage Treatment Plant — cleans household wastewater before it enters drains or the river.">STP</abbr> sheets non-compliant</span>
-        <span class="ed-chip"><i class="dot teal"></i><b>0 / 7</b> <abbr class="ed-term" tabindex="0" data-tip="Automated real-time water-quality stations publishing hourly readings publicly.">live sensors</abbr> in Delhi</span>
+        <span class="ed-chip"><i class="dot red"></i><b id="audit-drains">—</b> drains above the <abbr class="ed-term" tabindex="0" data-tip="Biochemical oxygen demand measures how much oxygen microbes use to break down organic matter.">BOD</abbr> limit</span>
+        <span class="ed-chip"><i class="dot amber"></i><b id="audit-units">—</b> <abbr class="ed-term" tabindex="0" data-tip="Sewage Treatment Plant — cleans household wastewater before it enters drains or the river.">STP</abbr> units failed testing</span>
+        <span class="ed-chip"><i class="dot teal"></i><b id="audit-rehab">—</b> under rehabilitation</span>
       </div>
+      <p id="audit-caption">Loading the dated DPCC audit…</p>
 
-      <div class="ed-audience-note" role="note">
-        <div>
-          <span class="ed-audience-tag">Technical Track · Water, Sanitation &amp; Policy</span>
-          <p>Covers drain engineering, treatment plants, river flow, and telemetry — most relevant for engineers, planners, and municipal practitioners. <strong>Not from the sector?</strong> Local sightings are still welcome below, or jump to everyday civic-design ideas.</p>
-        </div>
-        <button type="button" class="ed-audience-jump" data-jump-track="ritual">Visarjan &amp; Bridges →</button>
-      </div>
     </div>
-
-    <div class="ed-sec-label">Tap a pillar to inspect</div>
+    <div class="ed-sec-label">Explore the solutions</div>
     <div id="grid-sewage" class="ed-grid"></div>
     <div id="bp-sewage" class="ed-blueprint" hidden aria-live="polite"></div>
   </section>
@@ -62,25 +66,25 @@
   <!-- TRACK 2: VISARJAN, NIRMALYA & BRIDGES -->
   <section id="panel-ritual" class="ed-panel" role="tabpanel" aria-labelledby="tab-ritual" hidden>
     <div class="ed-hero">
-      <span class="ed-kicker rit">Track 2 · Ritual-First Civic Design (Proposed)</span>
-      <h1>Preserve the dignity of water immersion — off the bridge.</h1>
-      <p>Bans exist on paper, but static roadside drop boxes fail. Durable adoption needs civic spaces that feel sacred, keep flowing water, and beat a 20-second bridge stop.</p>
+      <span class="ed-kicker rit">Ideas for local testing</span>
+      <h2>Returning offerings with care</h2>
+      <p>These concepts explore how people could return offerings near home or before reaching a bridge. Each needs local testing.</p>
       <div class="ed-chips">
-        <span class="ed-chip"><i class="dot red"></i><b>Dustbin stigma</b> kills drop-box adoption</span>
-        <span class="ed-chip"><i class="dot amber"></i><b>No flowing water</b> breaks ritual closure</span>
-        <span class="ed-chip"><i class="dot teal"></i><b>20-sec stop</b> beats roadside bins</span>
+        <span class="ed-chip"><i class="dot red"></i><b>Dustbin stigma</b> to investigate</span>
+        <span class="ed-chip"><i class="dot amber"></i><b>No flowing water</b> may limit acceptance</span>
+        <span class="ed-chip"><i class="dot teal"></i><b>Convenience</b> to test with visitors</span>
       </div>
     </div>
 
-    <div class="ed-sec-label">Tap a concept to inspect</div>
+    <div class="ed-sec-label">Explore the ideas</div>
     <div id="grid-ritual" class="ed-grid"></div>
     <div id="bp-ritual" class="ed-blueprint" hidden aria-live="polite"></div>
 
     <!-- Track 2 Only: Visual Circular Loop -->
     <div class="ed-loop-band" aria-label="Closing the circular loop">
       <div class="ed-loop-head">
-        <h3>Closing the Loop — Zero-Landfill Trust</h3>
-        <span>Offerings are visibly processed, never sent to municipal dumps</span>
+        <h3>Where could these materials go?</h3>
+        <span>Proposed paths for recovering materials from offerings</span>
       </div>
       <div class="ed-loop-steps">
         <div class="ed-loop-step">
@@ -95,8 +99,8 @@
         </div>
         <div class="ed-loop-step">
           <small>03 · Textiles</small>
-          <strong>SHG Upcycling</strong>
-          <span>Sacred cloth cleaned &amp; repurposed by women's SHGs.</span>
+          <strong>Fabric reuse</strong>
+          <span>Sacred cloth cleaned &amp; repurposed by women’s self-help groups.</span>
         </div>
         <div class="ed-loop-step">
           <small>04 · Devotees</small>
@@ -120,47 +124,45 @@
       </div>
     </div>
 
-    <div class="ed-inbox-banner" role="note">
-      <div class="ed-inbox-badge">Private Inbox · No Sign-In</div>
-      <p>Have a practical solution idea, ground observation, or local contact who could help? Share it privately below — only the YAMTAR team can view submissions, so you can safely include your contact details for follow-up. <strong>Shortlisted ideas may be shared with relevant government bodies or NGO projects working on the Yamuna.</strong></p>
-    </div>
-
     <div id="disc-status" class="ed-status" role="status" aria-live="polite" hidden></div>
 
-    <form id="disc-form" class="ed-form" hidden>
+    <form id="disc-form" tabindex="-1" aria-labelledby="disc-heading" class="ed-form" hidden>
+      <p class="form-privacy"><strong>Private note to YAMTAR</strong> · A copy stays in this browser without your contact details. Shortlisted ideas may go to public agencies or NGOs. Keep personal details out of the note.</p>
       <div class="ed-kind-row" role="group" aria-label="Submission type">
-        <button type="button" data-kind="idea" class="active">Solution idea</button>
-        <button type="button" data-kind="blocker">Why it stalls / Blocker</button>
-        <button type="button" data-kind="tried">Already tried</button>
-        <button type="button" data-kind="works">Why it works</button>
-      </div>
-
-      <div class="ed-form-grid">
-        <div class="ed-field">
-          <label for="disc-topic">Topic</label>
-          <select id="disc-topic"></select>
-        </div>
-        <div class="ed-field">
-          <label for="disc-author">Your name or role (optional)</label>
-          <input id="disc-author" type="text" maxlength="80" placeholder="e.g. Citizen, Engineer, RWA, NGO">
-        </div>
+        <button type="button" data-kind="observation" class="active" aria-pressed="true">I saw something</button>
+        <button type="button" data-kind="idea">I have an idea</button>
+        <button type="button" data-kind="blocker">What’s blocking it</button>
+        <button type="button" data-kind="tried">We tried this</button>
+        <button type="button" data-kind="works">What worked</button>
       </div>
 
       <div class="ed-field">
-        <label for="disc-body">Solution idea or ground observation</label>
+        <label for="disc-topic">Place or topic</label>
+        <select id="disc-topic"></select>
+      </div>
+
+      <div class="ed-field">
+        <label id="disc-prompt" for="disc-body">Solution idea or ground observation</label>
         <textarea id="disc-body" required maxlength="1500" placeholder="Share a practical idea, what happened on the ground, why something worked or stalled, or what support it needs..."></textarea>
       </div>
 
-      <div class="ed-form-grid">
-        <div class="ed-field">
-          <label for="disc-contact">Private contact for follow-up (optional · never public)</label>
-          <input id="disc-contact" type="text" maxlength="140" placeholder="Email, phone/WhatsApp, or LinkedIn">
+      <details class="optional-fields">
+        <summary>Add a name, contact or reference (optional)</summary>
+        <div class="ed-form-grid">
+          <div class="ed-field">
+            <label for="disc-author">Your name or role (optional)</label>
+            <input id="disc-author" type="text" maxlength="80" placeholder="e.g. Citizen, Engineer, RWA, NGO">
+          </div>
+          <div class="ed-field">
+            <label for="disc-contact">Private contact for follow-up (optional · never public)</label>
+            <input id="disc-contact" type="text" maxlength="140" placeholder="Email, phone/WhatsApp, or LinkedIn">
+          </div>
+          <div class="ed-field">
+            <label for="disc-ref">Public link or reference (optional)</label>
+            <input id="disc-ref" type="url" maxlength="300" placeholder="https://...">
+          </div>
         </div>
-        <div class="ed-field">
-          <label for="disc-ref">Public link or reference (optional)</label>
-          <input id="disc-ref" type="url" maxlength="300" placeholder="https://...">
-        </div>
-      </div>
+      </details>
 
       <div class="ed-hp" aria-hidden="true">
         <label for="disc-hp">Leave this field empty</label>
@@ -185,6 +187,9 @@
   </footer>
 </main>
 
+<script src="modules/citizen.js"></script>
+<script src="modules/assessment.js"></script>
+<script src="modules/inbox.js"></script>
 <script src="modules/solutions.js"></script>
 </body>
 </html>

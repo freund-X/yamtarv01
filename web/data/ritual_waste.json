@@ -25,10 +25,10 @@
       "label": "Track 1 · Liquid Sewage & Flow Cutoff",
       "cadence": "Continuous — 365 days/year",
       "what_enters": "Untreated domestic sewage, industrial effluent, and detergent surfactants via 22 urban drains",
-      "river_impact": "Zero dissolved oxygen (anoxia), extreme BOD & faecal coliform, toxic foam below Okhla Barrage",
+      "river_impact": "Low dissolved oxygen, extreme BOD & faecal coliform, toxic foam below Okhla Barrage",
       "city_impact": "Unsafe ghat water contact and ammonia spikes disrupting Delhi water-treatment plants",
       "lab_visibility": "Tracked monthly by DPCC river lab sheets (BOD, DO, FC, NH₄-N)",
-      "solution_track": "Engineering & telemetry: tap 15 failing drains, fix 7 non-compliant STPs, restore e-flow, publish live OCEMS/OLMS data"
+      "solution_track": "Engineering & telemetry: intercept polluted drains, upgrade non-compliant treatment units, restore e-flow, publish live OCEMS/OLMS data"
     },
     "ritual_solid": {
       "label": "Track 2 · Visarjan, Nirmalya & Bridge Dumping",
