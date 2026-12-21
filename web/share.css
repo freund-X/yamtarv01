@@ -9,7 +9,11 @@ select.tour-lang{width:auto;min-width:0;flex:none;color-scheme:dark;letter-spaci
 .tour-settings{margin:0 0 10px;flex-wrap:wrap}
 .tour-settings .tour-lang,.story-dock .hud-btn{min-height:38px;border-radius:10px;font:600 14px/1.4 var(--sans);letter-spacing:0;text-transform:none}
 .story-dock .hud-btn{padding:6px 12px}
-#story-voice[aria-pressed=true]{color:var(--sea);border-color:var(--sea)}
+.tour-settings .hud-btn{display:flex;align-items:center;gap:6px;color:var(--ink-2)}
+.tour-settings .hud-btn[hidden]{display:none}
+.tour-settings .hud-btn::before{content:"";width:8px;height:8px;border-radius:50%;border:1px solid currentColor}
+.tour-settings .hud-btn[aria-pressed=true]{color:var(--sea);background:#143c3f;border-color:#50958b}
+.tour-settings .hud-btn[aria-pressed=true]::before{background:currentColor}
 #voice-status{flex:1 1 152px;font:400 14px/1.45 var(--sans);color:var(--ink-2)}
 #voice-status:empty,#share-status:empty{display:none}
 .story-dock:lang(hi) :is(.story-kicker,.story-title,.story-text,.story-dots button,.smetric){font-family:var(--sans);letter-spacing:normal;line-height:1.45}
@@ -35,6 +39,8 @@ select.tour-lang{width:auto;min-width:0;flex:none;color-scheme:dark;letter-spaci
 #share-url{width:100%;box-sizing:border-box;margin-top:10px;background:#10292f;color:var(--ink);padding:10px;border:1px solid var(--sea)}
 @media(max-width:600px){
   #share-dialog{padding:14px}
+  .tour-settings{gap:5px}
+  .tour-settings .hud-btn{padding:6px 8px;font-size:13px}
   .story-dock .hud-btn,.tour-settings .tour-lang{min-height:44px}
   .tour-lang{padding:7px}
   #story-language{min-width:68px;font-size:15px}
@@ -46,5 +52,11 @@ select.tour-lang{width:auto;min-width:0;flex:none;color-scheme:dark;letter-spaci
   .story-dock .story-btns .hud-btn{padding:6px 4px;font-size:13px}
   .story-dock .story-btns .icon-btn{width:38px}
   #share-dialog h2{font-size:18px}
+  .tour-settings .hud-btn{gap:4px;padding:5px;font-size:12px}
+  .tour-settings .tour-lang{padding:5px;font-size:13px}
   #hero-fly{font-size:14px}
 }
+
+.story-dock .story-progress-track{height:3px;border-radius:4px}
+.story-dock .story-progress-fill{transition:none;background:var(--sea)}
+.story-dock .smetric{text-transform:none}

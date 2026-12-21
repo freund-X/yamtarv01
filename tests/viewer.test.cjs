@@ -250,3 +250,70 @@ test("speech is opt-in, cancels cleanly and falls back when a language is unavai
     delete globalThis.SpeechSynthesisUtterance;
   }
 });
+
+require("../web/audio/tour/manifest.js");
+const playback = require("../web/modules/playback.js");
+const fs = require("node:fs");
+const path = require("node:path");
+const { createHash } = require("node:crypto");
+
+test("all tour captions match the shipped recordings and chapter clocks", () => {
+  for (const lang of ["en", "hi"]) {
+    let ms = 0;
+    for (let i = 0; i < story.count; i++) {
+      const item = playback.track(i, lang);
+      assert.ok(item, "regenerate missing or stale recording " + lang + " " + (i + 1));
+      assert.equal(item.line, story.line(i, lang));
+      const data = fs.readFileSync(path.join(__dirname, "../web", item.url.split("?")[0]));
+      assert.equal(createHash("sha256").update(data).digest("hex").slice(0, 12), item.version);
+      assert.ok(data.length > 10000);
+      assert.ok(item.ms > 2000 && playback.duration(i, lang) >= item.ms);
+      ms += playback.duration(i, lang);
+    }
+    assert.ok(ms >= 59999 && ms < 66000);
+  }
+});
+
+test("only an explicit request plays a clip, and a paused clip resumes in place", () => {
+  let audio;
+  const before = globalThis.Audio;
+  globalThis.Audio = class {
+    constructor() { audio = this; }
+    play() { this.playing = true; return Promise.resolve(); }
+    pause() { this.playing = false; }
+  };
+  const notices = [];
+  const player = playback.create(s => notices.push(s));
+  try {
+    player.start(0, "en", false, true);
+    assert.ok(!audio.playing);
+    assert.ok(!audio.src);
+    player.start(0, "en", true, false);
+    assert.equal(audio.playing, false);
+    player.resume();
+    assert.equal(audio.playing, true);
+    audio.currentTime = 3;
+    const stale = audio.onended;
+    player.pause();
+    const fraction = 3000 / playback.duration(0, "en");
+    assert.equal(player.progress(), fraction);
+    player.resume();
+    assert.equal(audio.currentTime, 3);
+    player.start(2, "hi", true, true);
+    stale();
+    assert.equal(audio.playing, true);
+    assert.match(audio.src, /hi-3\.mp3/);
+    audio.currentTime = 2;
+    player.silence();
+    assert.equal(audio.playing, false);
+    assert.ok(player.progress() >= 2000 / playback.duration(2, "hi"));
+    player.start(3, "hi", true, true);
+    audio.onerror();
+    assert.deepEqual(notices.slice(-2), ["device", "silent"]);
+    assert.equal(audio.playing, false);
+  } finally {
+    player.stop();
+    if (before) globalThis.Audio = before;
+    else delete globalThis.Audio;
+  }
+});

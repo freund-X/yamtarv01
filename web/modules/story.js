@@ -3,46 +3,46 @@
   "use strict";
   const chapters = [
     {
-      en: ["Source", "The Himalayan source", "The Yamuna begins in the Himalayas.",
-        "From the Yamunotri glacier, the river travels towards the plains. At Hathnikund, canals take much of its flow."],
-      hi: ["स्रोत", "हिमालय से शुरुआत", "यमुना हिमालय से निकलती है।",
-        "यमुनोत्री हिमनद से नदी मैदानों की ओर बढ़ती है। हथिनीकुंड में इसका काफ़ी पानी नहरों में चला जाता है।"],
+      en: ["Source", "The Himalayas", "High in the Himalayas, the Yamuna begins.",
+        "Follow her down to Delhi. What happens to the water along the way?"],
+      hi: ["स्रोत", "हिमालय", "हिमालय की गोद में यमुना जन्म लेती है।",
+        "आइए, यमुना के साथ दिल्ली तक चलें। रास्ते में पानी कैसे बदलता है?"],
     },
     {
-      en: ["Water", "Wazirabad", "Delhi draws drinking water at Wazirabad.",
-        "The barrage holds water back. Less fresh water remains downstream to dilute wastewater."],
-      hi: ["पानी", "वज़ीराबाद", "दिल्ली को वज़ीराबाद से पीने का पानी मिलता है।",
-        "बैराज पानी रोकता है। आगे नदी में कम साफ़ पानी बचता है, इसलिए गंदा पानी मिलने पर प्रदूषण का असर बढ़ता है।"],
+      en: ["Water", "Wazirabad", "At Wazirabad, Delhi draws drinking water.",
+        "Less fresh water flows past the barrage to dilute the wastewater ahead."],
+      hi: ["पानी", "वज़ीराबाद", "वज़ीराबाद में दिल्ली पीने का पानी लेती है।",
+        "आगे गंदा पानी मिलता है, पर नदी में साफ़ पानी कम बचता है।"],
     },
     {
-      en: ["Drains", "Below Wazirabad", "A major drain joins the river.",
-        "Just 600 metres below Wazirabad, the Najafgarh Drain carries wastewater into the Yamuna."],
-      hi: ["नाले", "वज़ीराबाद के आगे", "एक बड़ा नाला यमुना में मिलता है।",
-        "वज़ीराबाद से सिर्फ़ छह सौ मीटर आगे नजफ़गढ़ नाला गंदा पानी यमुना में लाता है।"],
+      en: ["Drains", "Below Wazirabad", "Six hundred metres downstream, the river changes.",
+        "The Najafgarh drain brings in wastewater. How much oxygen is left?"],
+      hi: ["नाले", "वज़ीराबाद के आगे", "सिर्फ़ छह सौ मीटर आगे नदी बदल जाती है।",
+        "नजफ़गढ़ नाला गंदा पानी यमुना में लाता है। यहाँ ऑक्सीजन का स्तर देखिए।"],
     },
     {
-      en: ["Bridges", "Bridges and visarjan", "What reaches the river from bridges?",
-        "When worshippers return flowers to the river, plastic wrapping can go in too. Where could people leave offerings instead?"],
-      hi: ["पुल", "पुल और विसर्जन", "पुलों से नदी में क्या पहुँचता है?",
-        "फूलों के साथ प्लास्टिक की थैलियाँ भी नदी में जा सकती हैं। पूजा की सामग्री सम्मान से इकट्ठा करने की जगह कहाँ बन सकती है?"],
+      en: ["Bridges", "Bridges and offerings", "Flowers float beneath the bridges.",
+        "Plastic wrapping can follow them into the river. Where could we collect offerings with care?"],
+      hi: ["पुल", "पुल और पूजा सामग्री", "पूजा के फूलों के साथ प्लास्टिक भी नदी में पहुँच सकता है।",
+        "हम इन फूलों को सम्मान से कहाँ इकट्ठा कर सकते हैं?"],
     },
     {
-      en: ["Foam", "Okhla", "Why does foam collect at Okhla?",
-        "Water tumbles over the barrage. Detergents in the water can trap bubbles and form persistent foam."],
-      hi: ["झाग", "ओखला", "ओखला में झाग क्यों जमा होता है?",
-        "बैराज से पानी गिरता है तो उसमें बुलबुले बनते हैं। पानी में मिले डिटर्जेंट की वजह से झाग देर तक रह सकता है।"],
+      en: ["Foam", "Okhla", "Why does foam gather at Okhla?",
+        "Water tumbles over the barrage. Detergents can trap air bubbles, keeping that foam afloat."],
+      hi: ["झाग", "ओखला", "ओखला में झाग क्यों बनता है?",
+        "गिरते पानी में बुलबुले बनते हैं। डिटर्जेंट की वजह से झाग देर तक रहता है।"],
     },
     {
-      en: ["Data", "Monitoring the river", "How recently was the water tested?",
-        "Delhi’s river samples come from monthly lab reports. Sensors elsewhere in the basin have separate observation dates."],
-      hi: ["जाँच", "नदी की निगरानी", "पानी की जाँच कब हुई थी?",
-        "दिल्ली में नदी के पानी की जाँच की रिपोर्ट हर महीने आती है। दूसरे इलाकों के सेंसर के आँकड़ों की तारीखें अलग हैं।"],
+      en: ["Data", "Monitoring the river", "When was this water tested?",
+        "Delhi’s labs report monthly. Look at the dates before you compare two places."],
+      hi: ["जाँच", "नदी की निगरानी", "हर जाँच उस वक़्त की तस्वीर है।",
+        "दिल्ली में हर महीने रिपोर्ट आती है। दो जगहों की तुलना से पहले तारीख़ देखिए।"],
     },
     {
-      en: ["Next", "Downstream of Delhi", "What happens downstream of Okhla?",
-        "Follow the water to Asgarpur. Check what work is planned at each drain and share what you’ve seen."],
-      hi: ["आगे", "दिल्ली के आगे", "ओखला के बाद क्या होता है?",
-        "नदी के साथ असगरपुर तक चलिए। देखिए किस नाले पर क्या काम होना है और बताइए कि आपने वहाँ क्या देखा।"],
+      en: ["Act", "Downstream of Delhi", "The Yamuna flows on beyond Delhi.",
+        "Find a drain near you. See what’s being done, and tell us what you’ve seen."],
+      hi: ["जुड़ें", "दिल्ली के आगे", "दिल्ली के आगे भी यमुना का सफ़र जारी है।",
+        "पास का नाला चुनिए। वहाँ क्या काम हुआ है? जो देखा, हमें बताइए।"],
     },
   ];
 
@@ -91,7 +91,12 @@
     return { speak, stop, busy: () => Boolean(current) };
   }
 
-  const api = { caption, count: chapters.length, narrator };
+  function line(index, lang) {
+    const { title, text } = caption(index, lang);
+    return title + " " + text;
+  }
+
+  const api = { caption, count: chapters.length, narrator, line };
   if (typeof module !== "undefined") module.exports = api;
   else root.YAMTAR_STORY = api;
 })(globalThis);

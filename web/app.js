@@ -134,7 +134,7 @@
     structFilter: "all", gapDrainFilter: "all", highlightGapId: null, openSections: new Set(),
     drawerSize: "normal", drawerPx: 448, expandedFrameKey: null,
     sat: { on: false, opacity: 0.85 },
-    story: { active: false, playing: false, index: 0, startedAt: 0, durationMs: 60000 / 7, raf: 0, chapters: [] },
+    story: { active: false, playing: false, index: 0, finished: false, raf: 0, chapters: [] },
     flowAnim: { raf: 0, paths: [], particles: [], lastTs: 0 },
     orbitRaf: 0, orbitLastTs: 0, timePlayTimer: 0,
   };
@@ -715,7 +715,7 @@
     }
     const sheet = !desk && !document.body.classList.contains("drawer-closed") && !st.cleanMode;
     const bottom = sheet ? Math.min($("#context-drawer").offsetHeight, Math.floor(hgt * 0.66))
-      : st.story.active ? Math.min(260, Math.floor(hgt * 0.38))
+      : st.story.active ? Math.min($("#story-dock").offsetHeight + 10, Math.floor(hgt * 0.69))
       : !desk && !$("#hero-card").hidden ? Math.min($("#hero-card").offsetHeight, Math.floor(hgt * 0.55))
       : Math.min(72, Math.floor(hgt * 0.14));
     return { top: Math.min(34, Math.floor(hgt * 0.08)), left, right, bottom };
@@ -1163,24 +1163,33 @@
   const cards = window.YAMTAR_CARDS;
   let storyLang = "en", voiceEnabled = false;
   const tourMonth = () => st.month === "latest" ? st.meta.latest_usable_month : st.month;
-  const narrator = story.narrator(() => {
-    voiceEnabled = false;
+  const playback = window.YAMTAR_PLAYBACK;
+  const water = playback.river();
+  let riverEnabled = false;
+  const player = playback.create(status => {
+    const hi = storyLang === "hi";
+    if (status === "silent") voiceEnabled = false;
+    $("#voice-status").textContent = status === "silent"
+      ? (hi ? "आवाज़ उपलब्ध नहीं। आप कहानी पढ़ सकते हैं।" : "Audio unavailable. The captions will continue.")
+      : status === "device" ? (hi ? "डिवाइस की आवाज़" : "Using a device voice") : "";
     updatePlayback();
-    $("#voice-status").textContent = storyLang === "hi"
-      ? "इस डिवाइस पर हिन्दी आवाज़ उपलब्ध नहीं है। आप कहानी पढ़ सकते हैं।"
-      : "No English voice available here. You can still read the story.";
   });
   function updatePlayback() {
     const hi = storyLang === "hi";
     $("#story-voice").setAttribute("aria-pressed", String(voiceEnabled));
-    $("#story-voice").textContent = voiceEnabled ? (hi ? "आवाज़ बंद करें" : "Mute") : (hi ? "सुनें" : "Listen");
+    $("#story-voice").textContent = hi ? "AI आवाज़" : "AI voice";
+    $("#story-river").setAttribute("aria-pressed", String(riverEnabled));
+    $("#story-river").textContent = hi ? "नदी की ध्वनि" : "River sound";
     $("#story-play").textContent = st.story.finished ? (hi ? "फिर चलाएँ" : "Replay")
       : st.story.playing ? (hi ? "रोकें" : "Pause") : (hi ? "चलाएँ" : "Play");
   }
-  function speakChapter() {
-    if (!voiceEnabled || !st.story.playing) return;
-    const ch = st.story.chapters[st.story.index];
-    narrator.speak(ch.title + " " + ch.text, storyLang);
+  function flyChapter(ch, progress = 0) {
+    if (!st.map) return;
+    const duration = playback.duration(st.story.index, storyLang);
+    const remaining = Math.max(0, 0.52 - progress) * duration;
+    if (progress && !remaining) return;
+    st.map.flyTo({ ...ch.camera, padding: mapPadding(),
+      duration: reducedMotion.matches || !st.story.playing ? 0 : Math.round(remaining) });
   }
   function setStoryLanguage(lang) {
     storyLang = lang === "hi" ? "hi" : "en";
@@ -1191,7 +1200,7 @@
     language.lang = hi ? "en" : "hi";
     language.setAttribute("aria-label", hi ? "Switch tour to English" : "हिन्दी में कहानी");
     $("#hero-fly span").lang = $("#story-dock").lang = storyLang;
-    $("#hero-fly span").textContent = hi ? "60 सेकंड में यमुना" : "60-second river tour";
+    $("#hero-fly span").textContent = hi ? "कहानी सुनें · 60 सेकंड" : "Listen · 60s river tour";
     $("#story-share").textContent = hi ? "साझा करें" : "Share";
     $("#story-prev").title = hi ? "पिछला अध्याय" : "Previous chapter";
     $("#story-next").title = hi ? "अगला अध्याय" : "Next chapter";
@@ -1211,6 +1220,10 @@
   function buildStoryChapters() {
     const hi = storyLang === "hi";
     const storyMonth = tourMonth();
+    const bodColor = row => {
+      if (!Number.isFinite(row?.bod) || row.flags?.bod) return "";
+      return row.bod > STD.bod ? "crit" : "sig";
+    };
     const oxygenReading = row => {
       const reading = assessment.oxygen(row);
       if (!hi) return "Oxygen " + reading;
@@ -1244,8 +1257,8 @@
         metric: "bod",
         blindspot: false,
         metrics: [
-          { text: (hi ? "पल्ला BOD " : "PALLA BOD ") + (palla ? fmt(palla.bod) + " MG/L" : "–"), cls: "sig" },
-          { text: (hi ? "वज़ीराबाद BOD " : "WAZIRABAD BOD ") + (waz ? fmt(waz.bod) + " MG/L" : "–"), cls: "warn" },
+          { text: (hi ? "पल्ला BOD " : "PALLA BOD ") + (palla ? fmt(palla.bod) + " mg/L" : "–"), cls: bodColor(palla) },
+          { text: (hi ? "वज़ीराबाद BOD " : "WAZIRABAD BOD ") + (waz ? fmt(waz.bod) + " mg/L" : "–"), cls: bodColor(waz) },
           { text: (hi ? "स्नान का मानक ≤ 3 mg/L" : "BATHING NORM ≤ 3 MG/L"), cls: "" },
         ],
         source: { title: "CSE Agenda + DPCC " + mStr, url: "https://www.cseindia.org/content/downloadreports/12691" },
@@ -1257,8 +1270,8 @@
         metric: "bod",
         blindspot: false,
         metrics: [
-          { text: (hi ? "आईएसबीटी BOD " : "ISBT BOD ") + (isbt ? fmt(isbt.bod) + " MG/L" : "–"), cls: "crit" },
-          { text: oxygenReading(isbt), cls: "crit" },
+          { text: (hi ? "आईएसबीटी BOD " : "ISBT BOD ") + (isbt ? fmt(isbt.bod) + " mg/L" : "–"), cls: bodColor(isbt) },
+          { text: oxygenReading(isbt), cls: "" },
           { text: mStr, cls: "warn" },
         ],
         source: { title: "CSE Load Study & CPCB CEPI", url: njStruct && njStruct.facts[0] ? njStruct.facts[0].url : "https://cpcb.nic.in/" },
@@ -1292,8 +1305,8 @@
         metric: "bod",
         blindspot: false,
         metrics: [
-          { text: (hi ? "ओखला BOD " : "OKHLA BOD ") + (okhla ? fmt(okhla.bod) + " MG/L" : "–"), cls: "crit" },
-          { text: oxygenReading(okhla), cls: "crit" },
+          { text: (hi ? "ओखला BOD " : "OKHLA BOD ") + (okhla ? fmt(okhla.bod) + " mg/L" : "–"), cls: bodColor(okhla) },
+          { text: oxygenReading(okhla), cls: "" },
           { text: mStr, cls: "warn" },
         ],
         source: { title: "Rajya Sabha / CPCB Froth Reply", url: okhlaStruct && okhlaStruct.facts[0] ? okhlaStruct.facts[0].url : "https://theprint.in/" },
@@ -1321,15 +1334,15 @@
         evidence: null,
       },
       {
-        camera: { center: [78.65, 27.45], zoom: 6.4, pitch: 42, bearing: 10 },
+        camera: { center: [77.3928, 28.4666], zoom: 10.4, pitch: 42, bearing: 10 },
         terrainExag: 1.5,
         metric: "bod",
         blindspot: true,
         metrics: [
-          { text: (hi ? "असगरपुर BOD " : "Asgarpur BOD ") + (asg?.bod != null ? fmt(asg.bod) + " mg/L" : "–") + " · " + mStr, cls: "sig" },
+          { text: (hi ? "असगरपुर BOD " : "Asgarpur BOD ") + (asg?.bod != null ? fmt(asg.bod) + " mg/L" : "–") + " · " + mStr, cls: bodColor(asg) },
           { text: (hi ? "नदी का BOD मानक ≤ " : "River BOD benchmark ≤ ") + STD.bod + " mg/L", cls: "warn" },
         ],
-        source: { title: (hi ? "देखें क्या काम हो रहा है" : "See what’s being done"), url: null, action: () => { exitStory(); showProgress(); } },
+        source: { title: (hi ? "नाला चुनें और अपना अनुभव बताएँ" : "Choose a drain and share what you saw"), url: null, action: () => { exitStory(); showProgress(); } },
         evidence: null,
       },
     ].map((ch, index) => ({ ...ch, ...story.caption(index, storyLang) }));
@@ -1350,13 +1363,10 @@
     const chs = st.story.chapters;
     if (!chs.length) return;
     idx = (idx + chs.length) % chs.length;
-    narrator.stop();
     st.story.finished = false;
     $("#story-progress-fill").style.width = "0%";
     $("#story-dock").scrollTop = 0;
     st.story.index = idx;
-    st.story.elapsed = 0;
-    st.story.startedAt = performance.now();
     if (typeof keepPlaying === "boolean") st.story.playing = keepPlaying;
 
     const ch = chs[idx];
@@ -1409,34 +1419,36 @@
       stopOrbit();
       if (ch.camera.zoom >= 12.0 && !st.vectorLoaded) ensureVectorLayers();
       syncTerrainForViewport(ch.camera.center[1] > 29.0 ? (ch.terrainExag || 1.8) : null, ch.camera.center[1]);
-      st.map.flyTo({ ...ch.camera, padding: mapPadding(), duration: reducedMotion.matches ? 0 : 2200 });
+      flyChapter(ch);
     }
     const info = cards.describe(cards.chapter(idx, tourMonth(), st.readings), storyLang);
     try { history.replaceState(null, "", info.hash); } catch (_) {}
-    speakChapter();
+    player.start(idx, storyLang, voiceEnabled, st.story.playing);
+    water.play(riverEnabled && st.story.playing);
   }
 
-  function tickStory(ts) {
+  function tickStory() {
     if (!st.story.active) return;
     st.story.raf = requestAnimationFrame(tickStory);
     const bar = $("#story-progress-fill");
     if (!st.story.playing) return;
-    const elapsed = ts - st.story.startedAt;
-    const pct = Math.min(100, (elapsed / st.story.durationMs) * 100);
-    if (bar) bar.style.width = pct.toFixed(1) + "%";
-    if (elapsed >= st.story.durationMs && !narrator.busy()) {
+    const pct = player.progress();
+    if (bar) bar.style.width = (pct * 100).toFixed(1) + "%";
+    if (pct >= 1) {
       if (st.story.index < st.story.chapters.length - 1) {
         goStoryChapter(st.story.index + 1, true);
       } else {
         st.story.playing = false;
         st.story.finished = true;
+        water.close();
         updatePlayback();
         if (bar) bar.style.width = "100%";
       }
     }
   }
 
-  function startStory(startIndex = 0) {
+  function startStory(startIndex = 0, withVoice = false) {
+    voiceEnabled = withVoice;
     // Some browsers populate the voice list asynchronously after the first lookup.
     try { window.speechSynthesis?.getVoices(); } catch { /* Captions still work. */ }
     if (st.gapsMode) setGapsMode(false, false);
@@ -1462,8 +1474,11 @@
   }
 
   function exitStory() {
-    narrator.stop();
+    player.stop();
+    water.close();
+    riverEnabled = false;
     voiceEnabled = false;
+    if (st.map) st.map.stop();
     $("#voice-status").textContent = "";
     st.story.active = false;
     st.story.playing = false;
@@ -3088,7 +3103,7 @@
     // Story & Hero controls
     setStoryLanguage(storyLang);
     $("#btn-story").addEventListener("click", () => { st.story.active ? setCitizenMode("health") : startStory(0); });
-    $("#hero-fly").addEventListener("click", () => startStory(0));
+    $("#hero-fly").addEventListener("click", () => startStory(0, true));
     const progress = $("#hero-progress");
     const firstDrain = st.gaps?.progress?.projects[0]?.drains[0];
     progress.hidden = !firstDrain;
@@ -3121,29 +3136,37 @@
     $("#story-language").addEventListener("click", () => setStoryLanguage(storyLang === "hi" ? "en" : "hi"));
     $("#story-language-live").addEventListener("change", e => setStoryLanguage(e.target.value));
     $("#story-voice").addEventListener("click", () => {
-      const wasPaused = !st.story.playing;
-      $("#voice-status").textContent = "";
       voiceEnabled = !voiceEnabled;
-      if (voiceEnabled) {
-        st.story.playing = true;
-        st.story.finished = false;
-        st.story.startedAt = performance.now();
-        speakChapter();
-        if (wasPaused && !voiceEnabled) st.story.playing = false;
-      } else narrator.stop();
+      if (voiceEnabled && !st.story.finished) {
+        player.start(st.story.index, storyLang, true, st.story.playing);
+        $("#story-progress-fill").style.width = "0%";
+      } else if (!voiceEnabled) player.silence();
+      updatePlayback();
+    });
+    $("#story-river").hidden = !window.AudioContext;
+    $("#story-river").addEventListener("click", () => {
+      riverEnabled = !riverEnabled;
+      if (!water.play(riverEnabled && st.story.playing)) {
+        riverEnabled = false;
+        $("#story-river").hidden = true;
+      }
       updatePlayback();
     });
     $("#story-play").addEventListener("click", () => {
       if (st.story.finished) return goStoryChapter(0, true);
       st.story.playing = !st.story.playing;
       if (st.story.playing) {
-        st.story.startedAt = performance.now() - (voiceEnabled ? 0 : st.story.elapsed || 0);
-        speakChapter();
+        player.resume();
+        flyChapter(st.story.chapters[st.story.index], player.progress());
       } else {
-        st.story.elapsed = performance.now() - st.story.startedAt;
-        narrator.stop();
+        player.pause();
+        if (st.map) st.map.stop();
       }
+      water.play(riverEnabled && st.story.playing);
       updatePlayback();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && st.story.active && st.story.playing) $("#story-play").click();
     });
     $("#story-share").addEventListener("click", () => {
       if (st.story.playing) $("#story-play").click();

@@ -46,7 +46,29 @@ The shared navigation and comparison labels live in `web/modules/citizen.js`. Na
 
 ## Tour and sharing
 
-Choose **हिन्दी** on the opening card to switch the river tour to Hindi. The seven chapters take about a minute with captions. **Listen** uses a matching browser voice when available, preferring local voices. The tour waits for each spoken chapter to finish. Changing chapters or pausing stops the voice. Resume starts that chapter’s narration again.
+Choose **हिन्दी** on the opening card for Hindi, or leave English selected. **Listen · 60s river tour** starts the narration. Visitors who prefer reduced motion press Play to begin. Shared links open with captions and no audio. **AI voice** switches narration on or off. **River sound** adds a quiet, synthesized background independently. Sharing or leaving the tab pauses playback. Resume continues the recording at the same point.
+
+The seven chapters use 14 static MP3s in `web/audio/tour/`. The player checks each caption against the recording manifest before playing it. If the clip is missing, stale or cannot play, it tries the device voice and then continues with captions. Changing language starts that chapter in the selected language. Dates and laboratory readings stay on screen so each monthly update can reuse the narration.
+
+### Regenerating the tour
+
+Playback requires no cloud credentials or model downloads. The local recordings use [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), voices `af_heart` for English and `hf_alpha` for Hindi. To change the narration, edit the captions in `web/modules/story.js`. Use a separate Python 3.12 environment and Node 22 or later. Download `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the [Kokoro ONNX release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1) into a directory outside the site.
+
+```sh
+python -m pip install kokoro-onnx==0.6.1 soundfile==0.14.0 lameenc==1.9.0
+python scripts/generate-tour.py --model-dir /path/to/kokoro
+node --test tests/viewer.test.cjs
+```
+
+Append `--chapter hi-3` to regenerate just the third Hindi clip. Review place names, pacing and levels, then commit the MP3s and manifest together. Generation runs separately from deployment.
+
+**Optional Google Chirp upgrade.** To use Chirp 3 HD Sulafat for Indian English and Hindi, install `google-cloud-texttospeech` in the same environment, configure Application Default Credentials locally, and enable the Cloud Text-to-Speech API with billing. The following command submits the public scripts to Google and can incur charges. It replaces the recordings. Keep credentials outside the repository.
+
+```sh
+python scripts/generate-tour.py --chirp
+```
+
+### Sharing results
 
 Use **Share** in a chapter, **Share BOD result** at a station or **Share result** in a drain record. The English and Hindi cards include the sampling date or laboratory month. A BOD comparison only describes organic pollution. A missing reading or dry drain gets no passing verdict. Station links keep the laboratory month. Drain links open the latest snapshot for that location, while a saved PNG preserves the dated result.
 

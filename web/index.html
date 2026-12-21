@@ -112,7 +112,7 @@
         <p id="hero-lede" class="hero-lede">Follow the water through Delhi. See where it changes, what’s being done and how you can help.</p>
         <div class="tour-start">
           <button id="hero-fly" class="hud-btn primary hero-cta" type="button">
-            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 3l12 7-12 7Z"/></svg><span>60-second river tour</span>
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 3l12 7-12 7Z"/></svg><span>Listen · 60s river tour</span>
           </button>
           <button type="button" class="tour-lang" id="story-language" value="en" lang="hi" aria-label="हिन्दी में कहानी">हिन्दी</button>
         </div>
@@ -188,7 +188,8 @@
       </div>
       <div class="tour-settings">
         <select id="story-language-live" class="tour-lang" aria-label="Tour language / भाषा"><option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option></select>
-        <button id="story-voice" type="button" class="hud-btn" aria-pressed="false">Listen</button>
+        <button id="story-voice" type="button" class="hud-btn" aria-pressed="false">AI voice</button>
+        <button id="story-river" type="button" class="hud-btn" aria-pressed="false">River sound</button>
         <span id="voice-status" role="status"></span>
       </div>
       <div class="story-body">
@@ -327,6 +328,8 @@
 <script src="modules/assessment.js"></script>
 <script src="modules/citizen.js"></script>
 <script src="modules/story.js"></script>
+<script src="audio/tour/manifest.js"></script>
+<script src="modules/playback.js"></script>
 <script src="modules/cards.js"></script>
 <script src="modules/share.js"></script>
 <script src="modules/progress.js"></script>
