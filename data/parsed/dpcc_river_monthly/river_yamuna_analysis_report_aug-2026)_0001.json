@@ -1,0 +1,40 @@
+{
+  "source_id": "dpcc_river_monthly",
+  "file": "river_yamuna_analysis_report_aug-2026)_0001.pdf",
+  "sha256": "dd60aef11f2b7e424ca7edf7789283afce5dc374cb5cacfaa82221fa207db400",
+  "text_method": "text-layer",
+  "parsed_at": "2026-12-21T10:44:48.512993+00:00",
+  "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_analysis_report_aug-2026%29_0001.pdf",
+  "date": "2026-08-05",
+  "column_order": [
+    "ph",
+    "bod",
+    "cod",
+    "do",
+    "fc"
+  ],
+  "rows": [
+    {
+      "station_id": "isbt",
+      "raw": "Tt R tbl  4th & 5th Floor, ISBT Building, ICashmere Gate, Delhi 110006",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 1"
+      ],
+      "month": "2026-08"
+    },
+    {
+      "station_id": "asgarpur",
+      "raw": "Asgarpur",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 0"
+      ],
+      "month": "2026-08"
+    }
+  ]
+}

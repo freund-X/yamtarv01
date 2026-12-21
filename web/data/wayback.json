@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T17:08:26.231765+00:00",
+  "generated_at": "2026-12-21T10:47:50.682519+00:00",
   "source_url": "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json",
   "portal_url": "https://livingatlas.arcgis.com/wayback/",
   "attribution": "Esri, Maxar, Earthstar Geographics, GIS User Community (World Imagery Wayback)",
@@ -9,7 +9,7 @@
     "lon": 77.313,
     "zoom": 15
   },
-  "total_esri_releases": 199,
+  "total_esri_releases": 200,
   "snapshots": [
     {
       "release_num": 63116,
@@ -98,26 +98,14 @@
     {
       "release_num": 6984,
       "release_date": "2016-09-14",
-      "acquisition_date": null,
-      "resolution_m": null,
-      "sensor": null,
+      "acquisition_date": "2013-06-22",
+      "resolution_m": 0.5,
+      "sensor": "Pleiades",
       "product": null,
       "layer_id": "WB_2016_R16",
       "item_id": "f736a7cd248b468ea60b21ee9d94ca04",
       "item_url": "https://www.arcgis.com/home/item.html?id=f736a7cd248b468ea60b21ee9d94ca04",
       "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/6984/{z}/{y}/{x}"
-    },
-    {
-      "release_num": 23383,
-      "release_date": "2014-12-03",
-      "acquisition_date": "2013-06-22",
-      "resolution_m": 0.5,
-      "sensor": "Pleiades",
-      "product": null,
-      "layer_id": "WB_2014_R19",
-      "item_id": "408d5b24fc4e4650bc7799dd1e1e606f",
-      "item_url": "https://www.arcgis.com/home/item.html?id=408d5b24fc4e4650bc7799dd1e1e606f",
-      "tile_url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/23383/{z}/{y}/{x}"
     },
     {
       "release_num": 30195,

@@ -1,0 +1,84 @@
+{
+  "source_id": "dpcc_river_monthly",
+  "file": "analysis_report_river_yamuna_sep-2026_0001.pdf",
+  "sha256": "db39e805bc7659563a0fbabbbebd2e91f2375e7a8ef58ca581e7bf9cc63f8ce4",
+  "text_method": "text-layer",
+  "parsed_at": "2026-12-21T10:44:48.392543+00:00",
+  "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/analysis_report_river_yamuna_sep-2026_0001.pdf",
+  "date": null,
+  "column_order": [
+    "ph",
+    "bod",
+    "cod",
+    "do",
+    "fc"
+  ],
+  "rows": [
+    {
+      "station_id": "isbt",
+      "raw": "Whyin     4th & 5th Floor, ISBT Building, 1Cashmere Gate, Delhi 110006",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 1"
+      ],
+      "month": null
+    },
+    {
+      "station_id": "wazirabad",
+      "raw": "Wazirabad          7.2  4.0   20          1 300    0.12     0.19",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 7"
+      ],
+      "month": null
+    },
+    {
+      "station_id": "ito",
+      "raw": "ITO Bridge              18.0  60   4.2    17000    0.70     0.97",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 6"
+      ],
+      "month": null
+    },
+    {
+      "station_id": "nizamuddin",
+      "raw": "5. Nizamudin 28.5915608, 7.2",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 2"
+      ],
+      "month": null
+    },
+    {
+      "station_id": "okhla_barrage",
+      "raw": "6.   Okhla   28.545636,",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 1"
+      ],
+      "month": null
+    },
+    {
+      "station_id": "asgarpur",
+      "raw": "Asgarpur 77.3928257 7.6 1 18.o 1 68 1 NIL 38000            1.85",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 10"
+      ],
+      "month": null
+    }
+  ]
+}

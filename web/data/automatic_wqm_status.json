@@ -7,8 +7,8 @@
     "state": "connected (7 basin stations)",
     "connected": true,
     "stations_connected": 7,
-    "latest_ts": "2026-12-14T11:30:00.000Z",
-    "last_checked": "2026-12-14T11:30:00.000Z",
+    "latest_ts": "2026-12-21T10:30:00.000Z",
+    "last_checked": "2026-12-21T10:30:00.000Z",
     "candidates": [],
     "pages_reached": []
   },
@@ -21,9 +21,48 @@
     "connected": false,
     "stations_connected": 0,
     "latest_ts": null,
-    "last_checked": null,
-    "candidates": [],
-    "pages_reached": []
+    "last_checked": "2026-12-21T10:44:56.150305+00:00",
+    "candidates": [
+      {
+        "text": "Compliance Report",
+        "url": "https://environmentclearance.nic.in/Online_State_EC_Complience_Report.aspx",
+        "format": null,
+        "status": "network-error"
+      },
+      {
+        "text": "Real Time Ambient Air Monitoring",
+        "url": "https://dpcc.delhi.gov.in/dpcc/real-time-ambient-air-monitoring",
+        "format": "html",
+        "status": 200
+      },
+      {
+        "text": "View",
+        "url": "https://mcdonline.nic.in/esbm-mcd/citizenMap/doShowMSRRouteTrackingConsole",
+        "format": "html",
+        "status": 200
+      },
+      {
+        "text": "Login for Online Emission/ Effluent Monitoring System",
+        "url": "https://dpcccems.nic.in/login",
+        "format": "html",
+        "status": 200
+      },
+      {
+        "text": "Login For Online Application",
+        "url": "https://dpccocmms.nic.in",
+        "format": "html",
+        "status": 200
+      },
+      {
+        "text": "",
+        "url": "https://etl.mcdonline.nic.in/(S(iis1btsfjv4u55tkdbkh2y2e))/default.aspx",
+        "format": "html",
+        "status": 200
+      }
+    ],
+    "pages_reached": [
+      200
+    ]
   },
   "djb_ocems_stps": {
     "name": "Delhi Jal Board continuous effluent monitoring at sewage treatment plants",
@@ -34,9 +73,24 @@
     "connected": false,
     "stations_connected": 0,
     "latest_ts": null,
-    "last_checked": null,
-    "candidates": [],
-    "pages_reached": []
+    "last_checked": "2026-12-21T10:44:56.150305+00:00",
+    "candidates": [
+      {
+        "text": "Delhi E-Monitoring Online System",
+        "url": "https://www.emonitoringdelhi.in/",
+        "format": "html",
+        "status": 403
+      },
+      {
+        "text": "Online RTI link.",
+        "url": "https://rtionline.delhi.gov.in/RTIMIS/login/index.php",
+        "format": null,
+        "status": "network-error"
+      }
+    ],
+    "pages_reached": [
+      200
+    ]
   },
   "india_wris": {
     "name": "India-WRIS river gauges and water quality",
@@ -47,8 +101,10 @@
     "connected": false,
     "stations_connected": 0,
     "latest_ts": null,
-    "last_checked": null,
+    "last_checked": "2026-12-21T10:44:56.150305+00:00",
     "candidates": [],
-    "pages_reached": []
+    "pages_reached": [
+      "network-error"
+    ]
   }
 }

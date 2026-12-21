@@ -3,7 +3,7 @@
   "file": "river_yamuna_march-26)_1).pdf",
   "sha256": "7334d524e358b2fd6ec6803a575827a3d0e9c00a42ab4692ce8e901fd6e2c0fe",
   "text_method": "text-layer",
-  "parsed_at": "2026-12-14T12:07:29.048485+00:00",
+  "parsed_at": "2026-12-21T10:44:52.425450+00:00",
   "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_march-26%29_1%29.pdf",
   "date": "2026-03-09",
   "column_order": [
@@ -61,6 +61,17 @@
     {
       "station_id": "nizamuddin",
       "raw": "Nizamudin 28.5915608, 36.0 118 120000 7.5 0.91 1.18 NIL",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 8"
+      ],
+      "month": "2026-03"
+    },
+    {
+      "station_id": "hindon_cut",
+      "raw": "HIndon Cut 28.586049, 25.0 74 80000 7.1 0.73 0.03  NIL",
       "values": {},
       "flags": {},
       "needs_review": true,

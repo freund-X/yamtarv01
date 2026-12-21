@@ -1,0 +1,62 @@
+{
+  "source_id": "dpcc_river_monthly",
+  "file": "analysis_report_of_river_yamuna_april-26)_0001.pdf",
+  "sha256": "603a530e6fc00caedc58a2b4e56a1fafc2959aa6da1b41fc8aada3c04d2a7b3f",
+  "text_method": "ocr",
+  "parsed_at": "2026-12-21T10:44:48.260900+00:00",
+  "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/analysis_report_of_river_yamuna_april-26%29_0001.pdf",
+  "date": "2026-04-07",
+  "column_order": [
+    "ph",
+    "bod",
+    "cod",
+    "do",
+    "fc"
+  ],
+  "rows": [
+    {
+      "station_id": "isbt",
+      "raw": "DPcG (Government of N.C.T. of Delhi) 4° & 5\" Floor, ISBT Building Py LIFE",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 0"
+      ],
+      "month": "2026-04"
+    },
+    {
+      "station_id": "nizamuddin",
+      "raw": "Nizamudin | 28.5915608",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 1"
+      ],
+      "month": "2026-04"
+    },
+    {
+      "station_id": "okhla_barrage",
+      "raw": "Okhla 28.545636",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 1"
+      ],
+      "month": "2026-04"
+    },
+    {
+      "station_id": "asgarpur",
+      "raw": "Asgarpur 773928257 160 | 58.0 NIL 3100 1.65 5.48",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 7"
+      ],
+      "month": "2026-04"
+    }
+  ]
+}

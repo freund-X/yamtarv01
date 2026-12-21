@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T10:55:10.172264+00:00",
+  "generated_at": "2026-12-21T10:47:41.212589+00:00",
   "license": "ESA Copernicus Sentinel-2 L2A (open data, via Element 84 Earth Search STAC)",
   "hotspots": {
     "wazirabad_najafgarh": {
@@ -47,6 +47,20 @@
       "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/analysis_report_river_yamuna_sep-2026_0001.pdf",
       "chips": [
         {
+          "date": "2026-12-19",
+          "datetime": "2026-12-19T05:41:03.870000Z",
+          "scene_id": "S2C_43RGM_20261219_0_L2A",
+          "tile_cloud_pct": 0.26,
+          "local_cloud_pct": 0.0,
+          "anchor_month": null,
+          "anchor_date": null,
+          "natural": "data/chips/wazirabad_najafgarh/2026-12-19_natural.webp",
+          "enhanced": "data/chips/wazirabad_najafgarh/2026-12-19_enhanced.webp",
+          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/12/S2C_43RGM_20261219_0_L2A/TCI.tif",
+          "width": 332,
+          "height": 401
+        },
+        {
           "date": "2026-12-14",
           "datetime": "2026-12-14T05:41:05.309000Z",
           "scene_id": "S2B_43RGM_20261214_0_L2A",
@@ -71,20 +85,6 @@
           "natural": "data/chips/wazirabad_najafgarh/2026-11-29_natural.webp",
           "enhanced": "data/chips/wazirabad_najafgarh/2026-11-29_enhanced.webp",
           "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/11/S2C_43RGM_20261129_0_L2A/TCI.tif",
-          "width": 332,
-          "height": 401
-        },
-        {
-          "date": "2026-11-24",
-          "datetime": "2026-11-24T05:41:05.840000Z",
-          "scene_id": "S2B_43RGM_20261124_0_L2A",
-          "tile_cloud_pct": 0.0,
-          "local_cloud_pct": 0.0,
-          "anchor_month": null,
-          "anchor_date": null,
-          "natural": "data/chips/wazirabad_najafgarh/2026-11-24_natural.webp",
-          "enhanced": "data/chips/wazirabad_najafgarh/2026-11-24_enhanced.webp",
-          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/11/S2B_43RGM_20261124_0_L2A/TCI.tif",
           "width": 332,
           "height": 401
         },
@@ -177,6 +177,20 @@
       "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/analysis_report_river_yamuna_sep-2026_0001.pdf",
       "chips": [
         {
+          "date": "2026-12-19",
+          "datetime": "2026-12-19T05:41:03.870000Z",
+          "scene_id": "S2C_43RGM_20261219_0_L2A",
+          "tile_cloud_pct": 0.26,
+          "local_cloud_pct": 0.0,
+          "anchor_month": null,
+          "anchor_date": null,
+          "natural": "data/chips/ito_nizamuddin/2026-12-19_natural.webp",
+          "enhanced": "data/chips/ito_nizamuddin/2026-12-19_enhanced.webp",
+          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/12/S2C_43RGM_20261219_0_L2A/TCI.tif",
+          "width": 391,
+          "height": 557
+        },
+        {
           "date": "2026-12-14",
           "datetime": "2026-12-14T05:41:05.309000Z",
           "scene_id": "S2B_43RGM_20261214_0_L2A",
@@ -201,20 +215,6 @@
           "natural": "data/chips/ito_nizamuddin/2026-11-29_natural.webp",
           "enhanced": "data/chips/ito_nizamuddin/2026-11-29_enhanced.webp",
           "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/11/S2C_43RGM_20261129_0_L2A/TCI.tif",
-          "width": 391,
-          "height": 557
-        },
-        {
-          "date": "2026-11-24",
-          "datetime": "2026-11-24T05:41:05.840000Z",
-          "scene_id": "S2B_43RGM_20261124_0_L2A",
-          "tile_cloud_pct": 0.0,
-          "local_cloud_pct": 0.0,
-          "anchor_month": null,
-          "anchor_date": null,
-          "natural": "data/chips/ito_nizamuddin/2026-11-24_natural.webp",
-          "enhanced": "data/chips/ito_nizamuddin/2026-11-24_enhanced.webp",
-          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/11/S2B_43RGM_20261124_0_L2A/TCI.tif",
           "width": 391,
           "height": 557
         },
@@ -307,6 +307,20 @@
       "source_url": "https://theprint.in/india/untreated-sewage-detergents-behind-recurring-toxic-froth-in-yamuna-govt-tells-rs/2874343",
       "chips": [
         {
+          "date": "2026-12-19",
+          "datetime": "2026-12-19T05:41:03.870000Z",
+          "scene_id": "S2C_43RGM_20261219_0_L2A",
+          "tile_cloud_pct": 0.26,
+          "local_cloud_pct": 0.0,
+          "anchor_month": null,
+          "anchor_date": null,
+          "natural": "data/chips/okhla_kalindi_kunj/2026-12-19_natural.webp",
+          "enhanced": "data/chips/okhla_kalindi_kunj/2026-12-19_enhanced.webp",
+          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/12/S2C_43RGM_20261219_0_L2A/TCI.tif",
+          "width": 391,
+          "height": 401
+        },
+        {
           "date": "2026-12-14",
           "datetime": "2026-12-14T05:41:05.309000Z",
           "scene_id": "S2B_43RGM_20261214_0_L2A",
@@ -331,20 +345,6 @@
           "natural": "data/chips/okhla_kalindi_kunj/2026-11-29_natural.webp",
           "enhanced": "data/chips/okhla_kalindi_kunj/2026-11-29_enhanced.webp",
           "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/11/S2C_43RGM_20261129_0_L2A/TCI.tif",
-          "width": 391,
-          "height": 401
-        },
-        {
-          "date": "2026-11-24",
-          "datetime": "2026-11-24T05:41:05.840000Z",
-          "scene_id": "S2B_43RGM_20261124_0_L2A",
-          "tile_cloud_pct": 0.0,
-          "local_cloud_pct": 0.0,
-          "anchor_month": null,
-          "anchor_date": null,
-          "natural": "data/chips/okhla_kalindi_kunj/2026-11-24_natural.webp",
-          "enhanced": "data/chips/okhla_kalindi_kunj/2026-11-24_enhanced.webp",
-          "source_url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/R/GM/2026/11/S2B_43RGM_20261124_0_L2A/TCI.tif",
           "width": 391,
           "height": 401
         },

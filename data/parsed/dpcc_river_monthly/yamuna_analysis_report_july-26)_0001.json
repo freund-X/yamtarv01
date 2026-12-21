@@ -1,0 +1,95 @@
+{
+  "source_id": "dpcc_river_monthly",
+  "file": "yamuna_analysis_report_july-26)_0001.pdf",
+  "sha256": "10c21f4e54e3389868663f665e3a3bde4d036c2d0acc80dc701f2eb31f1ca516",
+  "text_method": "text-layer",
+  "parsed_at": "2026-12-21T10:44:54.495484+00:00",
+  "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/yamuna_analysis_report_july-26%29_0001.pdf",
+  "date": "2026-07-06",
+  "column_order": [
+    "ph",
+    "bod",
+    "cod",
+    "do",
+    "fc"
+  ],
+  "rows": [
+    {
+      "station_id": "isbt",
+      "raw": "•      a SHe     (Government of N.C.T. of Delhi) 4th & 5th Floor, ISBT Building SPLiFiE",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 0"
+      ],
+      "month": "2026-07"
+    },
+    {
+      "station_id": "palla",
+      "raw": "Palla        77.2100181 7.1 1 2.o 1 12 4.2 2100    0.13   0.21",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 10"
+      ],
+      "month": "2026-07"
+    },
+    {
+      "station_id": "wazirabad",
+      "raw": "2 IWazirabad   77.23 19304 7.3 1 4.o 1 20 3.1 3500   0.11   1.07",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 11"
+      ],
+      "month": "2026-07"
+    },
+    {
+      "station_id": "ito",
+      "raw": "4 1ITO Bridge  77.2534977 6.8 42.o 1 124 NIL 120000  1.05   3.12",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 9"
+      ],
+      "month": "2026-07"
+    },
+    {
+      "station_id": "nizamuddin",
+      "raw": "5 INizamudin Bridge 77.2715342",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 1"
+      ],
+      "month": "2026-07"
+    },
+    {
+      "station_id": "okhla_barrage",
+      "raw": "Eokhla Barrage 77.31 1072",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 2"
+      ],
+      "month": "2026-07"
+    },
+    {
+      "station_id": "asgarpur",
+      "raw": "7 IAsgarpur (Kidwali     6.9 58.o 1 160 1 NIL 320000 1.49   4.04",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 5 cells, found 9"
+      ],
+      "month": "2026-07"
+    }
+  ]
+}

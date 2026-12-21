@@ -1,0 +1,50 @@
+{
+  "source_id": "dpcc_river_monthly",
+  "file": "river_yamuna_fabruary_2026.pdf",
+  "sha256": "65823140e608f546da7f2541a3027f8c86448713dc22638743c604a57445cd12",
+  "text_method": "ocr",
+  "parsed_at": "2026-12-21T10:44:50.584803+00:00",
+  "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/analysis-report/river_yamuna_fabruary_2026.pdf",
+  "date": "2026-02-04",
+  "column_order": [
+    "bod",
+    "cod",
+    "fc",
+    "do"
+  ],
+  "rows": [
+    {
+      "station_id": "isbt",
+      "raw": "= (Government of N.C.T. of Delhi) 4th & 5th Floor, ISBT Building ¥ rt",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 4 cells, found 0"
+      ],
+      "month": "2026-02"
+    },
+    {
+      "station_id": "nizamuddin",
+      "raw": "Nizamudin 28.5915608,",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 4 cells, found 1"
+      ],
+      "month": "2026-02"
+    },
+    {
+      "station_id": "asgarpur",
+      "raw": "at Asgarpur 28.4665895,",
+      "values": {},
+      "flags": {},
+      "needs_review": true,
+      "problems": [
+        "expected 4 cells, found 1"
+      ],
+      "month": "2026-02"
+    }
+  ]
+}
