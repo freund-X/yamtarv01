@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const cards = require("../web/modules/cards.js");
 const story = require("../web/modules/story.js");
-const { createCanvas } = require("@napi-rs/canvas");
+const { createCanvas, loadImage } = require("@napi-rs/canvas");
 
 const dest = process.argv[2];
 if (!dest || !process.argv[3]) throw Error("Usage: node scripts/build-previews.cjs STAGING_DIRECTORY PUBLIC_BASE_URL");
@@ -43,7 +43,8 @@ function preview(info) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(name)}</title>
-<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../../favicon.svg?v=horizon" type="image/svg+xml">
 <meta name="description" content="${esc(info.summary)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Jalantir">
@@ -70,15 +71,19 @@ fs.cpSync(web, output, { recursive: true });
 const index = path.join(output, "index.html");
 fs.writeFileSync(index, fs.readFileSync(index, "utf8").replace("</head>",
   '<meta name="jalantir-share-base" content="' + esc(base.href) + '">\n</head>'));
-const canvas = createCanvas(1200, 630);
-for (const lang of ["en", "hi"]) {
-  fs.mkdirSync(path.join(output, "share", lang), { recursive: true });
-  for (const item of items) {
-    const info = cards.describe(item, lang);
-    if (!/^(en|hi)\/[a-z0-9_-]+$/.test(info.slug)) throw Error("Invalid preview slug");
-    const file = path.join(output, "share", info.slug);
-    fs.writeFileSync(path.join(output, "share", info.pageSlug + ".html"), preview(info), { flag: "wx" });
-    fs.writeFileSync(file + ".png", cards.draw(canvas, info).toBuffer("image/png"));
+async function buildCards() {
+  const logo = await loadImage(path.join(web, "jalantir.svg"));
+  const canvas = createCanvas(1200, 630);
+  for (const lang of ["en", "hi"]) {
+    fs.mkdirSync(path.join(output, "share", lang), { recursive: true });
+    for (const item of items) {
+      const info = cards.describe(item, lang);
+      if (!/^(en|hi)\/[a-z0-9_-]+$/.test(info.slug)) throw Error("Invalid preview slug");
+      const file = path.join(output, "share", info.slug);
+      fs.writeFileSync(path.join(output, "share", info.pageSlug + ".html"), preview(info), { flag: "wx" });
+      fs.writeFileSync(file + ".png", cards.draw(canvas, info, logo).toBuffer("image/png"));
+    }
   }
+  console.log("Built " + items.length * 2 + " previews for " + base.href);
 }
-console.log("Built " + items.length * 2 + " previews for " + base.href);
+buildCards().catch(error => { console.error(error); process.exitCode = 1; });

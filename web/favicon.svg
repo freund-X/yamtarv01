@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 116 116">
   <title>Jalantir</title>
-  <rect width="32" height="32" rx="8" fill="#081920"/>
-  <circle cx="16" cy="16" r="13" fill="none" stroke="#82edcf" stroke-opacity=".6" stroke-width="1.5"/>
-  <path d="M16 4 C13 10 20 13 15 19 C12 22 17 25 16 28" fill="none" stroke="#00f6ff" stroke-width="3" stroke-linecap="round"/>
+  <rect x="-8" y="-8" width="116" height="116" rx="28" fill="#08191f"/>
+  <path fill="#75ecd4" d="M.36 44A50 50 0 0 1 99.64 44ZM.36 56H51C52 72 14 71 22 91.42A50 50 0 0 1 .36 56ZM64 56H99.64A50 50 0 0 1 43 99.5C34 82 70 82 64 56Z"/>
 </svg>

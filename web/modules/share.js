@@ -40,7 +40,7 @@
     const filename = "jalantir-" + info.slug.replace("/", "-") + ".png";
     el("download").removeAttribute("href");
     try {
-      const png = cards.draw(canvas, info).toDataURL("image/png");
+      const png = cards.draw(canvas, info, document.querySelector(".jalantir-logo")).toDataURL("image/png");
       el("download").href = png;
       el("download").download = filename;
       // Prepare the file now so native share stays in the user's click event.

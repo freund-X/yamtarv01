@@ -2576,7 +2576,7 @@
     if (!inp || !drop) return;
 
     const narrow = window.matchMedia("(max-width: 1120px)");
-    const hint = () => { inp.placeholder = narrow.matches ? "Find a place" : "Search places and drains"; };
+    const hint = () => { inp.placeholder = narrow.matches ? "Search" : "Search places and drains"; };
     hint();
     narrow.addEventListener("change", hint);
     function buildIndex() {

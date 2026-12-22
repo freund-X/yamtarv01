@@ -1,5 +1,9 @@
 /* Common landmarks across the atlas and the participation page. */
 :root{--bar:64px;--dock:0px;--sea:#75ecd4;--deep:#08191f}
+.jalantir-logo{display:block;flex:none;width:140px;height:auto}
+@media(max-width:1160px){.jalantir-logo{width:120px}}
+@media(max-width:480px){.jalantir-logo{width:105px}}
+@media(max-width:365px){.topbar .jalantir-logo{width:88px}}
 .citizen-nav{display:flex;align-items:center;gap:4px;justify-content:center}
 .citizen-nav :is(button,a){
   display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;

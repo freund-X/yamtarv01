@@ -98,7 +98,7 @@
     return { href, local };
   }
 
-  function draw(canvas, info) {
+  function draw(canvas, info, logo) {
     canvas.width = 1200;
     canvas.height = 630;
     const c = canvas.getContext("2d");
@@ -153,7 +153,8 @@
       lines.forEach((s, i) => line(s, 64, start + i * size * 1.32, size, color, bold));
     }
 
-    line("J A L A N T I R", 64, 82, 29, mint, 700);
+    if (logo?.naturalWidth) c.drawImage(logo, 64, 44, 210, 48);
+    else line("Jalantir", 64, 82, 36, mint, 700);
     line(info.label, 320, 82, 27, muted, 500, 530);
     c.fillStyle = "#34505b";
     c.fillRect(64, 116, 730, 2);
