@@ -1,4 +1,4 @@
-globalThis.JALANTIR_AUDIO = {
+globalThis.NADITANTRA_AUDIO = {
   "en-1": {
     "line": "High in the Himalayas, the Yamuna begins. Follow her down to Delhi. What happens to the water along the way?",
     "voice": "af_heart",

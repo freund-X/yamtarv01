@@ -2,11 +2,11 @@
    on mobile. Media time drives progress, including while a clip buffers. */
 (function (root) {
   "use strict";
-  const story = typeof module !== "undefined" ? require("./story.js") : root.JALANTIR_STORY;
+  const story = typeof module !== "undefined" ? require("./story.js") : root.NADITANTRA_STORY;
 
   function track(index, lang) {
     const key = lang + "-" + (index + 1);
-    const clip = root.JALANTIR_AUDIO?.[key];
+    const clip = root.NADITANTRA_AUDIO?.[key];
     if (!clip || clip.line !== story.line(index, lang)) return null;
     return { ...clip, url: "audio/tour/" + key + ".mp3?v=" + clip.version };
   }
@@ -181,5 +181,5 @@
 
   const api = { track, duration, create, river };
   if (typeof module !== "undefined") module.exports = api;
-  else root.JALANTIR_PLAYBACK = api;
+  else root.NADITANTRA_PLAYBACK = api;
 })(globalThis);

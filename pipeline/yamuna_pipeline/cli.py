@@ -10,7 +10,7 @@ from .config import DATA, WEB_DATA
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="yamuna", description="Jalantir data pipeline")
+    p = argparse.ArgumentParser(prog="yamuna", description="Naditantra data pipeline")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     f = sub.add_parser("fetch", help="download raw PDFs for active sources")

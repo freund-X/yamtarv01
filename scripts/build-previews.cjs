@@ -37,17 +37,17 @@ function preview(info) {
   const file = new URL("share/" + info.slug, base).href;
   const page = new URL("share/" + info.pageSlug, base).href;
   const target = new URL("index.html" + info.hash, base).href;
-  const name = info.title + " · Jalantir";
+  const name = info.title + " · Naditantra";
   return `<!doctype html>
 <html lang="${info.lang}"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(name)}</title>
 <link rel="icon" href="../../favicon.ico" sizes="16x16 32x32 48x48">
-<link rel="icon" href="../../favicon.svg?v=horizon" type="image/svg+xml">
+<link rel="icon" href="../../favicon.svg?v=naditantra" type="image/svg+xml">
 <meta name="description" content="${esc(info.summary)}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Jalantir">
+<meta property="og:site_name" content="Naditantra">
 <meta property="og:locale" content="${info.lang === "hi" ? "hi_IN" : "en_IN"}">
 <meta property="og:url" content="${esc(page)}.html">
 <meta property="og:title" content="${esc(name)}">
@@ -70,9 +70,9 @@ if (fs.readdirSync(output).length) throw Error("Choose an empty staging director
 fs.cpSync(web, output, { recursive: true });
 const index = path.join(output, "index.html");
 fs.writeFileSync(index, fs.readFileSync(index, "utf8").replace("</head>",
-  '<meta name="jalantir-share-base" content="' + esc(base.href) + '">\n</head>'));
+  '<meta name="naditantra-share-base" content="' + esc(base.href) + '">\n</head>'));
 async function buildCards() {
-  const logo = await loadImage(path.join(web, "jalantir.svg"));
+  const logo = await loadImage(path.join(web, "naditantra.svg"));
   const canvas = createCanvas(1200, 630);
   for (const lang of ["en", "hi"]) {
     fs.mkdirSync(path.join(output, "share", lang), { recursive: true });

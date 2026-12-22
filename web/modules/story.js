@@ -98,5 +98,5 @@
 
   const api = { caption, count: chapters.length, narrator, line };
   if (typeof module !== "undefined") module.exports = api;
-  else root.JALANTIR_STORY = api;
+  else root.NADITANTRA_STORY = api;
 })(globalThis);

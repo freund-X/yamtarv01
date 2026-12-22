@@ -1,4 +1,4 @@
-"""Generate Jalantir's static tour MP3s. No models or service keys go in web/."""
+"""Generate Naditantra's static tour MP3s. No models or service keys go in web/."""
 import argparse
 import hashlib
 import io
@@ -96,7 +96,7 @@ def main():
         [lang,Array.from({length:story.count},(_,i)=>story.line(i,lang))]))));
     """], cwd=ROOT, encoding="utf-8"))
     manifest = OUT / "manifest.js"
-    prefix = "globalThis.JALANTIR_AUDIO = "
+    prefix = "globalThis.NADITANTRA_AUDIO = "
     records = json.loads(manifest.read_text("utf8").removeprefix(prefix).rstrip(";\n")) if args.chapter else {}
     pending = {}
     for lang, chapters in lines.items():

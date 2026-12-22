@@ -1,4 +1,4 @@
-/* Jalantir // Ground-Truth Visual Evidence & Correlation Timeline */
+/* Naditantra // Ground-Truth Visual Evidence & Correlation Timeline */
 (function (global) {
   "use strict";
 
@@ -274,5 +274,5 @@
     };
   }
 
-  global.JALANTIR_EVIDENCE = { create: createEvidence };
+  global.NADITANTRA_EVIDENCE = { create: createEvidence };
 })(window);

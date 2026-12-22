@@ -1,4 +1,4 @@
-/* Jalantir // 3D Yamuna Evidence Atlas. Zero-build static viewer reading ./data/*.json & *.geojson. */
+/* Naditantra // 3D Yamuna Evidence Atlas. Zero-build static viewer reading ./data/*.json & *.geojson. */
 (function () {
   "use strict";
 
@@ -55,7 +55,7 @@
   const load = (n, options) => fetch("data/" + n, options).then((r) => { if (!r.ok) throw new Error(n + " " + r.status); return r.json(); });
   const loadOpt = (n, fallback, options) => load(n, options).catch(() => fallback);
 
-  const assessment = window.JALANTIR_ASSESSMENT;
+  const assessment = window.NADITANTRA_ASSESSMENT;
   const STD = { ...assessment.limits, nh4n: 1.0, orbWarn: 204.5, orbDanger: 205.33 };
   const RANK = { human: 4, "two-reads": 3, "parsed-ok": 2, "single-read": 1, "needs-review": 0 };
   const VERIF = {
@@ -473,7 +473,7 @@
     return usable.find((r) => r.month === month) || null;
   }
 
-  const citizen = window.JALANTIR_CITIZEN;
+  const citizen = window.NADITANTRA_CITIZEN;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   function renderHeroCard() {
     const month = st.month === "latest" ? st.meta.latest_usable_month : st.month;
@@ -1159,11 +1159,11 @@
   }
 
   /* ---------- 7-Chapter Cinematic Story Flight Engine ---------- */
-  const story = window.JALANTIR_STORY;
-  const cards = window.JALANTIR_CARDS;
+  const story = window.NADITANTRA_STORY;
+  const cards = window.NADITANTRA_CARDS;
   let storyLang = "en", voiceEnabled = false;
   const tourMonth = () => st.month === "latest" ? st.meta.latest_usable_month : st.month;
-  const playback = window.JALANTIR_PLAYBACK;
+  const playback = window.NADITANTRA_PLAYBACK;
   const water = playback.river();
   let riverEnabled = false;
   const player = playback.create(status => {
@@ -1670,7 +1670,7 @@
     }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" }));
-    a.download = "jalantir-" + stn.id + ".csv";
+    a.download = "naditantra-" + stn.id + ".csv";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
@@ -1738,7 +1738,7 @@
           ? h("a", { href: latestR.source_url, target: "_blank", rel: "noopener", text: "Verify in Govt PDF ↗" })
           : null),
       result ? h("button", { class: "hud-btn share-station", type: "button", text: "Share BOD result",
-        "aria-haspopup": "dialog", onclick: () => window.JALANTIR_SHARE.open(result) }) : null,
+        "aria-haspopup": "dialog", onclick: () => window.NADITANTRA_SHARE.open(result) }) : null,
       h("p", { class: "lede", text: stn.role + "." }),
       ritual ? ritual.renderStationCallout(stn.id) : null,
       bars,
@@ -1909,7 +1909,7 @@
         st.structures.loads.length + " NOTES",
         [
           st.structures.loads.map((x) => h("div", { class: "card", style: "margin:8px 0 6px" }, h("b", { class: "mono", style: "font-size:11.5px", text: x.name.toUpperCase() }), factBlock({ ...x, name: "" }))),
-          h("p", { class: "warn", text: "Every claim cites a dated public source. Jalantir never attributes a drain's pollution load to a named company without a dated regulator order." }),
+          h("p", { class: "warn", text: "Every claim cites a dated public source. Naditantra never attributes a drain's pollution load to a named company without a dated regulator order." }),
         ]
       ));
   }
@@ -2266,8 +2266,8 @@
     const G = st.gaps;
     const S = assessment.audit(G);
     const period = monthLabel(G.report_month);
-    const progressRows = window.JALANTIR_PROGRESS.records(G);
-    const tracker = st.pollutedView === "sewage" && window.JALANTIR_PROGRESS.render({
+    const progressRows = window.NADITANTRA_PROGRESS.records(G);
+    const tracker = st.pollutedView === "sewage" && window.NADITANTRA_PROGRESS.render({
       h, gaps: G, rows: progressRows, selected: st.highlightGapId, focus: focusGapDrain, monthLabel, dayLabel,
     });
     const liveCount = liveSensorGroups().length;
@@ -3170,7 +3170,7 @@
     });
     $("#story-share").addEventListener("click", () => {
       if (st.story.playing) $("#story-play").click();
-      window.JALANTIR_SHARE.open(cards.chapter(st.story.index, tourMonth(), st.readings), storyLang);
+      window.NADITANTRA_SHARE.open(cards.chapter(st.story.index, tourMonth(), st.readings), storyLang);
     });
 
     document.addEventListener("keydown", (e) => {
@@ -3237,17 +3237,17 @@
       ]);
       Object.assign(st, { stations, readings, structures, profile, sources, meta, flow, layers, auto, autoReadings, scenesDoc, chipsDoc, waybackDoc, visualEvidence, ritualWaste, hotspots, riverGeo, gaps });
       st.dataLoaded = true;
-      if (window.JALANTIR_OPTICAL) {
-        optical = window.JALANTIR_OPTICAL.create({ st, h, dayLabel, monthLabel, fmt, readingForMonth, stopOrbit, mapPadding });
+      if (window.NADITANTRA_OPTICAL) {
+        optical = window.NADITANTRA_OPTICAL.create({ st, h, dayLabel, monthLabel, fmt, readingForMonth, stopOrbit, mapPadding });
       }
-      if (window.JALANTIR_WAYBACK) {
-        wayback = window.JALANTIR_WAYBACK.create({ st, h, dayLabel, stopOrbit, mapPadding });
+      if (window.NADITANTRA_WAYBACK) {
+        wayback = window.NADITANTRA_WAYBACK.create({ st, h, dayLabel, stopOrbit, mapPadding });
       }
-      if (window.JALANTIR_EVIDENCE) {
-        evidence = window.JALANTIR_EVIDENCE.create({ st, h, dayLabel, monthLabel, fmt, readingForMonth, optical, selectStation: select });
+      if (window.NADITANTRA_EVIDENCE) {
+        evidence = window.NADITANTRA_EVIDENCE.create({ st, h, dayLabel, monthLabel, fmt, readingForMonth, optical, selectStation: select });
       }
-      if (window.JALANTIR_RITUAL) {
-        ritual = window.JALANTIR_RITUAL.create({
+      if (window.NADITANTRA_RITUAL) {
+        ritual = window.NADITANTRA_RITUAL.create({
           st, h, stopOrbit, mapPadding, openDrawer, setTab,
           selectStation: select, syncOverlayVisibility, renderGaps, setGapsMode, progSection,
         });

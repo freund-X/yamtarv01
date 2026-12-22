@@ -9,7 +9,7 @@ from pathlib import Path
 
 import requests
 
-UA = ("jalantir/0.1 (open-source river data pipeline; "
+UA = ("naditantra/0.1 (open-source river data pipeline; "
       "see the project repository for contact details)")
 _last = 0.0
 MIN_GAP_S = 1.0

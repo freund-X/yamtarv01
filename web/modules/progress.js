@@ -23,7 +23,7 @@
 
   const graphs = new WeakMap();
   function responsibility(h, gaps, id, monthLabel, source) {
-    const api = window.JALANTIR_RESPONSIBILITY;
+    const api = window.NADITANTRA_RESPONSIBILITY;
     if (!api || !gaps.progress.responsibility_version) return null;
     if (!graphs.has(gaps)) {
       try {
@@ -56,7 +56,7 @@
         h("span", { class: "role-status", text: context || api.states[step.state] }),
         h("b", { text: step.label }),
         Array.from(byAgency, ([agency, labels]) => h("p", { class: "role-agency" },
-          h("span", { text: roleLabel(labels) }), agency.name, window.JALANTIR_AFFILIATION?.(agency))),
+          h("span", { text: roleLabel(labels) }), agency.name, window.NADITANTRA_AFFILIATION?.(agency))),
         h("p", { text: step.summary }),
         requires.map(other => h("p", { class: "role-needs", text: "Depends on · " + other.label })),
         citation(step.evidence));
@@ -71,7 +71,7 @@
         h("li", { class: "role-step" },
           h("span", { class: "role-status", text: ownerLabel }),
           owner ? h("b", { text: owner.name }) : null,
-          window.JALANTIR_AFFILIATION?.(owner),
+          window.NADITANTRA_AFFILIATION?.(owner),
           drain.ownerState === "listed" ? null : h("p", {
             text: "The " + monthLabel(gaps.progress.report_month) + " table leaves the owner blank." }),
           citation(ownership)),
@@ -114,7 +114,7 @@
     const source = (href, text) => h("a", { href, text, target: "_blank", rel: "noopener" });
     const limit = gaps.standards.drain_bod_mg_l;
     const result = sampled ? drain.bod + " mg/L BOD" : drain.status === "no_flow" ? "No flow at sampling" : "No BOD sample";
-    const comparisonText = sampled ? window.JALANTIR_CITIZEN.comparison(drain.bod, limit, "drain").sentence : null;
+    const comparisonText = sampled ? window.NADITANTRA_CITIZEN.comparison(drain.bod, limit, "drain").sentence : null;
     const previous = report.previous_owner_report;
     const roles = project && responsibility(h, gaps, drain.id, monthLabel, source);
     const related = rows.find(row => row.drain.id === project?.related);
@@ -123,7 +123,7 @@
     const owner = !project?.owner ? "Drain owner unconfirmed" :
         (project.previous_owner_page ? "Owner listed in " + monthLabel(previous.report_month) + " · " : "Drain owner · ") + project.owner;
     const share = h("button", { class: "hud-btn", type: "button", text: "Share result", "aria-haspopup": "dialog",
-      onclick: () => window.JALANTIR_SHARE.open(window.JALANTIR_CARDS.drain(drain, gaps)) });
+      onclick: () => window.NADITANTRA_SHARE.open(window.NADITANTRA_CARDS.drain(drain, gaps)) });
     return h("section", { class: "progress-card", "aria-label": "Drain progress" },
       h("div", { class: "progress-head" },
         h("h2", { text: "Track restoration" }),
@@ -150,7 +150,7 @@
           h("b", { text: (target.tentative ? "Tentative target" : "Target") + " · " + monthLabel(target.month) }),
           h("span", { text: target.work }))),
         h("p", { class: "progress-owner", text: owner },
-          window.JALANTIR_AFFILIATION?.(report.agencies?.[project.owner_id])),
+          window.NADITANTRA_AFFILIATION?.(report.agencies?.[project.owner_id])),
         !roles && project.previous_owner_page ? source(previous.source_url + "#page=" + project.previous_owner_page,
           "Owner record · " + monthLabel(previous.report_month) + " ↗") : null,
         h("div", { class: "progress-links" }, project.pages.map((page, i) =>
@@ -167,5 +167,5 @@
   }
 
   if (typeof module !== "undefined") module.exports = { records, groups };
-  else window.JALANTIR_PROGRESS = { render, records };
+  else window.NADITANTRA_PROGRESS = { render, records };
 })();

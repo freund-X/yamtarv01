@@ -17,5 +17,5 @@
     return receipt.id;
   }
   if (typeof module !== "undefined") module.exports = postToInbox;
-  else root.JALANTIR_INBOX = { postToInbox };
+  else root.NADITANTRA_INBOX = { postToInbox };
 })(globalThis);

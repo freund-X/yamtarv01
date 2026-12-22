@@ -211,5 +211,5 @@
 
   const api = { neighbourhood, layout, project, traceWork, dependencies, matchesSearch, curvePoint };
   if (typeof module !== "undefined") module.exports = api;
-  else window.JALANTIR_NETWORK = api;
+  else window.NADITANTRA_NETWORK = api;
 })();

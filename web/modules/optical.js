@@ -1,4 +1,4 @@
-/* Jalantir // 10 m Sentinel-2 Hotspot Chips Inspector & MapLibre Image Drape */
+/* Naditantra // 10 m Sentinel-2 Hotspot Chips Inspector & MapLibre Image Drape */
 (function (global) {
   "use strict";
 
@@ -397,5 +397,5 @@
     };
   }
 
-  global.JALANTIR_OPTICAL = { create: createOptical };
+  global.NADITANTRA_OPTICAL = { create: createOptical };
 })(window);

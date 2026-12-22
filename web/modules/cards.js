@@ -3,8 +3,8 @@
 (function (root) {
   "use strict";
   const node = typeof module !== "undefined";
-  const story = node ? require("./story.js") : root.JALANTIR_STORY;
-  const riverLimit = (node ? require("./assessment.js") : root.JALANTIR_ASSESSMENT).limits.bod;
+  const story = node ? require("./story.js") : root.NADITANTRA_STORY;
+  const riverLimit = (node ? require("./assessment.js") : root.NADITANTRA_ASSESSMENT).limits.bod;
   const names = {
     palla: "पल्ला", wazirabad: "वज़ीराबाद", isbt: "आईएसबीटी पुल", ito: "आईटीओ पुल",
     nizamuddin: "निज़ामुद्दीन पुल", hindon_cut: "हिंडन कट", okhla_barrage: "ओखला बैराज",
@@ -153,9 +153,9 @@
       lines.forEach((s, i) => line(s, 64, start + i * size * 1.32, size, color, bold));
     }
 
-    if (logo?.naturalWidth) c.drawImage(logo, 64, 44, 210, 48);
-    else line("Jalantir", 64, 82, 36, mint, 700);
-    line(info.label, 320, 82, 27, muted, 500, 530);
+    if (logo?.naturalWidth) c.drawImage(logo, 64, 46, 252, 45);
+    else line("Naditantra", 64, 82, 36, mint, 700);
+    line(info.label, 350, 82, 27, muted, 500, 500);
     c.fillStyle = "#34505b";
     c.fillRect(64, 116, 730, 2);
     c.fillRect(64, 508, 730, 2);
@@ -175,5 +175,5 @@
 
   const api = { drain, station, chapter, describe, urls, draw, dateLabel };
   if (node) module.exports = api;
-  else root.JALANTIR_CARDS = api;
+  else root.NADITANTRA_CARDS = api;
 })(globalThis);
