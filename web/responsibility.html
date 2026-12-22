@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Responsibility web · YAMTAR</title>
+  <meta name="description" content="Explore the organisations, plans and dependencies behind restoration work on Delhi’s Yamuna drains. Follow each connection to its dated public report.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="responsibility.css?v=6a54">
+  <link rel="stylesheet" href="navigation.css?v=affiliations">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="YAMTAR home">
+      <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+        <circle cx="16" cy="16" r="13.5" fill="none" stroke="currentColor" opacity=".45"/>
+        <path d="M16 4 C13 10,20 13,15 19 C12 22,17 25,16 28" fill="none" stroke="currentColor" stroke-width="2"/>
+      </svg>YAMTAR <small>Responsibility web</small>
+    </a>
+    <nav class="citizen-nav" aria-label="Main"></nav>
+    <a id="back" href="index.html#view=progress">← Back to map</a>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <h1>Who is responsible?</h1>
+        <p id="subtitle" role="status">Loading public records…</p>
+        <noscript>Enable JavaScript to explore connections.</noscript>
+      </div>
+      <div class="tools" hidden>
+        <button id="focus" aria-haspopup="dialog" aria-controls="finder">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <span>Find a record</span><b aria-hidden="true">Find</b>
+        </button>
+        <div class="modes" role="group" aria-label="View">
+          <button id="web" aria-pressed="true">3D web</button>
+          <button id="list" aria-pressed="false">List</button>
+        </div>
+      </div>
+    </div>
+    <div class="workspace" hidden>
+      <section class="view" aria-label="Explore connections">
+        <div class="legend">
+          <span class="drain">Drain</span><span class="agency">Organisation</span>
+          <span class="project">Project</span><span class="step">Step</span>
+          <button id="guide" aria-label="How to read the web" aria-haspopup="dialog" aria-controls="web-guide"><span>How to read the web</span></button>
+        </div>
+        <div class="scene">
+          <canvas id="space" tabindex="0" role="group" aria-label="3D network. Shift and left or right arrow to preview points. Enter to select. Arrow keys rotate, plus and minus zoom, Home resets. List shows all records."></canvas>
+          <button id="all" hidden>Whole web</button>
+          <div class="camera" role="group" aria-label="Camera">
+            <button id="in" title="Zoom in" aria-label="Zoom in">+</button>
+            <button id="out" title="Zoom out" aria-label="Zoom out">−</button>
+            <button id="reset" title="Reset view" aria-label="Reset view">⟲</button>
+          </div>
+          <div id="tooltip" role="tooltip" hidden></div>
+          <span class="sr-only" id="preview-status" role="status"></span>
+          <p id="hint">Drag to rotate · Select a point to explore <button aria-label="Dismiss hint">×</button></p>
+        </div>
+        <div class="directory" hidden>
+          <input type="search" aria-label="Filter visible records" placeholder="Find a name, role or step">
+          <div id="results"></div>
+        </div>
+      </section>
+      <aside aria-label="Selected record" tabindex="-1">
+        <div class="sheet-bar">
+          <div id="record-grip" role="slider" tabindex="0" aria-label="Record panel height" aria-orientation="vertical"
+            aria-valuemin="0" aria-valuemax="2" aria-valuenow="0" aria-controls="record-body">
+            <span class="kind"></span><span class="sheet-date"></span>
+          </div>
+          <button id="sheet-open" aria-controls="record-body">Details</button>
+          <button id="sheet-close" aria-label="Collapse record" aria-controls="record-body">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
+        <button id="record-preview" aria-controls="record-body" aria-expanded="false">
+          <strong></strong><span></span><small></small>
+        </button>
+        <div id="record-body">
+          <div id="detail"></div>
+          <div id="more"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <dialog class="web-dialog" id="finder" aria-labelledby="finder-title">
+    <form method="dialog"><h2 id="finder-title">Find a record</h2><button aria-label="Close search">×</button></form>
+    <input autofocus type="search" aria-label="Search drains, organisations, projects and steps" placeholder="Name, affiliation, role or step">
+    <span class="sr-only" id="match-count" role="status"></span>
+    <div id="matches"></div>
+  </dialog>
+  <dialog class="web-dialog" id="web-guide" aria-labelledby="guide-title">
+    <form method="dialog"><h2 id="guide-title">How to read the web</h2><button aria-label="Close guide" autofocus>×</button></form>
+    <p>Hover to preview. Tap a point or label to open its record. List shows the same records as text.</p>
+    <p id="network-size"></p>
+    <dl>
+      <dt><span class="line-key" aria-hidden="true"></span>Line thickness</dt>
+      <dd>Thicker lines highlight direct links to the selected or hovered point and dependencies between steps. Thickness does not measure dependency strength.</dd>
+      <dt class="needs"><span class="line-key gold" aria-hidden="true"></span>Gold arrow</dt>
+      <dd>Follow the arrow to the step needed first. Select a step to trace its prerequisites. An arrow alone does not establish a delay.</dd>
+      <dt><span class="line-key earlier" aria-hidden="true"></span>Dotted line</dt><dd>Ownership appears only in an earlier report.</dd>
+      <dt class="kind drain">Drain</dt><dd>A channel that carries water to the river.</dd>
+      <dt class="kind agency">Organisation</dt><dd>A body named in the report as an owner or contributor.</dd>
+      <dt class="kind project">Project</dt><dd>A report entry that may cover several drains.</dd>
+      <dt class="kind step">Step</dt><dd>One part of a project, such as a survey or construction work.</dd>
+    </dl>
+    <p>Drag or use the arrow keys to rotate. Use + and − to zoom and Home to reset. Shift + ← or → previews visible points. Enter opens the record and Escape closes the preview.</p>
+  </dialog>
+  <div id="definition" role="tooltip" hidden></div>
+  <script src="modules/citizen.js"></script>
+  <script src="modules/responsibility.js"></script>
+  <script src="modules/affiliation.js"></script>
+  <script src="modules/network.js?v=6a54"></script>
+  <script src="modules/network-scene.js?v=6a54"></script>
+  <script src="modules/record-sheet.js?v=sheet2"></script>
+  <script src="modules/explorer.js?v=6a54"></script>
+</body>
+</html>

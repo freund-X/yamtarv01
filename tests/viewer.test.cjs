@@ -7,6 +7,34 @@ const postToInbox = require("../web/modules/inbox.js");
 const readings = require("../web/data/readings.json");
 const gaps = require("../data/curated/gaps.json");
 const sensors = require("../web/data/automatic_readings.json");
+const { stops, destination } = require("../web/modules/record-sheet.js");
+
+test("record sheet keeps three distinct positions and fits the available space", () => {
+  for (const height of [320, 352, 452, 656, 950]) {
+    for (const preview of [108, 127, 200]) {
+      const [collapsed, summary, full] = stops(height, preview);
+      if (preview <= 127) assert.equal(collapsed, preview);
+      assert.ok(summary >= collapsed + 44);
+      assert.ok(full > summary);
+      assert.equal(full, height);
+      if (height >= 452) assert.ok(full - summary >= 238);
+    }
+  }
+  assert.deepEqual(stops(656, 127), [127, 361, 656]);
+});
+
+test("record sheet settles at the nearest height and respects the last flick direction", () => {
+  const heights = stops(656, 127);
+  heights.forEach((height, position) => {
+    assert.equal(destination(heights, height - 6, 0), position);
+    assert.equal(destination(heights, height + 6, 0), position);
+  });
+  assert.equal(destination(heights, 220, 0), 0);
+  assert.equal(destination(heights, 220, .6), 1);
+  assert.equal(destination(heights, 450, .9), 2);
+  assert.equal(destination(heights, 530, -.6), 1);
+  assert.equal(destination(heights, 220, 100), 1);
+});
 
 test("preserves reported oxygen, low numeric readings and detection limits", () => {
   for (const r of readings) {
@@ -77,6 +105,178 @@ test("each drain has one published project record with page references", () => {
     }
   }
   assert.deepEqual(seen, known);
+});
+
+const responsibility = require("../web/modules/responsibility.js");
+
+test("organisation affiliations are sourced independently from the drain and step assignments", () => {
+  const graph = responsibility.build(gaps);
+  const registry = gaps.progress.agencies;
+  assert.deepEqual(require("../web/data/gaps.json").progress.agencies,registry);
+  for (const [id, entry] of Object.entries(registry)) {
+    const info = graph.forAgency(id).agency.affiliation;
+    assert.deepEqual(info, entry.affiliation);
+    assert.ok(info.label && info.detail && info.source_title, id);
+    assert.equal(new URL(info.url).protocol,"https:");
+    assert.equal(new Date(info.checked).toISOString().slice(0,10),info.checked);
+  }
+  assert.match(registry.tce.affiliation.label,/unconfirmed/i);
+  assert.match(registry.dpcc.affiliation.detail,/delegated/i);
+  assert.match(registry.wapcos.affiliation.label,/government-owned company/i);
+  const copy = structuredClone(gaps);
+  for (const entry of Object.values(copy.progress.agencies)) delete entry.affiliation;
+  assert.deepEqual(responsibility.build(copy).edges,graph.edges);
+});
+
+test("responsibility links have resolvable endpoints and dated evidence independent of water samples", () => {
+  const { nodes, edges, forDrain } = responsibility.build(gaps);
+  const keys = new Set(nodes.map(n => n.key));
+  assert.equal(keys.size, nodes.length);
+  for (const { from, to, kind, evidence } of edges) {
+    assert.ok(keys.has(from) && keys.has(to));
+    const source = kind === "previously_listed_owner" ? gaps.progress.previous_owner_report : gaps.progress;
+    assert.equal(evidence.url, source.source_url);
+    assert.equal(evidence.month, source.report_month);
+    assert.ok(evidence.pages.length);
+    if (source.report_month === "2026-08") assert.ok(evidence.pages.every(n => [4,23,24,25,26,27].includes(n)));
+  }
+  for (const { id } of gaps.drains) {
+    const { owner, drain } = forDrain(id);
+    const links = edges.filter(e => e.to === drain.key && e.kind.endsWith("_owner"));
+    assert.equal(links.length, owner ? 1 : 0);
+    if (owner) assert.equal(links[0].from, owner.key);
+  }
+  const unsampled = gaps.drains.map(({ id, name }) => ({ id, name }));
+  assert.deepEqual(responsibility.build({ ...gaps, drains: unsampled }).edges, edges);
+});
+
+test("August roles distinguish ownership, shared requests, observations and work at another drain", () => {
+  if (gaps.progress.report_month !== "2026-08") return;
+  const { forDrain, forAgency, edges } = responsibility.build(gaps);
+  assert.equal(forDrain("sen_nursing_home_drain").drain.ownerState, "historical");
+  assert.equal(forDrain("sen_nursing_home_drain").ownership.month, "2025-10");
+  assert.equal(forDrain("drain_no_12a").owner, null);
+  assert.equal(forDrain("rme_rd_180").drain.ownerState, "unconfirmed");
+  assert.equal(forAgency("djb").ownership.length, 0);
+  assert.equal(forAgency("up_irrigation").ownership.length, 0);
+  assert.equal(forDrain("barapulla_drain").owner.id, "mcd");
+  assert.equal(forDrain("abul_fazal_drain").linkedWork[0].work.assignments[0].agency.id, "up_irrigation");
+  assert.ok(edges.some(e => e.kind === "requires" && e.from === "step:barapulla_diversion" &&
+    e.to === "step:abul_fazal_expansion"));
+  assert.equal(forDrain("shastri_park_drain").project, forDrain("kailash_nagar_drain").project);
+  const requests = forAgency("nmcg").assignments.filter(a => a.role === "funding_request");
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].step.state, "submitted");
+  assert.equal(requests[0].drains.length, 2);
+  assert.deepEqual(forDrain("maharani_bagh_drain").steps.flatMap(s => s.assignments.map(a => a.role)),
+    ["reporter", "observer"]);
+  assert.equal(forDrain("shahdara_drain").steps.find(s => s.step.target).step.target.tentative, true);
+  assert.equal(forDrain("najafgarh_drain").steps.find(s => s.step.target?.month === "2027-12")
+    .requires[0].id, "najafgarh_plants");
+});
+
+test("invalid sources, ambiguous roles, broken references and dependency cycles fail validation", () => {
+  function rejects(change, message) {
+    const copy = structuredClone(gaps);
+    const p = copy.progress.projects.find(p => p.steps.length > 1);
+    change(p, p.steps[0], p.steps[1]);
+    assert.throws(() => responsibility.build(copy), message);
+  }
+  rejects(p => p.owner_id = "missing", /unknown agency/);
+  rejects((p, a) => a.pages = [0], /invalid report pages/);
+  rejects((p, a) => a.roles = [{ agency: "djb", role: "polluter" }], /invalid role/);
+  rejects((p, a) => a.location = "missing", /unknown location/);
+  rejects((p, a) => a.requires = ["missing"], /invalid prerequisite/);
+  rejects((p, a, b) => b.id = a.id, /duplicate/);
+  rejects((p, a, b) => { a.requires = [b.id]; b.requires = [a.id]; }, /dependency cycle/);
+});
+
+const network = require("../web/modules/network.js");
+
+test("step previews distinguish what comes first from what depends on it", () => {
+  const graph = responsibility.build(gaps);
+  assert.deepEqual(network.dependencies(graph,"step:abul_review"),
+    {first:["step:okhla_transfer"],next:["step:abul_diversion"]});
+  assert.deepEqual(network.dependencies(graph,"step:barapulla_diversion"),
+    {first:["step:abul_fazal_expansion"],next:[]});
+  assert.deepEqual(network.dependencies(graph,"agency:mcd"),{first:[],next:[]});
+});
+
+test("arrowheads follow the connector towards the prerequisite after rotation", () => {
+  const a = {x:0,y:0}, b = {x:100,y:0}, control = {x:50,y:30};
+  const forward = network.curvePoint(a,control,b,.65);
+  const reverse = network.curvePoint(b,control,a,.35);
+  assert.equal(forward.x,65);
+  assert.ok(Math.abs(forward.y-reverse.y)<1e-8);
+  assert.ok(Math.cos(forward.angle)>0 && Math.sin(forward.angle)<0);
+  assert.ok(Math.cos(reverse.angle)<0 && Math.sin(reverse.angle)>0);
+});
+
+test("record search recognises punctuation, abbreviations and terms across fields", () => {
+  assert.ok(network.matchesSearch("D.J.B.",["Delhi Jal Board","DJB"]));
+  assert.ok(network.matchesSearch("ifc",["I&FC"]));
+  assert.ok(network.matchesSearch("  abul sewage ",["Check for sewage","Abul Fazal Drain"]));
+  assert.ok(network.matchesSearch("municipal MCD",["MCD","Delhi municipal government"]));
+  assert.ok(!network.matchesSearch("federal MCD",["MCD","Delhi municipal government"]));
+});
+
+test("the web only shows source-backed connections with both endpoints in scope", () => {
+  const graph = responsibility.build(gaps);
+  assert.deepEqual(network.neighbourhood(graph, "").edges, graph.edges);
+  assert.deepEqual(network.neighbourhood(graph, "missing").nodes, graph.nodes);
+  for (const n of graph.nodes) {
+    const view = network.neighbourhood(graph, n.key);
+    const keys = new Set(view.nodes.map(item => item.key));
+    assert.ok(keys.has(n.key) && keys.has(view.center));
+    for (const e of view.edges) {
+      assert.ok(keys.has(e.from) && keys.has(e.to));
+      assert.ok(graph.edges.includes(e));
+    }
+    const seen = new Set([n.key]);
+    for (let i=0; i<keys.size; i++) {
+      for (const e of view.edges) {
+        if (seen.has(e.to) || seen.has(e.from)) { seen.add(e.from); seen.add(e.to); }
+      }
+    }
+    assert.deepEqual(keys, seen);
+  }
+});
+
+test("focused web preserves work sites, shared proposals, earlier ownership and unassigned work", () => {
+  if (gaps.progress.report_month !== "2026-08") return;
+  const graph = responsibility.build(gaps);
+  const scope = key => network.neighbourhood(graph, key);
+  for (const key of ["drain:barapulla_drain","drain:abul_fazal_drain","agency:up_irrigation"]) {
+    const { edges } = scope(key);
+    assert.ok(edges.some(e => e.kind === "located_at" && e.to === "drain:abul_fazal_drain"));
+    assert.ok(edges.some(e => e.from === "agency:up_irrigation" && e.kind === "builder"));
+    assert.ok(!edges.some(e => e.from === "agency:up_irrigation" && e.kind.endsWith("_owner")));
+  }
+  assert.ok(scope("drain:barapulla_drain").edges.some(e => e.kind==="requires" && e.to==="step:abul_fazal_expansion"));
+  const joint = scope("drain:kailash_nagar_drain");
+  assert.equal(joint.edges.filter(e => e.kind==="covers").length, 2);
+  assert.equal(joint.edges.filter(e => e.kind==="funding_request").length, 1);
+  assert.equal(scope("agency:ifcd").edges.filter(e => e.kind==="previously_listed_owner").length, 1);
+  assert.ok(!scope("drain:drain_no_12a").edges.some(e => e.kind.endsWith("_owner")));
+});
+
+test("3D layouts are stable and finite at different camera angles", () => {
+  const graph = responsibility.build(gaps);
+  for (const key of ["", ...graph.nodes.map(n => n.key)]) {
+    const view = network.neighbourhood(graph, key);
+    const points = network.layout(view);
+    assert.equal(points.size, view.nodes.length);
+    assert.deepEqual(points, network.layout(view));
+    let depthChanged = false;
+    for (const n of view.nodes) {
+      const start = network.project(points.get(n.key),0,0);
+      const rotated = network.project(points.get(n.key),1.2,-.4);
+      assert.ok(Object.values(rotated).every(Number.isFinite));
+      assert.ok(rotated.scale > 0);
+      if (start.depth !== rotated.depth) depthChanged = true;
+    }
+    assert.ok(depthChanged);
+  }
 });
 
 test("August snapshot keeps prior owners and uncertain assignments separate", () => {
@@ -169,6 +369,21 @@ test("sharing distinguishes a single BOD benchmark from overall water quality", 
   assert.equal(cards.station(site, { ...row, verification: "needs-review" }), null);
   assert.equal(cards.station(site, { ...row, station_id: "palla" }), null);
   assert.equal(cards.station(site, { ...row, flags: { bod: "BDL" } }).bod, null);
+});
+
+test("tracing follows documented prerequisites without implicating the owner or unrelated work", () => {
+  if (gaps.progress.report_month !== "2026-08") return;
+  const graph = responsibility.build(gaps);
+  const view = network.neighbourhood(graph,"drain:barapulla_drain");
+  const trace = network.traceWork(view,"step:barapulla_diversion");
+  assert.ok(trace.keys.has("agency:up_irrigation"));
+  assert.ok(trace.keys.has("drain:abul_fazal_drain"));
+  assert.ok(!trace.keys.has("agency:mcd"));
+  assert.ok(!trace.keys.has("step:barapulla_interceptor"));
+  const conditional = network.traceWork(network.neighbourhood(graph,"drain:abul_fazal_drain"),"step:abul_diversion");
+  assert.ok(conditional.keys.has("step:okhla_transfer"));
+  assert.ok(!conditional.keys.has("step:abul_fazal_expansion"));
+  assert.equal(network.traceWork(view,"agency:mcd"),null);
 });
 
 test("English and Hindi previews cover the public records and use distinct URLs", () => {

@@ -16,6 +16,8 @@ if (!["https:", "http:"].includes(base.protocol) || base.search || base.hash || 
 }
 const read = file => JSON.parse(fs.readFileSync(path.join(web, "data", file), "utf8"));
 const gaps = read("gaps.json");
+// Validate dated role links before deploying the atlas.
+require("../web/modules/responsibility.js").build(gaps);
 const readings = read("readings.json");
 const stations = new Map(read("stations.json").map(s => [s.id, s]));
 const unique = new Map();

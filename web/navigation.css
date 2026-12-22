@@ -27,3 +27,26 @@
   .citizen-nav [aria-current] svg{stroke-width:2.4}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Shared by the map's role breakdown and the responsibility web. */
+button.org-label{
+  display:flex;align-items:center;gap:7px;max-width:100%;min-height:32px;padding:3px 0;
+  border:0;background:transparent;color:#cbb6ff;font:500 13px/1.4 var(--sans);text-align:left;cursor:pointer
+}
+button.org-label:after{
+  content:"i";flex:none;width:15px;height:15px;text-align:center;border:1px solid currentColor;
+  border-radius:50%;font:600 11px/15px var(--sans)
+}
+button.org-label:hover{color:#eadfff;background:transparent;text-decoration:underline;text-underline-offset:3px}
+.org-info{width:min(420px,92vw);max-height:85dvh;margin:auto;padding:22px;border:1px solid #405864;
+  border-radius:18px;background:#0c2028;color:#f1f8f8;box-shadow:0 20px 70px #0007;font:400 16px/1.5 var(--sans)}
+.org-info::backdrop{background:#020b10aa;backdrop-filter:blur(4px)}
+.org-info button{float:right;cursor:pointer;width:44px;height:44px;border-radius:50%;margin:-5px -5px 8px 10px;
+  background:#102932;border:1px solid #44626a;font-size:22px;color:inherit;padding:0}
+.org-info h2{margin:8px 0 12px;font:600 22px/1.25 var(--sans);letter-spacing:-.03em;text-transform:none}
+.org-info strong{display:block;color:#cbb6ff;font:600 14px/1.4 var(--sans)}
+.org-info p{margin:8px 0 14px;color:#d4e4e6}
+.org-info a{display:block;border-top:1px solid #32515c;padding:14px 0 6px;font-size:14px;color:var(--sea);text-decoration:underline;text-underline-offset:3px}
+.org-info small{color:#b2c8ce;font-size:13px}
+button.org-label:focus-visible,.org-info :focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+@media(pointer:coarse){button.org-label{min-height:44px}}

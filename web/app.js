@@ -52,8 +52,8 @@
     if (text != null) el.textContent = text;
     return el;
   }
-  const load = (n) => fetch("data/" + n).then((r) => { if (!r.ok) throw new Error(n + " " + r.status); return r.json(); });
-  const loadOpt = (n, fallback) => load(n).catch(() => fallback);
+  const load = (n, options) => fetch("data/" + n, options).then((r) => { if (!r.ok) throw new Error(n + " " + r.status); return r.json(); });
+  const loadOpt = (n, fallback, options) => load(n, options).catch(() => fallback);
 
   const assessment = window.YAMTAR_ASSESSMENT;
   const STD = { ...assessment.limits, nh4n: 1.0, orbWarn: 204.5, orbDanger: 205.33 };
@@ -3233,7 +3233,7 @@
         load("sources.json"), load("meta.json"), loadOpt("flow.json", []), load("satellite_layers.json"),
         loadOpt("automatic_wqm_status.json", {}), loadOpt("automatic_readings.json", []), loadOpt("scenes.json", null),
         loadOpt("chips.json", null), loadOpt("wayback.json", null), loadOpt("visual_evidence.json", null), loadOpt("ritual_waste.json", null), loadOpt("hotspots.json", []), loadOpt("river_geometry.geojson", null),
-        loadOpt("gaps.json", null),
+        loadOpt("gaps.json?v=affiliations", null, {cache:"no-cache"}),
       ]);
       Object.assign(st, { stations, readings, structures, profile, sources, meta, flow, layers, auto, autoReadings, scenesDoc, chipsDoc, waybackDoc, visualEvidence, ritualWaste, hotspots, riverGeo, gaps });
       st.dataLoaded = true;

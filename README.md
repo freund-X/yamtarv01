@@ -44,6 +44,24 @@ On mobile, tap the panel handle to expand or restore the map view. Swipe down to
 
 The shared navigation and comparison labels live in `web/modules/citizen.js`. Navigation and technical evidence are in English. For the new observation category, see `docs/PRIVATE_INBOX_SETUP.md`. Older receivers may file observations as ideas, so the topic also identifies them as observations.
 
+### Who does what?
+
+In **Track progress**, choose a drain and expand **Who does what?** to see documented responsibilities, prerequisites and dated page links. Barapulla is a useful starting point. The listed owner and the department named for expansion work are different. Shastri Park and Kailash Nagar share one proposal. A request for funding gives no evidence that funds were awarded.
+
+The responsibility graph comes from `progress` in `data/curated/gaps.json`. To update it, keep stable project and step IDs, link each target by `step_id`, and cite physical PDF pages starting at 1. Use `owner_id` and `owner_page` for the report’s ownership column, including an empty cell with a null owner. For an older attribution use `previous_owner_page` and the separate prior report. Leave `roles` empty when an assignment is unclear. Use `requires` only for documented prerequisites, directed from the dependent step to the prerequisite. Use `location` for work at a different drain. Multiple drains under one record can share a description without constituting a single construction contract.
+
+`web/modules/responsibility.js` exposes `build(gaps)` with dated edges, `forDrain(id)` and `forAgency(id)`. Agency assignments are per role. Count distinct step IDs for work items and distinguish historical ownership using the drain’s `ownerState`. Run `yamuna build` and `node --test tests/viewer.test.cjs` after curation. The Pages preview build also validates the graph.
+
+### Interactive responsibility web
+
+Open **Explore the 3D responsibility web** under the drain picker in Track progress, or start with the whole web from Solutions. Drag to rotate and use the zoom buttons to move closer. With the canvas focused, use the arrow keys, +, − and Home. Choose a point to read its source and connections, then **Focus here** to narrow the view. **List** offers the same records with keyboard navigation and search. It opens automatically when the browser cannot draw the network.
+
+Gold arrows point from a dependent step to its prerequisite. Dotted links represent historical ownership. One wire may represent multiple roles on a single submission. Position and size help navigation and carry no ranking, distance or severity meaning. Focused views show a subset of connections. The detail panel includes all direct links for the selected record, so you can follow one beyond that view.
+
+Share the page address to reopen the same scope and record. For example, `responsibility.html?focus=drain:barapulla_drain&node=step:abul_fazal_expansion` opens the reported expansion work in the context of Barapulla. Add `&view=list` for the text view. The camera resets on reload.
+
+The static page reads the same local `gaps.json` as Track progress. `web/modules/network.js` filters the graph and computes stable 3D positions. `network-scene.js` draws a perspective view on a canvas when the user interacts, and `explorer.js` handles navigation and evidence. No external graph service or WebGL context is required.
+
 ## Tour and sharing
 
 Choose **हिन्दी** on the opening card for Hindi, or leave English selected. **Listen · 60s river tour** starts the narration. Visitors who prefer reduced motion press Play to begin. Shared links open with captions and no audio. **AI voice** switches narration on or off. **River sound** adds a quiet, synthesized background independently. Sharing or leaving the tab pauses playback. Resume continues the recording at the same point.

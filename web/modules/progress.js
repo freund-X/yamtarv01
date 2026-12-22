@@ -21,6 +21,66 @@
     });
   }
 
+  const graphs = new WeakMap();
+  function responsibility(h, gaps, id, monthLabel, source) {
+    const api = window.YAMTAR_RESPONSIBILITY;
+    if (!api || !gaps.progress.responsibility_version) return null;
+    if (!graphs.has(gaps)) {
+      try {
+        graphs.set(gaps, api.build(gaps));
+      } catch (error) {
+        // Keep the dated progress card usable if a snapshot fails validation.
+        console.warn(error.message);
+        graphs.set(gaps, null);
+      }
+    }
+    const record = graphs.get(gaps)?.forDrain(id);
+    if (!record) return null;
+    function citation(proof) {
+      return h("div", { class: "progress-links" }, proof.pages.map(page =>
+        source(proof.url + "#page=" + page, monthLabel(proof.month) + " · p. " + page + " ↗")));
+    }
+    function roleLabel(keys) {
+      if (keys.length === 2 && keys.includes("approval_request") && keys.includes("funding_request")) {
+        return "Approval and funding requested from";
+      }
+      return keys.map(key => api.roles[key]).join(" · ");
+    }
+    function item({ step, assignments, requires }, context = "") {
+      const byAgency = new Map();
+      for (const { agency, role } of assignments) {
+        if (!byAgency.has(agency)) byAgency.set(agency, []);
+        byAgency.get(agency).push(role);
+      }
+      return h("li", { class: "role-step", "data-state": step.state },
+        h("span", { class: "role-status", text: context || api.states[step.state] }),
+        h("b", { text: step.label }),
+        Array.from(byAgency, ([agency, labels]) => h("p", { class: "role-agency" },
+          h("span", { text: roleLabel(labels) }), agency.name, window.YAMTAR_AFFILIATION?.(agency))),
+        h("p", { text: step.summary }),
+        requires.map(other => h("p", { class: "role-needs", text: "Depends on · " + other.label })),
+        citation(step.evidence));
+    }
+    const { owner, drain, ownership, steps, linkedWork } = record;
+    const ownerLabel = { listed: "Listed drain owner", historical: "Previously listed owner",
+      unconfirmed: "Drain owner unconfirmed" }[drain.ownerState];
+    return h("details", { class: "role-map" },
+      h("summary", { text: "Who does what?" }),
+      h("p", { text: "These records describe roles at the time of reporting. A water sample alone cannot identify who caused pollution." }),
+      h("ul", {},
+        h("li", { class: "role-step" },
+          h("span", { class: "role-status", text: ownerLabel }),
+          owner ? h("b", { text: owner.name }) : null,
+          window.YAMTAR_AFFILIATION?.(owner),
+          drain.ownerState === "listed" ? null : h("p", {
+            text: "The " + monthLabel(gaps.progress.report_month) + " table leaves the owner blank." }),
+          citation(ownership)),
+        steps.map(work => item(work)),
+        linkedWork.map(link => item(link.work, "Work here affecting " +
+          link.drains.map(key => gaps.drains.find(d => d.id === key).name).join(", ")))),
+      h("p", { class: "role-note", text: "We name an organisation only where the report links it to that step." }));
+  }
+
   function render({ h, gaps, rows, selected, focus, monthLabel, dayLabel }) {
     const report = gaps.progress;
     if (!report?.projects?.length) return null;
@@ -56,11 +116,12 @@
     const result = sampled ? drain.bod + " mg/L BOD" : drain.status === "no_flow" ? "No flow at sampling" : "No BOD sample";
     const comparisonText = sampled ? window.YAMTAR_CITIZEN.comparison(drain.bod, limit, "drain").sentence : null;
     const previous = report.previous_owner_report;
+    const roles = project && responsibility(h, gaps, drain.id, monthLabel, source);
     const related = rows.find(row => row.drain.id === project?.related);
     const linkTo = related || (project?.drains.length === 2 ?
       rows.find(row => row.project === project && row !== current) : null);
     const owner = !project?.owner ? "Drain owner unconfirmed" :
-      (project.previous_owner_page ? "Previously listed owner · " : "Drain owner · ") + project.owner;
+        (project.previous_owner_page ? "Owner listed in " + monthLabel(previous.report_month) + " · " : "Drain owner · ") + project.owner;
     const share = h("button", { class: "hud-btn", type: "button", text: "Share result", "aria-haspopup": "dialog",
       onclick: () => window.YAMTAR_SHARE.open(window.YAMTAR_CARDS.drain(drain, gaps)) });
     return h("section", { class: "progress-card", "aria-label": "Drain progress" },
@@ -68,6 +129,8 @@
         h("h2", { text: "Track restoration" }),
         h("small", { text: rows.filter(r => r.project).length + " of " + rows.length + " reviewed" })),
       select,
+      roles ? h("a", { class: "web-launch", href: "responsibility.html?focus=drain:" + encodeURIComponent(drain.id) },
+        h("span", { text: "Explore the 3D responsibility web" }), h("span", { text: "→", "aria-hidden": "true" })) : null,
       h("div", { class: "progress-event" },
         h("small", { text: (sampled ? "Measured" : "Observed") + " · " + dayLabel(gaps.sampling_date) }),
         h("strong", { class: above ? "over" : "", text: comparisonText || result }),
@@ -86,13 +149,15 @@
         (project.targets || []).map(target => h("p", { class: "progress-target" },
           h("b", { text: (target.tentative ? "Tentative target" : "Target") + " · " + monthLabel(target.month) }),
           h("span", { text: target.work }))),
-        h("p", { class: "progress-owner", text: owner }),
-        project.previous_owner_page ? source(previous.source_url + "#page=" + project.previous_owner_page,
+        h("p", { class: "progress-owner", text: owner },
+          window.YAMTAR_AFFILIATION?.(report.agencies?.[project.owner_id])),
+        !roles && project.previous_owner_page ? source(previous.source_url + "#page=" + project.previous_owner_page,
           "Owner record · " + monthLabel(previous.report_month) + " ↗") : null,
         h("div", { class: "progress-links" }, project.pages.map((page, i) =>
           source(report.source_url + "#page=" + page, (i ? "p. " : "DPCC progress · p. ") + page + " ↗"))),
         linkTo ? h("button", { type: "button", class: "linkbtn", text: (related ? "Related · " : "Shared plant · ") + linkTo.drain.name + " →",
           onclick: () => focus(linkTo.drain.id) }) : null,
+        roles,
         h("p", { class: "progress-question", text: project.question })) :
         h("p", { class: "note", text: "No project update verified in this atlas yet." }),
       h("div", { class: "progress-actions" },

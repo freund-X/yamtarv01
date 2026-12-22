@@ -52,7 +52,51 @@
         "status": "Full diversion constrained",
         "text": "The interceptor was built. Full diversion to Okhla depended on the UP Irrigation Department expanding Abul Fazal Drain.",
         "question": "Has the remodelling been completed, and how much flow now reaches Okhla?",
-        "related": "abul_fazal_drain"
+        "related": "abul_fazal_drain",
+        "id": "barapulla",
+        "owner_id": "mcd",
+        "steps": [
+          {
+            "id": "barapulla_interceptor",
+            "label": "Interceptor",
+            "state": "reported",
+            "pages": [
+              24
+            ],
+            "summary": "The structure to capture wastewater was built.",
+            "roles": []
+          },
+          {
+            "id": "barapulla_diversion",
+            "label": "Full diversion to Okhla",
+            "state": "constrained",
+            "pages": [
+              24
+            ],
+            "summary": "The existing channel at Abul Fazal could not carry all the treated water leaving Okhla.",
+            "roles": [],
+            "requires": [
+              "abul_fazal_expansion"
+            ]
+          },
+          {
+            "id": "abul_fazal_expansion",
+            "label": "Expansion of Abul Fazal Drain",
+            "state": "required",
+            "pages": [
+              24
+            ],
+            "summary": "The report names the department responsible for increasing the channel’s capacity.",
+            "roles": [
+              {
+                "agency": "up_irrigation",
+                "role": "builder"
+              }
+            ],
+            "location": "abul_fazal_drain"
+          }
+        ],
+        "owner_page": 24
       },
       {
         "drains": [
@@ -66,7 +110,61 @@
         "owner": "Municipal Corporation of Delhi",
         "status": "Funding requested",
         "text": "The proposal for a shared treatment plant for Shastri Park and Kailash Nagar went to the National Mission for Clean Ganga for approval and funding.",
-        "question": "Has the shared plant received funding and a start date?"
+        "question": "Has the shared plant received funding and a start date?",
+        "id": "shastri_kailash",
+        "owner_id": "mcd",
+        "steps": [
+          {
+            "id": "shastri_kailash_plan",
+            "label": "Treatment plan",
+            "state": "proposed",
+            "pages": [
+              4
+            ],
+            "summary": "The plan covers treatment at the mouths of both drains.",
+            "roles": [
+              {
+                "agency": "djb",
+                "role": "planner"
+              }
+            ]
+          },
+          {
+            "id": "shared_plant",
+            "label": "Shared plant",
+            "state": "proposed",
+            "pages": [
+              24
+            ],
+            "summary": "The consultant prepared one proposal for Shastri Park and Kailash Nagar, sized for 3.5 million gallons a day.",
+            "roles": [
+              {
+                "agency": "tce",
+                "role": "consultant"
+              }
+            ]
+          },
+          {
+            "id": "shared_submission",
+            "label": "Approval and funding",
+            "state": "submitted",
+            "pages": [
+              24
+            ],
+            "summary": "The proposal went to the mission for approval and funds. This entry records no decision.",
+            "roles": [
+              {
+                "agency": "nmcg",
+                "role": "approval_request"
+              },
+              {
+                "agency": "nmcg",
+                "role": "funding_request"
+              }
+            ]
+          }
+        ],
+        "owner_page": 24
       },
       {
         "drains": [
@@ -79,7 +177,37 @@
         "owner": "Municipal Corporation of Delhi",
         "status": "Treatment proposed",
         "text": "The plan would divert flow to a proposed treatment plant near Rajghat depot.",
-        "question": "Has construction of the Rajghat plant been approved?"
+        "question": "Has construction of the Rajghat plant been approved?",
+        "id": "isbt",
+        "owner_id": "mcd",
+        "steps": [
+          {
+            "id": "isbt_plan",
+            "label": "Treatment plan",
+            "state": "proposed",
+            "pages": [
+              4
+            ],
+            "summary": "The summary lists treatment at the drain mouth.",
+            "roles": [
+              {
+                "agency": "djb",
+                "role": "planner"
+              }
+            ]
+          },
+          {
+            "id": "rajghat_diversion",
+            "label": "Route to Rajghat",
+            "state": "proposed",
+            "pages": [
+              24
+            ],
+            "summary": "The detailed entry describes diversion to a proposed plant near Rajghat depot.",
+            "roles": []
+          }
+        ],
+        "owner_page": 24
       },
       {
         "drains": [
@@ -92,7 +220,22 @@
         "owner": "Municipal Corporation of Delhi",
         "status": "Plant under stabilisation",
         "text": "The report says the drain was connected to the Sonia Vihar treatment plant, which was still stabilising.",
-        "question": "What do outlet tests show after the plant settled into routine operation?"
+        "question": "What do outlet tests show after the plant settled into routine operation?",
+        "id": "sonia_vihar",
+        "owner_id": "mcd",
+        "steps": [
+          {
+            "id": "sonia_connection",
+            "label": "Local treatment",
+            "state": "reported",
+            "pages": [
+              23
+            ],
+            "summary": "The plant was still stabilising after connection. Its operating performance is unclear from this entry.",
+            "roles": []
+          }
+        ],
+        "owner_page": 23
       },
       {
         "drains": [
@@ -110,7 +253,22 @@
         "owner": "Municipal Corporation of Delhi",
         "status": "Flow routed to Okhla",
         "text": "The report lists a connection to the Okhla treatment plants. Treated water goes to the Agra Canal.",
-        "question": "Do operating logs confirm diversion during both dry weather and rain?"
+        "question": "Do operating logs confirm diversion during both dry weather and rain?",
+        "id": "okhla_connections",
+        "owner_id": "mcd",
+        "steps": [
+          {
+            "id": "okhla_routing",
+            "label": "Route to Okhla",
+            "state": "reported",
+            "pages": [
+              23
+            ],
+            "summary": "The table lists diversion to Okhla and discharge of treated water to the Agra Canal.",
+            "roles": []
+          }
+        ],
+        "owner_page": 23
       },
       {
         "drains": [
@@ -123,7 +281,22 @@
         "owner": "Municipal Corporation of Delhi",
         "status": "Dry drain with interception in place",
         "text": "The report describes a dry channel with a connection to the Okhla treatment system.",
-        "question": "When the channel carries water, how much reaches treatment?"
+        "question": "When the channel carries water, how much reaches treatment?",
+        "id": "moat",
+        "owner_id": "mcd",
+        "steps": [
+          {
+            "id": "moat_routing",
+            "label": "Dry channel",
+            "state": "reported",
+            "pages": [
+              23
+            ],
+            "summary": "A connection to Okhla was listed. The dry channel gives no evidence of how the diversion performed under flow.",
+            "roles": []
+          }
+        ],
+        "owner_page": 23
       },
       {
         "drains": [
@@ -136,7 +309,22 @@
         "owner": "Municipal Corporation of Delhi",
         "status": "Flow routed to Okhla",
         "text": "The report lists the drain as connected to the Okhla treatment plants and identifies the Agra Canal as the outlet for treated water.",
-        "question": "What entered the channel between the interception point and the sampling site?"
+        "question": "What entered the channel between the interception point and the sampling site?",
+        "id": "drain_14",
+        "owner_id": "mcd",
+        "steps": [
+          {
+            "id": "drain_14_routing",
+            "label": "Route to Okhla",
+            "state": "reported",
+            "pages": [
+              23
+            ],
+            "summary": "The entry names the Agra Canal as the outlet for treated water from Okhla.",
+            "roles": []
+          }
+        ],
+        "owner_page": 23
       },
       {
         "drains": [
@@ -150,7 +338,80 @@
         "owner": "Municipal Corporation of Delhi",
         "status": "Additional treatment planned",
         "text": "Two Delhi Gate plants treated part of the flow. The report records agreement to allocate land for a new plant and calls for another flow assessment.",
-        "question": "Has the flow survey been updated and the land transferred?"
+        "question": "Has the flow survey been updated and the land transferred?",
+        "id": "delhi_gate",
+        "owner_id": "mcd",
+        "steps": [
+          {
+            "id": "delhi_gate_plan",
+            "label": "Treatment plan",
+            "state": "proposed",
+            "pages": [
+              4
+            ],
+            "summary": "The plan calls for treating the remaining wastewater.",
+            "roles": [
+              {
+                "agency": "djb",
+                "role": "planner"
+              }
+            ]
+          },
+          {
+            "id": "delhi_gate_measurement",
+            "label": "Earlier flow measurement",
+            "state": "reported",
+            "pages": [
+              25
+            ],
+            "summary": "The consultant measured 86 million gallons a day.",
+            "roles": [
+              {
+                "agency": "wapcos",
+                "role": "surveyor"
+              }
+            ]
+          },
+          {
+            "id": "delhi_gate_plant",
+            "label": "New treatment plant",
+            "state": "proposed",
+            "pages": [
+              25
+            ],
+            "summary": "The mission proposed a plant to meet future demand.",
+            "roles": [
+              {
+                "agency": "nmcg",
+                "role": "proposer"
+              }
+            ],
+            "requires": [
+              "delhi_gate_reassessment"
+            ]
+          },
+          {
+            "id": "delhi_gate_reassessment",
+            "label": "New flow measurement",
+            "state": "required",
+            "pages": [
+              25
+            ],
+            "summary": "The proposal calls for measuring flow again where the drain meets the river.",
+            "roles": []
+          },
+          {
+            "id": "delhi_gate_land",
+            "label": "Land allocation",
+            "state": "reported",
+            "pages": [
+              25
+            ],
+            "summary": "The committee agreed to allocate land. The entry does not confirm a transfer.",
+            "roles": []
+          }
+        ],
+        "owner_page": 24
       },
       {
         "drains": [
@@ -164,7 +425,41 @@
         "status": "Local treatment proposal submitted",
         "text": "The existing plant handled part of the flow. A proposal for a local plant at the drain mouth went to the National Mission for Clean Ganga.",
         "question": "Has the proposal been approved, and what share of the flow still bypasses treatment?",
-        "previous_owner_page": 23
+        "previous_owner_page": 23,
+        "id": "sen",
+        "owner_id": "mcd",
+        "steps": [
+          {
+            "id": "sen_plan",
+            "label": "Treatment plan",
+            "state": "proposed",
+            "pages": [
+              4
+            ],
+            "summary": "The plan covers wastewater beyond what the existing plant treats.",
+            "roles": [
+              {
+                "agency": "djb",
+                "role": "planner"
+              }
+            ]
+          },
+          {
+            "id": "sen_submission",
+            "label": "Local plant proposal",
+            "state": "submitted",
+            "pages": [
+              25
+            ],
+            "summary": "The mission received the proposal for consideration. The entry gives no decision.",
+            "roles": [
+              {
+                "agency": "nmcg",
+                "role": "review_request"
+              }
+            ]
+          }
+        ]
       },
       {
         "drains": [
@@ -178,7 +473,37 @@
         "owner": null,
         "status": "Treatment proposed, connection unconfirmed",
         "text": "Delhi Jal Board’s plan includes a plant at the drain mouth. The detailed table leaves the connection status blank.",
-        "question": "Which agency owns this drain, and has interception begun?"
+        "question": "Which agency owns this drain, and has interception begun?",
+        "id": "drain_12a",
+        "owner_id": null,
+        "steps": [
+          {
+            "id": "drain_12a_plan",
+            "label": "Treatment plan",
+            "state": "proposed",
+            "pages": [
+              4
+            ],
+            "summary": "The summary lists treatment at the drain mouth.",
+            "roles": [
+              {
+                "agency": "djb",
+                "role": "planner"
+              }
+            ]
+          },
+          {
+            "id": "drain_12a_status",
+            "label": "Connection status",
+            "state": "unknown",
+            "pages": [
+              25
+            ],
+            "summary": "The detailed entry leaves this field blank.",
+            "roles": []
+          }
+        ],
+        "owner_page": 25
       },
       {
         "drains": [
@@ -196,9 +521,40 @@
         "targets": [
           {
             "month": "2027-12",
-            "work": "Divert flow for treatment at Okhla"
+            "work": "Divert flow for treatment at Okhla",
+            "step_id": "rme_diversion"
           }
-        ]
+        ],
+        "id": "rme",
+        "owner_id": null,
+        "steps": [
+          {
+            "id": "rme_plan",
+            "label": "Treatment plan",
+            "state": "proposed",
+            "pages": [
+              4
+            ],
+            "summary": "The summary proposes local treatment at the drain mouth.",
+            "roles": [
+              {
+                "agency": "djb",
+                "role": "planner"
+              }
+            ]
+          },
+          {
+            "id": "rme_diversion",
+            "label": "Route to Okhla",
+            "state": "unresolved",
+            "pages": [
+              25
+            ],
+            "summary": "The detailed entry describes diversion to Okhla. It is unclear how this fits with the local plant proposal.",
+            "roles": []
+          }
+        ],
+        "owner_page": 25
       },
       {
         "drains": [
@@ -213,7 +569,64 @@
         "status": "Sewer connections needed",
         "text": "The plan depends on extending sewers to route wastewater to Okhla. The report also describes a proposed plant at Tajpur Pahari.",
         "question": "Which neighbourhoods have connected to the sewer network?",
-        "previous_owner_page": 24
+        "previous_owner_page": 24,
+        "id": "jaitpur",
+        "owner_id": "mcd",
+        "steps": [
+          {
+            "id": "jaitpur_plan",
+            "label": "Treatment plan",
+            "state": "proposed",
+            "pages": [
+              4
+            ],
+            "summary": "The summary lists a plant at the drain mouth.",
+            "roles": [
+              {
+                "agency": "djb",
+                "role": "planner"
+              }
+            ]
+          },
+          {
+            "id": "jaitpur_diversion",
+            "label": "Route to Okhla",
+            "state": "proposed",
+            "pages": [
+              25
+            ],
+            "summary": "The plan would send wastewater from the colonies to Okhla.",
+            "roles": [],
+            "requires": [
+              "jaitpur_sewers"
+            ]
+          },
+          {
+            "id": "jaitpur_sewers",
+            "label": "Local sewer connections",
+            "state": "required",
+            "pages": [
+              25
+            ],
+            "summary": "The colonies need sewer lines to carry the wastewater.",
+            "roles": []
+          },
+          {
+            "id": "tajpur_plant",
+            "label": "Tajpur Pahari plant",
+            "state": "proposed",
+            "pages": [
+              25
+            ],
+            "summary": "The report names a consultant to prepare a proposal for local treatment.",
+            "roles": [
+              {
+                "agency": "tce",
+                "role": "consultant"
+              }
+            ]
+          }
+        ]
       },
       {
         "drains": [
@@ -226,7 +639,42 @@
         "owner": "Municipal Corporation of Delhi",
         "status": "Flow observed after interception",
         "text": "Delhi Jal Board reported that diversion work was complete. DPCC still observed water in the channel.",
-        "question": "What proportion of the observed flow was untreated wastewater?"
+        "question": "What proportion of the observed flow was untreated wastewater?",
+        "id": "maharani_bagh",
+        "owner_id": "mcd",
+        "steps": [
+          {
+            "id": "maharani_connection",
+            "label": "Diversion",
+            "state": "reported",
+            "pages": [
+              25
+            ],
+            "summary": "The board reported that the drain was connected.",
+            "roles": [
+              {
+                "agency": "djb",
+                "role": "reporter"
+              }
+            ]
+          },
+          {
+            "id": "maharani_observation",
+            "label": "Flow in the channel",
+            "state": "observed",
+            "pages": [
+              25
+            ],
+            "summary": "The committee saw water flowing. The observation alone cannot identify its source.",
+            "roles": [
+              {
+                "agency": "dpcc",
+                "role": "observer"
+              }
+            ]
+          }
+        ],
+        "owner_page": 25
       },
       {
         "drains": [
@@ -241,7 +689,73 @@
         "status": "Conflicting plans for interception",
         "text": "The summary excludes this drain from interception. The detailed plan calls for a review once treated water from Okhla arrives, with diversion if sewage remains.",
         "question": "Has that review established whether sewage still needs to be intercepted?",
-        "related": "barapulla_drain"
+        "related": "barapulla_drain",
+        "id": "abul_fazal",
+        "owner_id": "mcd",
+        "steps": [
+          {
+            "id": "abul_summary",
+            "label": "Interception plan",
+            "state": "unresolved",
+            "pages": [
+              4
+            ],
+            "summary": "The summary excludes the drain from interception. The detailed entry describes a conditional plan.",
+            "roles": []
+          },
+          {
+            "id": "okhla_transfer",
+            "label": "Treated water from Okhla",
+            "state": "proposed",
+            "pages": [
+              26
+            ],
+            "summary": "The plant would send treated water through this drain.",
+            "roles": []
+          },
+          {
+            "id": "abul_review",
+            "label": "Check for sewage",
+            "state": "planned",
+            "pages": [
+              26
+            ],
+            "summary": "The plan calls for a flow check after the transfer begins.",
+            "roles": [],
+            "requires": [
+              "okhla_transfer"
+            ]
+          },
+          {
+            "id": "abul_diversion",
+            "label": "Diversion to a sewer",
+            "state": "conditional",
+            "pages": [
+              26
+            ],
+            "summary": "The plan calls for diverting flow only if the check finds sewage.",
+            "roles": [],
+            "requires": [
+              "abul_review"
+            ]
+          },
+          {
+            "id": "abul_proposal",
+            "label": "Drain proposal",
+            "state": "reported",
+            "pages": [
+              26
+            ],
+            "summary": "The report names a consultant to prepare a proposal.",
+            "roles": [
+              {
+                "agency": "tce",
+                "role": "consultant"
+              }
+            ]
+          }
+        ],
+        "owner_page": 26
       },
       {
         "drains": [
@@ -258,13 +772,83 @@
         "targets": [
           {
             "month": "2027-09",
-            "work": "Connect 21 feeder drains"
+            "work": "Connect 21 feeder drains",
+            "step_id": "najafgarh_first"
           },
           {
             "month": "2027-12",
-            "work": "Connect 17 more after local treatment plants are built"
+            "work": "Connect 17 more after local treatment plants are built",
+            "step_id": "najafgarh_second"
           }
-        ]
+        ],
+        "id": "najafgarh",
+        "owner_id": "ifcd",
+        "steps": [
+          {
+            "id": "najafgarh_plan",
+            "label": "Treatment plan",
+            "state": "proposed",
+            "pages": [
+              4
+            ],
+            "summary": "The board proposed treatment within the catchment, where water collects before entering the main drain.",
+            "roles": [
+              {
+                "agency": "djb",
+                "role": "planner"
+              }
+            ]
+          },
+          {
+            "id": "najafgarh_first",
+            "label": "Connect 21 feeder drains",
+            "state": "planned",
+            "pages": [
+              26
+            ],
+            "summary": "The report lists these among 52 unconnected feeder drains.",
+            "roles": []
+          },
+          {
+            "id": "najafgarh_second",
+            "label": "Connect 17 more feeder drains",
+            "state": "planned",
+            "pages": [
+              26
+            ],
+            "summary": "The plan ties these connections to construction of local treatment plants.",
+            "roles": [],
+            "requires": [
+              "najafgarh_plants"
+            ]
+          },
+          {
+            "id": "najafgarh_plants",
+            "label": "Local treatment plants",
+            "state": "required",
+            "pages": [
+              26
+            ],
+            "summary": "The plants need to be built before those 17 connections.",
+            "roles": []
+          },
+          {
+            "id": "supplementary_plant",
+            "label": "One plant on a smaller drain",
+            "state": "planned",
+            "pages": [
+              26
+            ],
+            "summary": "The department’s assignment here covers one feeder of the Supplementary Drain.",
+            "roles": [
+              {
+                "agency": "pwd",
+                "role": "builder"
+              }
+            ]
+          }
+        ],
+        "owner_page": 26
       },
       {
         "drains": [
@@ -284,14 +868,147 @@
           {
             "month": "2027-03",
             "work": "Connect the 76 remaining or partially connected drains",
-            "tentative": true
+            "tentative": true,
+            "step_id": "shahdara_connections"
+          }
+        ],
+        "id": "shahdara",
+        "owner_id": "ifcd",
+        "steps": [
+          {
+            "id": "shahdara_plan",
+            "label": "Treatment plan",
+            "state": "proposed",
+            "pages": [
+              4
+            ],
+            "summary": "The board proposed treatment in the area that drains into Shahdara.",
+            "roles": [
+              {
+                "agency": "djb",
+                "role": "planner"
+              }
+            ]
+          },
+          {
+            "id": "shahdara_connections",
+            "label": "Connect feeder drains",
+            "state": "planned",
+            "pages": [
+              27
+            ],
+            "summary": "The plan covers 76 of 204 feeder drains with missing or partial connections. The date is tentative.",
+            "roles": []
           }
         ]
       }
     ],
     "previous_owner_report": {
       "report_month": "2025-10",
-      "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/generic_multiple_files/mpr_october_2025_1%29.pdf"
+      "source_url": "https://dpcc.delhi.gov.in/sites/default/files/DPCC/generic_multiple_files/mpr_october_2025_1%29.pdf",
+      "source_title": "DPCC monthly progress report"
+    },
+    "responsibility_version": 1,
+    "agencies": {
+      "mcd": {
+        "name": "Municipal Corporation of Delhi",
+        "short": "MCD",
+        "affiliation": {
+          "label": "Delhi municipal government",
+          "detail": "Delhi’s local civic body, established under the Delhi Municipal Corporation Act, 1957.",
+          "source_title": "MCD · Background, section 1.1.1",
+          "url": "https://mcdonline.nic.in/portal/downloadFile/tenderdocument_merged_23022405310727.pdf#page=17",
+          "checked": "2026-12-22"
+        }
+      },
+      "ifcd": {
+        "name": "Irrigation and Flood Control Department",
+        "short": "I&FC",
+        "affiliation": {
+          "label": "Delhi government",
+          "detail": "A department of the Government of the National Capital Territory of Delhi. It handles irrigation and flood control in Delhi.",
+          "source_title": "Delhi Irrigation and Flood Control Department",
+          "url": "https://ifc.delhi.gov.in/ifc/welcome-irrigation-and-flood-control-department",
+          "checked": "2026-12-22"
+        }
+      },
+      "up_irrigation": {
+        "name": "UP Irrigation Department",
+        "short": "UP Irrigation",
+        "affiliation": {
+          "label": "Uttar Pradesh state government",
+          "detail": "The Irrigation and Water Resources Department reports to the Government of Uttar Pradesh, even when its work affects a drain in Delhi.",
+          "source_title": "National Mission for Clean Ganga · District Ganga Plan, p. 89",
+          "url": "https://nmcg.nic.in/action_plan/dgp/Moradabad.pdf#page=89",
+          "checked": "2026-12-22"
+        }
+      },
+      "djb": {
+        "name": "Delhi Jal Board",
+        "short": "DJB",
+        "affiliation": {
+          "label": "Delhi government · statutory board",
+          "detail": "Delhi’s water and sewerage board was established by an Act of the Delhi Legislative Assembly in 1998.",
+          "source_title": "Delhi Jal Board · About us",
+          "url": "https://delhijalboard.delhi.gov.in/jalboard/about-us",
+          "checked": "2026-12-22"
+        }
+      },
+      "dpcc": {
+        "name": "Delhi Pollution Control Committee",
+        "short": "DPCC",
+        "affiliation": {
+          "label": "Delhi regulator · delegated powers",
+          "detail": "The Delhi Pollution Control Committee regulates pollution in Delhi. The Central Pollution Control Board delegated its state board powers for Delhi to this committee.",
+          "source_title": "Delhi Pollution Control Committee · About us",
+          "url": "https://dpcc.delhi.gov.in/dpcc/about-us",
+          "checked": "2026-12-22"
+        }
+      },
+      "nmcg": {
+        "name": "National Mission for Clean Ganga",
+        "short": "NMCG",
+        "affiliation": {
+          "label": "Central government · mission",
+          "detail": "The National Mission for Clean Ganga is part of the Government of India’s Ministry of Jal Shakti, in the Department of Water Resources, River Development and Ganga Rejuvenation.",
+          "source_title": "Ministry of Jal Shakti · NMCG administration",
+          "url": "https://www.jalshakti-dowr.gov.in/static/uploads/2026/11/052f29420b6c6270394a67abe4ec1299.pdf#page=3",
+          "checked": "2026-12-22"
+        }
+      },
+      "pwd": {
+        "name": "Public Works Department",
+        "short": "PWD",
+        "affiliation": {
+          "label": "Delhi government",
+          "detail": "Delhi’s Public Works Department is part of the Government of the National Capital Territory of Delhi. It plans, builds and maintains public infrastructure.",
+          "source_title": "Delhi Public Works Department · Overview",
+          "url": "https://pwd.delhi.gov.in/pwd/welcome-public-works-department",
+          "checked": "2026-12-22"
+        }
+      },
+      "tce": {
+        "name": "TCE",
+        "short": "TCE",
+        "affiliation": {
+          "label": "Consultant · affiliation unconfirmed",
+          "detail": "The August 2026 drain report identifies the consultant only as “TCE”. The initials alone do not establish its legal name or ownership.",
+          "source_title": "DPCC · August 2026 drain report, pp. 24–26",
+          "url": "https://nmcg.nic.in/writereaddata/fileupload/ngtmpr/57_Delhi%20-%20MPR%20August%202026.pdf#page=24",
+          "checked": "2026-12-22"
+        }
+      },
+      "wapcos": {
+        "name": "WAPCOS",
+        "short": "WAPCOS",
+        "affiliation": {
+          "label": "Central government-owned company",
+          "detail": "The Government of India owns 100% of WAPCOS Limited. The Ministry of Jal Shakti oversees the company, which provides engineering consultancy services.",
+          "source_title": "WAPCOS Limited · Overview",
+          "url": "https://www.wapcos.co.in/english/overview/",
+          "checked": "2026-12-22"
+        }
+      }
     }
   },
   "drains": [
