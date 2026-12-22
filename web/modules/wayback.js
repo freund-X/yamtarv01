@@ -1,4 +1,4 @@
-/* YAMTAR // Esri World Imagery Wayback (~0.3–0.5 m) Historical Snapshot Toggle */
+/* Jalantir // Esri World Imagery Wayback (~0.3–0.5 m) Historical Snapshot Toggle */
 (function (global) {
   "use strict";
 
@@ -331,5 +331,5 @@
     };
   }
 
-  global.YAMTAR_WAYBACK = { create: createWayback };
+  global.JALANTIR_WAYBACK = { create: createWayback };
 })(window);

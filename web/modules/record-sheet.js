@@ -118,5 +118,5 @@
     };
   }
   if (typeof module !== "undefined") module.exports = {stops,destination};
-  else window.YAMTAR_RECORD_SHEET = mount;
+  else window.JALANTIR_RECORD_SHEET = mount;
 })();

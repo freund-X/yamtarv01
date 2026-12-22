@@ -19,8 +19,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y fonts-noto-core fonts-liberation
-          npm install --prefix "$RUNNER_TEMP/yamtar" --ignore-scripts --no-save @napi-rs/canvas@0.1.100
-          NODE_PATH="$RUNNER_TEMP/yamtar/node_modules" node scripts/build-previews.cjs _site "$PUBLIC_BASE"
+          npm install --prefix "$RUNNER_TEMP/jalantir" --ignore-scripts --no-save @napi-rs/canvas@0.1.100
+          NODE_PATH="$RUNNER_TEMP/jalantir/node_modules" node scripts/build-previews.cjs _site "$PUBLIC_BASE"
       - uses: actions/upload-pages-artifact@v3
         with: {path: _site}
       - uses: actions/deploy-pages@v4

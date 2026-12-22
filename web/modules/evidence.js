@@ -1,4 +1,4 @@
-/* YAMTAR // Ground-Truth Visual Evidence & Correlation Timeline */
+/* Jalantir // Ground-Truth Visual Evidence & Correlation Timeline */
 (function (global) {
   "use strict";
 
@@ -274,5 +274,5 @@
     };
   }
 
-  global.YAMTAR_EVIDENCE = { create: createEvidence };
+  global.JALANTIR_EVIDENCE = { create: createEvidence };
 })(window);

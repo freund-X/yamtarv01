@@ -59,5 +59,5 @@
   }
   const api = { copy, comparison, mount, active };
   if (typeof module !== "undefined") module.exports = api;
-  else root.YAMTAR_CITIZEN = api;
+  else root.JALANTIR_CITIZEN = api;
 })(globalThis);

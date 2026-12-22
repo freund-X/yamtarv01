@@ -3,8 +3,8 @@
 (function (root) {
   "use strict";
   const node = typeof module !== "undefined";
-  const story = node ? require("./story.js") : root.YAMTAR_STORY;
-  const riverLimit = (node ? require("./assessment.js") : root.YAMTAR_ASSESSMENT).limits.bod;
+  const story = node ? require("./story.js") : root.JALANTIR_STORY;
+  const riverLimit = (node ? require("./assessment.js") : root.JALANTIR_ASSESSMENT).limits.bod;
   const names = {
     palla: "पल्ला", wazirabad: "वज़ीराबाद", isbt: "आईएसबीटी पुल", ito: "आईटीओ पुल",
     nizamuddin: "निज़ामुद्दीन पुल", hindon_cut: "हिंडन कट", okhla_barrage: "ओखला बैराज",
@@ -153,7 +153,7 @@
       lines.forEach((s, i) => line(s, 64, start + i * size * 1.32, size, color, bold));
     }
 
-    line("Y A M T A R", 64, 82, 29, mint, 700);
+    line("J A L A N T I R", 64, 82, 29, mint, 700);
     line(info.label, 320, 82, 27, muted, 500, 530);
     c.fillStyle = "#34505b";
     c.fillRect(64, 116, 730, 2);
@@ -174,5 +174,5 @@
 
   const api = { drain, station, chapter, describe, urls, draw, dateLabel };
   if (node) module.exports = api;
-  else root.YAMTAR_CARDS = api;
+  else root.JALANTIR_CARDS = api;
 })(globalThis);

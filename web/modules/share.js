@@ -1,7 +1,7 @@
 /* Share only the public result. Never append the current query or field notes. */
 (() => {
   "use strict";
-  const cards = window.YAMTAR_CARDS;
+  const cards = window.JALANTIR_CARDS;
   const el = key => document.getElementById("share-" + key);
   const dialog = el("dialog");
   let item, state;
@@ -10,9 +10,9 @@
     const lang = el("language").value;
     const hi = lang === "hi";
     const info = cards.describe(item, lang);
-    const { href, local } = cards.urls(info, location.href, document.querySelector('meta[name="yamtar-share-base"]')?.content);
+    const { href, local } = cards.urls(info, location.href, document.querySelector('meta[name="jalantir-share-base"]')?.content);
     const text = info.title + "\n" + info.summary;
-    const payload = { title: info.title + " · YAMTAR", text };
+    const payload = { title: info.title + " · Jalantir", text };
     if (!local || info.url) payload.url = local ? info.url : href;
     state = { payload, href, hi };
     dialog.lang = lang;
@@ -37,7 +37,7 @@
     canvas.setAttribute("aria-label", text);
     canvas.hidden = el("download").hidden = false;
     el("download").textContent = hi ? "तस्वीर सहेजें" : "Save image";
-    const filename = "yamtar-" + info.slug.replace("/", "-") + ".png";
+    const filename = "jalantir-" + info.slug.replace("/", "-") + ".png";
     el("download").removeAttribute("href");
     try {
       const png = cards.draw(canvas, info).toDataURL("image/png");
@@ -82,7 +82,7 @@
       el("status").textContent = current.hi ? "चुना हुआ लिंक कॉपी करें।" : "Copy the selected link.";
     }
   });
-  window.YAMTAR_SHARE = {
+  window.JALANTIR_SHARE = {
     open(result, language = document.getElementById("story-language").value) {
       item = result;
       el("language").value = language;

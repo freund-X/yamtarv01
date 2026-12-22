@@ -1,4 +1,4 @@
-/* YAMTAR // Visarjan, Nirmalya & Bridge Dumping Module (Delhi 22 km Corridor) */
+/* Jalantir // Visarjan, Nirmalya & Bridge Dumping Module (Delhi 22 km Corridor) */
 (function (global) {
   "use strict";
 
@@ -274,5 +274,5 @@
     };
   }
 
-  global.YAMTAR_RITUAL = { create: createRitual };
+  global.JALANTIR_RITUAL = { create: createRitual };
 })(window);

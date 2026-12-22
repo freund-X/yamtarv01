@@ -211,5 +211,5 @@
 
   const api = { neighbourhood, layout, project, traceWork, dependencies, matchesSearch, curvePoint };
   if (typeof module !== "undefined") module.exports = api;
-  else window.YAMTAR_NETWORK = api;
+  else window.JALANTIR_NETWORK = api;
 })();

@@ -7,9 +7,9 @@
     else $("#subtitle").textContent = "The page is out of date. Refresh to load the latest version.";
     return;
   }
-  window.YAMTAR_CITIZEN.mount($(".citizen-nav"));
-  window.YAMTAR_CITIZEN.active("progress");
-  const api = window.YAMTAR_RESPONSIBILITY;
+  window.JALANTIR_CITIZEN.mount($(".citizen-nav"));
+  window.JALANTIR_CITIZEN.active("progress");
+  const api = window.JALANTIR_RESPONSIBILITY;
   const types = { drain: "Drain", agency: "Organisation", project: "Project record", step: "Step" };
   const names = { drain: "Drains", agency: "Organisations", project: "Project records", step: "Steps" };
   const title = n => n.name || n.label || n.status;
@@ -89,7 +89,7 @@
     } else {
       lines.push(place.get(n.key));
       if (n.type === "step") {
-        const {first,next} = window.YAMTAR_NETWORK.dependencies(graph,n.key);
+        const {first,next} = window.JALANTIR_NETWORK.dependencies(graph,n.key);
         const labels = keys => keys.map(k=>title(nodes.get(k))).join(", ");
         if (first.length) lines.push("Needs first · "+labels(first));
         if (next.length) lines.push("Needed for · "+labels(next));
@@ -98,10 +98,10 @@
     return {type:n.type, label:[types[n.type],api.states[n.state]].filter(Boolean).join(" · "),
       title:title(n), lines:lines.filter(Boolean)};
   }
-  const scene = window.YAMTAR_SCENE?.($("#space"), inspect, title, nodeTip);
+  const scene = window.JALANTIR_SCENE?.($("#space"), inspect, title, nodeTip);
   if (!scene) $("#web").disabled = true;
   $(".tools").hidden = $(".workspace").hidden = false;
-  const sheet = window.YAMTAR_RECORD_SHEET($(".workspace"));
+  const sheet = window.JALANTIR_RECORD_SHEET($(".workspace"));
 
   function row(n, label, action, name = contextualTitle(n)) {
     const btn = el("button",null,"link-row "+n.type);
@@ -115,7 +115,7 @@
   }
   const finder = $("#finder"), searchBox = $("#finder input"), matches = $("#matches");
   function matchesRecord(n, query) {
-    return window.YAMTAR_NETWORK.matchesSearch(query, [contextualTitle(n),types[n.type],n.short,
+    return window.JALANTIR_NETWORK.matchesSearch(query, [contextualTitle(n),types[n.type],n.short,
       n.affiliation?.label,api.states[n.state],...links(n.key).map(roleLabel)]);
   }
   function findRecords() {
@@ -246,7 +246,7 @@
   function fact(label, value, agency) {
     const line = el("div",null,"fact");
     line.append(el("small",label),el("span",value));
-    const info = window.YAMTAR_AFFILIATION?.(agency);
+    const info = window.JALANTIR_AFFILIATION?.(agency);
     if (info) line.append(info);
     detail.append(line);
   }
@@ -293,7 +293,7 @@
       sources(n.evidence);
     } else {
       const { ownership, assignments } = graph.forAgency(n.id);
-      const info = window.YAMTAR_AFFILIATION?.(n);
+      const info = window.JALANTIR_AFFILIATION?.(n);
       if (info) detail.append(info);
       const earlier = ownership.filter(o => o.drain.ownerState === "historical").length;
       const assigned = new Set(assignments.map(a => a.step.key)).size;
@@ -393,7 +393,7 @@
 
   function render(changeView, moveFocus, switchingMode = false) {
     if (changeView) {
-      view = window.YAMTAR_NETWORK.neighbourhood(graph,scope);
+      view = window.JALANTIR_NETWORK.neighbourhood(graph,scope);
       $(".directory input").value = "";
       $(".directory").scrollTop = 0;
       const root = nodes.get(scope);
@@ -446,7 +446,7 @@
     selected = scope;
     list = !scene || params.get("view")==="list";
     const key = params.get("node");
-    if (key && window.YAMTAR_NETWORK.neighbourhood(graph,scope).nodes.some(n => n.key===key)) selected=key;
+    if (key && window.JALANTIR_NETWORK.neighbourhood(graph,scope).nodes.some(n => n.key===key)) selected=key;
     render(true,false);
   }
   $("#all").onclick = () => focus("");

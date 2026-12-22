@@ -140,5 +140,5 @@
 
   const api = { build, roles, states };
   if (typeof module !== "undefined") module.exports = api;
-  else window.YAMTAR_RESPONSIBILITY = api;
+  else window.JALANTIR_RESPONSIBILITY = api;
 })();

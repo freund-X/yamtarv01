@@ -28,7 +28,7 @@
     dialog.showModal();
   }
 
-  window.YAMTAR_AFFILIATION = function (agency) {
+  window.JALANTIR_AFFILIATION = function (agency) {
     if (!agency?.affiliation?.url?.startsWith("https://")) return null;
     const info = agency.affiliation;
     const button = element("button",info.label);

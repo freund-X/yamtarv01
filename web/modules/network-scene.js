@@ -1,12 +1,12 @@
 /* Perspective projection onto a high-DPI canvas. Redraw only on interaction. */
 (function () {
   "use strict";
-  window.YAMTAR_SCENE = function (canvas, onSelect, title, preview) {
+  window.JALANTIR_SCENE = function (canvas, onSelect, title, preview) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
     const tip = document.querySelector("#tooltip");
     const announcement = document.querySelector("#preview-status");
-    const { layout, project, curvePoint } = window.YAMTAR_NETWORK;
+    const { layout, project, curvePoint } = window.JALANTIR_NETWORK;
     const css = getComputedStyle(document.documentElement);
     const colors = Object.fromEntries(["agency","drain","step","project","needs"].map(k =>
       [k, css.getPropertyValue("--" + k).trim()]));
@@ -58,7 +58,7 @@
         cy -= anchor.y * ry * (1-1/zoom);
       }
       const active = hovered || selected;
-      const trace = window.YAMTAR_NETWORK.traceWork(view,active);
+      const trace = window.JALANTIR_NETWORK.traceWork(view,active);
       const adjacent = new Set([active]);
       const selectedLinks = new Set(), prerequisites = new Set();
       for (const e of view.edges) {

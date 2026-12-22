@@ -1,4 +1,4 @@
-/* YAMTAR // Warm Editorial Solutions Cards, Focus Blueprint & Private Inbox */
+/* Jalantir // Warm Editorial Solutions Cards, Focus Blueprint & Private Inbox */
 (function () {
   "use strict";
 
@@ -6,11 +6,13 @@
   // Example: "https://script.google.com/macros/s/AKfycb.../exec"
   const INBOX_ENDPOINT = "https://script.google.com/macros/s/AKfycbzwEMAzBevaPxqJ2lxIPRZirX2ngsDVJH_NyH-fYvjMLIHF5tLKL5Nxe5_rgDjnELIx/exec";
 
-  const STORAGE_KEY = "yamtar_solution_field_notes_v1";
+  const STORAGE_KEY = "jalantir_solution_field_notes_v1";
+  // Keep existing device-only receipts readable until the next successful save.
+  const LEGACY_STORAGE_KEY = "yamtar_solution_field_notes_v1";
 
   function getInboxEndpoint() {
-    const override = typeof window.YAMTAR_INBOX_ENDPOINT === "string" ? window.YAMTAR_INBOX_ENDPOINT : "";
-    return (override || INBOX_ENDPOINT || "").trim();
+    const override = window.JALANTIR_INBOX_ENDPOINT ?? window.YAMTAR_INBOX_ENDPOINT;
+    return (typeof override === "string" && override ? override : INBOX_ENDPOINT).trim();
   }
 
   const ICONS = {
@@ -72,7 +74,7 @@
         title: "Make monitoring data public",
         blurb: "Publish hourly sensor readings from the river, drains and treatment plants so people can spot changes sooner.",
         facts: [
-          ["Core problem", "YAMTAR relies on monthly laboratory reports for the Delhi stretch."],
+          ["Core problem", "Jalantir relies on monthly laboratory reports for the Delhi stretch."],
           ["What changes it", "Stream hourly river, drain, and STP outlet telemetry openly like CPCB RTWQMS."],
           ["Observed baseline", "Basin sensor snapshots in the atlas have separate observation dates."],
         ],
@@ -249,7 +251,7 @@
 
   function loadNotes() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
       const arr = raw ? JSON.parse(raw) : [];
       return Array.isArray(arr) ? arr : [];
     } catch (_) {
@@ -258,7 +260,11 @@
   }
 
   function saveNotes() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st.notes)); return true; } catch (_) { return false; }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(st.notes));
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+      return true;
+    } catch (_) { return false; }
   }
 
   function renderGrid(track) {
@@ -564,7 +570,7 @@
       const response = await fetch("data/gaps.json");
       if (!response.ok) throw new Error("Missing audit");
       const data = await response.json();
-      const a = window.YAMTAR_ASSESSMENT.audit(data);
+      const a = window.JALANTIR_ASSESSMENT.audit(data);
       const failures = a.failed + " / " + a.sampled;
       const drains = a.drains_exceeding_bod + " / " + a.drains_total;
       $("#audit-drains").textContent = drains;
@@ -602,7 +608,7 @@
   }
 
   function wire() {
-    window.YAMTAR_CITIZEN.mount($(".citizen-nav"));
+    window.JALANTIR_CITIZEN.mount($(".citizen-nav"));
     chooseKind(st.kind);
     for (const button of document.querySelectorAll("[data-contribute]")) {
       button.addEventListener("click", () => {
@@ -681,7 +687,7 @@
 
       if (endpoint) {
         try {
-          await window.YAMTAR_INBOX.postToInbox(endpoint, payload);
+          await window.JALANTIR_INBOX.postToInbox(endpoint, payload);
           delivery = "sent";
           statusTone = "ok";
           statusMsg = "Delivery confirmed. Your reference is " + id + ".";
@@ -734,7 +740,7 @@
       const blob = new Blob([JSON.stringify(st.notes, null, 2)], { type: "application/json;charset=utf-8" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "yamtar-field-notes.json";
+      a.download = "jalantir-field-notes.json";
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     });

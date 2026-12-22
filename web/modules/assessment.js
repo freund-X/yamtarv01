@@ -59,5 +59,5 @@
 
   const api = { limits, oxygen, verdict, sensorDate, audit };
   if (typeof module !== "undefined") module.exports = api;
-  else root.YAMTAR_ASSESSMENT = api;
+  else root.JALANTIR_ASSESSMENT = api;
 })(globalThis);

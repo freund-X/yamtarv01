@@ -1,12 +1,14 @@
-# Yamuna Atlas
+# Jalantir
 
-An open, evidence-first map of what public data says about the Yamuna: monitoring stations, drains, sewage treatment plants, industrial clusters, flood flow, dated CPCB basin sensor snapshots, and open satellite imagery. Every reading links to its dated public source and shows its verification tier.
+Jalantir is an open map of the Yamuna built from public records. It covers monitoring stations, drains, sewage treatment plants, industrial clusters, flood flow, dated CPCB basin sensor snapshots, and open satellite imagery. Every reading links to its dated public source and shows its verification tier.
 
 **Honest freshness:** Monthly Delhi-stretch lab readings are **not live** (newest verified reading: **September 2026**, from signed DPCC laboratory reports). Through the Second Sweep (`docs/SECOND_SWEEP.md`), **7 Yamuna-basin CPCB RTWQMS continuous sensors** (including `HR56 Mohana, Sonipat` 19 km upstream of Delhi and `UT57 River Hindon`) are connected via CPCB's public hourly JSON feed; Delhi-stretch online stations (`DPCC OLMS`, `DJB OCEMS STPs`) remain unconnected/login-gated and are never simulated.
 
 Inspired by Bilawal Sidhu's open-source geospatial work. Separate project, independent name, zero proprietary tile lock-in.
 
 ## Run the viewer
+
+On Windows, run [Start-Jalantir.cmd](Start-Jalantir.cmd) if the project’s Python environment is installed in `.venv/`. Otherwise, start a local server from the repository root.
 
 ```bash
 cd web && python -m http.server 8000   # open http://localhost:8000
@@ -92,7 +94,7 @@ Use **Share** in a chapter, **Share BOD result** at a station or **Share result*
 
 The share panel offers a 1200 × 630 PNG, link copying, WhatsApp text and the system share sheet where supported. It uses public readings and captions only. On localhost, WhatsApp and native sharing omit the local link and include a report URL where available. **Copy local link** remains useful for review on the same machine.
 
-The static viewer still runs directly from `web/`. The Pages workflow builds a separate `_site/` with Open Graph metadata and image files. For an equivalent staging build, use Node 22 with `@napi-rs/canvas@0.1.100`, Liberation Sans and Noto Sans Devanagari installed. Run `node scripts/build-previews.cjs _site https://example.org/atlas/` with an empty output directory and the actual public base URL. Only the staged site emits preview URLs. A public deployment is required to check how each messaging app renders and caches them.
+The static viewer still runs directly from `web/`. The Pages workflow builds a separate `_site/` with Open Graph metadata and image files. For an equivalent staging build, use Node 22 with `@napi-rs/canvas@0.1.100`, Liberation Sans and Noto Sans Devanagari installed. Run `node scripts/build-previews.cjs _site https://example.org/jalantir/` with an empty output directory and the actual public base URL. Only the staged site emits preview URLs. A public deployment is required to check how each messaging app renders and caches them.
 
 ## Follow a drain
 
