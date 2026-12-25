@@ -8,3 +8,31 @@ data/probe/*
 !data/probe/.gitkeep
 
 _site/
+
+# Local social/video production workspace (media renders, voice takes, local captures)
+social/
+
+# Local secrets, logs, OS/editor artifacts, and AI session/local files
+.env
+.env.*
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/
+.cursor/
+.gemini/
+.codex/
+CLAUDE.local.md
+GEMINI.local.md
+
+# Internal / planning docs and agent rules/skills (kept local only)
+docs/
+ROADMAP.md
+PLAN.md
+BACKLOG.md
+TODO.md
+GEMINI.md
+.agents/

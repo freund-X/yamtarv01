@@ -2,7 +2,7 @@
 
 Naditantra is an open map of the Yamuna built from public records. It covers monitoring stations, drains, sewage treatment plants, industrial clusters, flood flow, dated CPCB basin sensor snapshots, and open satellite imagery. Every reading links to its dated public source and shows its verification tier.
 
-**Honest freshness:** Monthly Delhi-stretch lab readings are **not live** (newest verified reading: **September 2026**, from signed DPCC laboratory reports). Through the Second Sweep (`docs/SECOND_SWEEP.md`), **7 Yamuna-basin CPCB RTWQMS continuous sensors** (including `HR56 Mohana, Sonipat` 19 km upstream of Delhi and `UT57 River Hindon`) are connected via CPCB's public hourly JSON feed; Delhi-stretch online stations (`DPCC OLMS`, `DJB OCEMS STPs`) remain unconnected/login-gated and are never simulated.
+**Honest freshness:** Monthly Delhi-stretch lab readings are **not live** (newest verified reading: **September 2026**, from signed DPCC laboratory reports). **7 Yamuna-basin CPCB RTWQMS continuous sensors** (including `HR56 Mohana, Sonipat` 19 km upstream of Delhi and `UT57 River Hindon`) are connected via CPCB's public hourly JSON feed; Delhi-stretch online stations (`DPCC OLMS`, `DJB OCEMS STPs`) remain unconnected/login-gated and are never simulated.
 
 Inspired by Bilawal Sidhu's open-source geospatial work. Separate project, independent name, zero proprietary tile lock-in.
 
@@ -44,7 +44,7 @@ The atlas and Solutions share four destinations. **Explore** compares Palla, ISB
 
 On mobile, tap the panel handle to expand or restore the map view. Swipe down to collapse it. The station list is also available on devices without WebGL. The tour starts paused for visitors who prefer reduced motion.
 
-The shared navigation and comparison labels live in `web/modules/citizen.js`. Navigation and technical evidence are in English. For the new observation category, see `docs/PRIVATE_INBOX_SETUP.md`. Older receivers may file observations as ideas, so the topic also identifies them as observations.
+The shared navigation and comparison labels live in `web/modules/citizen.js`. Navigation and technical evidence are in English. Older receivers may file observations as ideas, so the topic also identifies them as observations.
 
 ### Who does what?
 
@@ -114,4 +114,4 @@ Run `node --test tests/viewer.test.cjs` from the repository root with Node 22 or
 - DPCC monthly PDFs are scanned tables; rows are visually verified into `data/manual/` rather than trusting noisy OCR.
 - Froth and water hyacinth classification are not displayed in the viewer until validated against ground truth.
 
-See `docs/`, `DATA_LICENSES.md`, `GEMINI.md`, and `LICENSE` (MIT).
+See `DATA_LICENSES.md` and `LICENSE` (MIT).
